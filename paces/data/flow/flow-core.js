@@ -303,10 +303,69 @@
     return Math.abs(cycleOffset(currentTime, cycleSeconds)) > Math.max(0.12, 0.08 * cycleSeconds);
   }
 
+
+  /* ── a pace that comes from outside ───────────────────────────────────────
+   * A pace source (a tap, a wearable, anything a host script wires up) sends
+   * seconds per repetition. These functions are the whole rule for what the
+   * player does with it; with no pace they change nothing. */
+  var PACE_LIMITS = [0.3, 60];       /* seconds per repetition a source may send */
+  var PACE_MIN_CONFIDENCE = 0.5;     /* below this a sample is ignored (the last pace holds) */
+  var PACE_TOLERANCE = 0.04;         /* a change smaller than this (relative) is not worth a replan */
+  var PHASE_GAIN = 0.5, PHASE_MAX = 0.25;   /* a phase nudges the count by at most a quarter rep, half the gap */
+
+  /* The pace to hold after a sample: the sample when it is usable, else the
+   * pace held before (null before any usable sample). */
+  function acceptPace(held, sample, opts) {
+    var o = opts || {}, lim = o.limits || PACE_LIMITS, min = o.minConfidence === undefined ? PACE_MIN_CONFIDENCE : o.minConfidence;
+    if (!sample) return held || null;
+    var secs = Number(sample.secondsPerRep);
+    var conf = sample.confidence === undefined || sample.confidence === null ? 1 : Number(sample.confidence);
+    if (!(secs >= lim[0] && secs <= lim[1]) || !(conf >= min)) return held || null;
+    var at = Number(sample.at);
+    return { secondsPerRep: secs, confidence: Math.min(1, conf), at: isFinite(at) ? at : null };
+  }
+
+  /* Has the pace moved enough to re-time the count? */
+  function paceDiffers(a, b, tolerance) {
+    if (!a || !b) return !!a !== !!b;
+    var tol = tolerance === undefined ? PACE_TOLERANCE : tolerance;
+    return Math.abs(a.secondsPerRep - b.secondsPerRep) / b.secondsPerRep >= tol;
+  }
+
+  /* The settings the count runs on: the viewer's own, with the held pace in
+   * place of seconds per rep when following a source and pacing by rep. */
+  function effectiveSettings(settings, pace, follow) {
+    if (!pace || !follow || settings.pace === "step") return settings;
+    return Object.assign({}, settings, { secondsPerRep: pace.secondsPerRep });
+  }
+
+  /* How far (as a fraction of the whole step) to move the count so that its
+   * repetition boundaries line up with a source's: `sinceRep` is the seconds
+   * since the source's last repetition, `progress` and `n` the position in the
+   * step and its repetitions, `unit` the seconds one repetition lasts. The
+   * correction is partial and bounded, so a wrong phase cannot skip a count. */
+  function phaseShift(progress, n, unit, sinceRep, opts) {
+    if (!(n > 0) || !(unit > 0) || !(sinceRep >= 0)) return 0;
+    var o = opts || {}, gain = o.gain === undefined ? PHASE_GAIN : o.gain, max = o.max === undefined ? PHASE_MAX : o.max;
+    var mine = (progress * n) % 1, theirs = (sinceRep / unit) % 1;
+    var d = theirs - mine; d -= Math.round(d);                  /* shortest way round, in repetitions */
+    var move = Math.max(-max, Math.min(max, d * gain));
+    return move / n;
+  }
+
+  /* What kind of step is this, for a script that watches the player. */
+  function stepKind(stop) {
+    if (isLearnerLed(stop.step)) return "learner-led";
+    var u = stop.step.duration.unit;
+    return u === "second" || u === "minute" ? "timed" : "reps";
+  }
+
   var api = { buildStops: buildStops, stopSeconds: stopSeconds, gridApplies: gridApplies,
     formatMeasure: formatMeasure, formatCount: formatCount, isLearnerLed: isLearnerLed,
     listMedia: listMedia, notices: notices, learnerCounts: learnerCounts, choices: choices, dosage: dosage, isRest: isRest, groupCues: groupCues, headCues: headCues, SHOWN_ROLES: SHOWN_ROLES, formatRound: formatRound, deepLink: deepLink,
-    cuesFor: cuesFor, beatsIn: beatsIn, unitSeconds: unitSeconds, clipRate: clipRate, cycleOffset: cycleOffset, needsResync: needsResync, RATE_LIMITS: RATE_LIMITS, pickMedia: pickMedia, groupColour: groupColour };
+    cuesFor: cuesFor, beatsIn: beatsIn, unitSeconds: unitSeconds, clipRate: clipRate, cycleOffset: cycleOffset, needsResync: needsResync, RATE_LIMITS: RATE_LIMITS, pickMedia: pickMedia, groupColour: groupColour,
+    acceptPace: acceptPace, paceDiffers: paceDiffers, effectiveSettings: effectiveSettings, phaseShift: phaseShift, stepKind: stepKind,
+    PACE_LIMITS: PACE_LIMITS, PACE_MIN_CONFIDENCE: PACE_MIN_CONFIDENCE, PACE_TOLERANCE: PACE_TOLERANCE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PacesFlowCore = api;
 })(typeof self !== "undefined" ? self : this);

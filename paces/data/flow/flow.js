@@ -46,6 +46,39 @@
     speakerOff: ["M4 9v6h4l5 4V5L8 9z", "M17 9l5 6", "M22 9l-5 6"]
   };
 
+  /* ── the public hook: window.pacesFlow ──────────────────────────────────
+   * Scripts on the page read the player's state, listen to it, and may register
+   * as a pace source (see docs/flow-player/HOSTS.md). It exists before the
+   * player starts, so a script that loads early can register; calls made before
+   * the player is ready are kept and applied when it is. */
+  var listeners = {}, registered = [], impl = null;
+  function emit(name, data) {
+    (listeners[name] || []).slice().forEach(function (cb) { try { cb(data); } catch (e) { if (window.console) console.error(e); } });
+  }
+  function off(name, cb) { listeners[name] = (listeners[name] || []).filter(function (f) { return f !== cb; }); }
+  var pacesFlow = window.pacesFlow = {
+    version: 1,
+    state: function () { return impl ? impl.state() : { ready: false }; },
+    on: function (name, cb) {
+      (listeners[name] = listeners[name] || []).push(cb);
+      if (name === "ready" && impl) cb(impl.state());
+      return function () { off(name, cb); };
+    },
+    off: off,
+    /* register a pace source: { id, label } -> handle { pace(sample), addSwitch(spec), slot(group), unregister() } */
+    registerSource: function (opts) {
+      var o = opts || {};
+      var handle = { id: String(o.id || "source" + (registered.length + 1)), label: o.label || null, queue: [],
+        pace: function (sample) { if (impl) impl.pace(handle, sample); else handle.pending = sample; },
+        addSwitch: function (spec) { if (impl) return impl.addSwitch(handle, spec); var q = { spec: spec }; handle.queue.push(q); return { set: function () {}, get: function () { return !!(spec && spec.checked); } }; },
+        slot: function (group) { return impl ? impl.slot(group) : null; },
+        unregister: function () { registered = registered.filter(function (h) { return h !== handle; }); if (impl) impl.unmount(handle); } };
+      registered.push(handle);
+      if (impl) impl.mount(handle);
+      return handle;
+    }
+  };
+
   function loadJson(url, globalKey) {
     return fetch(url).then(function (r) {
       if (!r.ok) throw new Error(r.status);
@@ -63,6 +96,19 @@
     });
   }
 
+  /* optional scripts that join the player (named by strings.json "companions", a json list of script urls) */
+  function loadCompanions(file) {
+    if (!file) return;
+    fetch(file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (list) {
+      (Array.isArray(list) ? list : list.scripts || []).forEach(function (src) {
+        if (typeof src !== "string" || /^\s*(javascript|data):/i.test(src)) return;
+        var tag = document.createElement("script"); tag.src = src; tag.async = false;
+        tag.onerror = function () { if (window.console) console.warn("companion not loaded: " + src); };
+        document.head.appendChild(tag);
+      });
+    }).catch(function () { /* none: the player is as it was */ });
+  }
+
   Promise.all([loadJson("document.json", "document"), loadJson("strings.json", "strings")])
     .then(function (r) {
       /* the spoken clips, when the folder was rendered with voice: strings.json names the manifest */
@@ -70,7 +116,7 @@
       return loadJson(r[1].voiceManifest, "voice").then(function (m) { return r.concat([m || null]); }, function () { return r.concat([null]); });
     })
     .then(function (r) {
-      try { start(r[0], r[1], r[2]); }
+      try { start(r[0], r[1], r[2]); loadCompanions(r[1].companions); }
       catch (e) { app.textContent = "Could not show this document: " + e.message; if (window.console) console.error(e); }
     }, function () {
       /* strings.json is what would say this in the viewer's language, and it
@@ -95,7 +141,7 @@
     var voiceAvail = Object.keys(clips).length > 0;
     /* the viewer's choices, remembered per routine: three voice layers, mute, clip pace */
     var prefsKey = "paces-flow:" + (doc.id || doc.title);
-    var prefs = { counts: true, names: true, cues: true, muted: false, follow: true };
+    var prefs = { counts: true, names: true, cues: true, muted: false, follow: true, followSource: true };
     try { Object.assign(prefs, JSON.parse(localStorage.getItem(prefsKey) || "{}")); } catch (e) { /* no storage */ }
     function savePrefs() { try { localStorage.setItem(prefsKey, JSON.stringify(prefs)); } catch (e) { /* no storage */ } }
     var wide = window.matchMedia ? window.matchMedia("(min-width: 900px)") : { matches: false };
@@ -230,9 +276,13 @@
       pace.appendChild(toggle(S.voiceNames, "names", replanVoice, true));
       pace.appendChild(toggle(S.voiceCues, "cues", replanVoice, true));
     }
+    var soundSlot = el("div", { class: "slot" });
+    pace.appendChild(soundSlot);
     pace.appendChild(heading(S.videoHead));
     pace.appendChild(toggle(S.clipFollows, "follow", function () { syncClip(); }));
     pace.appendChild(heading(S.paceHead));
+    var paceSlot = el("div", { class: "slot" });
+    pace.appendChild(paceSlot);
     var awake = el("select", {}, [el("option", { value: "playing", text: S.awakePlaying }), el("option", { value: "open", text: S.awakeOpen }), el("option", { value: "never", text: S.awakeNever })]);
     awake.addEventListener("change", function () { state.keepAwake = awake.value; syncWakeLock(); });
     pace.appendChild(field(S.keepAwake, awake));
@@ -257,7 +307,7 @@
       if (state.mode !== "timed" || (!state.playing && state.progress === 0 && state.countIn === 0)) {
         return { text: m.value, sub: unitWord };       /* the target, in the same spot as the count */
       }
-      var total = C.stopSeconds(doc, stop, state.settings);
+      var total = C.stopSeconds(doc, stop, cfg());
       var byReps = !C.gridApplies(doc, m) && m.unit !== "second" && m.unit !== "minute" && state.settings.pace !== "step";
       if (C.gridApplies(doc, m)) {
         var n = Number(m.value);
@@ -275,11 +325,11 @@
       var rounds = 0;
       stops.forEach(function (s) { s.rounds.forEach(function (r) { rounds = Math.max(rounds, r.of); }); });
       var secs = 0;
-      stops.forEach(function (s) { var t = C.stopSeconds(doc, s, state.settings); if (t) secs += t; });
+      stops.forEach(function (s) { var t = C.stopSeconds(doc, s, cfg()); if (t) secs += t; });
       return { rounds: rounds, seconds: secs };
     })();
     function aboutText() {
-      var t = 0; stops.forEach(function (s) { var x = C.stopSeconds(doc, s, state.settings); if (x) t += x; });
+      var t = 0; stops.forEach(function (s) { var x = C.stopSeconds(doc, s, cfg()); if (x) t += x; });
       return t ? fmt(S.about, { t: Math.max(1, Math.round(t / 60)) }) : "";
     }
 
@@ -508,7 +558,7 @@
     function syncClip() {
       var v = mainVideo(); if (!v || !v._cycle) return;
       var unit = state.mode === "timed" && prefs.follow && !state.waiting && state.countIn <= 0 && state.view === "step"
-        ? C.unitSeconds(doc, stops[state.i], state.settings) : null;
+        ? C.unitSeconds(doc, stops[state.i], cfg()) : null;
       var rate = unit ? C.clipRate(v._cycle, unit) : 1;
       if (Math.abs(v.playbackRate - rate) > 0.001) v.playbackRate = rate;
     }
@@ -559,6 +609,7 @@
       var jump = !quiet && fromUser && state.mode === "timed" && state.playing && !state.waiting && voiceOn();
       if (jump) beginLeadIn(i, V.VOICE.readyCountIn);
       render();
+      emit("step", snapshot());
       if (!quiet && !jump) {
         if (state.mode === "timed" && state.playing) beginVoice();
         else if (state.mode === "manual" && fromUser && voiceOn()) { ensureAudio(); loadVoice().then(function () { if (state.i === i) speakManual(i); }); }
@@ -662,9 +713,9 @@
     }
     /* the voices of stop i while it runs, and the announcement of the next one */
     function planStop(i) {
-      var s = stops[i], total = C.stopSeconds(doc, s, state.settings);
+      var s = stops[i], total = C.stopSeconds(doc, s, cfg());
       if (total === null) return { events: [], dropped: [] };
-      var unit = C.unitSeconds(doc, s, state.settings), m = s.step.duration;
+      var unit = C.unitSeconds(doc, s, cfg()), m = s.step.duration;
       var next = stops[i + 1], ahead = next ? introItems(i + 1) : [];
       var said = state.announced[i] || {};
       var cueList = prefs.cues ? cueItems(s).filter(function (c) { return !said[V.cueId(c.cue)]; })
@@ -774,13 +825,14 @@
         raf = requestAnimationFrame(tick); return;
       }
       var stop = stops[state.i];
-      var total = C.stopSeconds(doc, stop, state.settings);
+      var total = C.stopSeconds(doc, stop, cfg());
       if (total === null) {                 /* learner-led: wait for the viewer, count up */
         if (!state.waiting) { state.waiting = true; state.waited = 0; render(); }   /* the button becomes "Ready" */
         else state.waited += dt;
         paint(); raf = requestAnimationFrame(tick); return;
       }
       state.progress += dt / total;
+      if (phaseAt !== null) applyPhase(stop);
       var overrun = 0;
       if (state.progress >= 1) { overrun = (state.progress - 1) * total; state.progress = 1; }
       if (!state.vt) beginVoice();                     /* after a resume, or a tempo or switch change */
@@ -800,7 +852,10 @@
         var m = stop.step.duration, byReps = m.unit !== "second" && m.unit !== "minute" && state.settings.pace !== "step";
         if (byReps) {
           var r = Math.min(Number(m.value) - 1, Math.floor(state.progress * Number(m.value)));
-          if (r !== state.lastRep) { state.lastRep = r; if (r > 0 && !spoken) rep(); resyncClip(); }
+          if (r > state.lastRep) {                  /* a repetition begins (never twice: a phase nudge may step back) */
+            state.lastRep = r; if (r > 0 && !spoken) rep(); resyncClip();
+            emit("count", { k: r + 1, of: Number(m.value), step: stop.step.id, unitSeconds: C.unitSeconds(doc, stop, cfg()) });
+          }
         } else if (whole !== state.lastWhole) {
           state.lastWhole = whole; if (whole >= 1 && whole <= 3 && !spoken) pip();
         }
@@ -809,7 +864,7 @@
       if (state.progress >= 1) {
         if (!go(state.i + 1, false, false, true)) { complete(); return; }
         changeTone();
-        state.progress = Math.min(0.999, overrun / (C.stopSeconds(doc, stops[state.i], state.settings) || 1));
+        state.progress = Math.min(0.999, overrun / (C.stopSeconds(doc, stops[state.i], cfg()) || 1));
         fireVoice();
       }
       raf = requestAnimationFrame(tick);
@@ -817,7 +872,7 @@
     function complete() {
       silence();
       state.finished = true; state.playing = false; state.waiting = false; cancelAnimationFrame(raf);
-      state.view = "done"; finishTone(); syncWakeLock(); render();
+      state.view = "done"; finishTone(); syncWakeLock(); render(); emit("play", { running: false, finished: true });
     }
     function beginTimed() {
       if (state.starting || state.playing) return;
@@ -836,11 +891,11 @@
       if (state.view !== "step") { state.view = "step"; }
       if (state.finished) { state.finished = false; go(0); }
       if (!keepCountIn) state.countIn = 0;
-      state.playing = true; last = performance.now(); syncWakeLock(); render(); raf = requestAnimationFrame(tick);
+      state.playing = true; last = performance.now(); syncWakeLock(); render(); emit("play", { running: true }); raf = requestAnimationFrame(tick);
     }
     function stopPlaying() {
       silence();
-      state.playing = false; state.waiting = false; cancelAnimationFrame(raf); state.countIn = 0; syncWakeLock(); render();
+      state.playing = false; state.waiting = false; cancelAnimationFrame(raf); state.countIn = 0; syncWakeLock(); render(); emit("play", { running: false });
     }
     function togglePlay() {
       if (state.playing && state.waiting) {          /* "Ready": move on, keep running */
@@ -877,7 +932,74 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) advance(dx < 0 ? 1 : -1, true);
     }, { passive: true });
 
+    /* ── a pace from outside ─────────────────────────────────── */
+    function switchRow(label, checked, onchange) {
+      var box = el("input", { type: "checkbox", role: "switch" });
+      box.checked = !!checked;
+      box.addEventListener("change", function () { onchange(box.checked); });
+      return { row: el("label", { class: "field" }, [el("span", { text: label }), box]), box: box };
+    }
+    var paceHeld = null, paceLatest = null, phaseAt = null, followRow = null;
+    function followOn() { return registered.length > 0 && !!prefs.followSource; }
+    function cfg() { return C.effectiveSettings(state.settings, followOn() ? paceHeld : null, true); }
+    function applyPhase(stop) {
+      var at = phaseAt; phaseAt = null;
+      var unit = C.unitSeconds(doc, stop, cfg()), n = Number(stop.step.duration.value);
+      if (!followOn() || !unit || !state.playing || state.waiting || state.countIn > 0) return;
+      var d = C.phaseShift(state.progress, n, unit, (performance.now() - at) / 1000);
+      if (d) state.progress = Math.max(0, Math.min(0.999, state.progress + d));
+    }
+    function repaceNow() { syncClip(); if (state.playing && !state.waiting && state.countIn <= 0) beginVoice(); }
+    function snapshot() {
+      var s = stops[state.i], v = mainVideo();
+      var media = s ? C.listMedia(s.step)[0] : null;
+      var kind = s ? C.stepKind(s) : null;
+      return { ready: true, view: state.view, mode: state.mode, running: state.playing && state.countIn <= 0 && !state.waiting, playing: state.playing,
+        step: s ? { id: s.step.id, title: s.step.name, kind: kind, reps: kind === "reps" ? Number(s.step.duration.value) : null, index: state.i, of: stops.length } : null,
+        demoSecondsPerRep: (v && v._cycle) || (media && media.cycle) || null,
+        unitSeconds: s ? C.unitSeconds(doc, s, cfg()) : null,
+        sources: registered.length, follow: followOn(), pace: paceHeld ? { secondsPerRep: paceHeld.secondsPerRep, confidence: paceHeld.confidence } : null };
+    }
+    function setFollow(on) { prefs.followSource = on; savePrefs(); if (followRow) followRow.box.checked = on; repaceNow(); emit("follow", { follow: followOn() }); }
+    impl = {
+      state: snapshot,
+      slot: function (group) { return group === "pace" ? paceSlot : soundSlot; },
+      mount: function (h) {
+        if (!followRow) {
+          followRow = switchRow(h.label || S.followSource, prefs.followSource, setFollow);
+          paceSlot.appendChild(followRow.row);
+        }
+        h.queue.splice(0).forEach(function (q) { impl.addSwitch(h, q.spec); });
+        if (h.pending) { var p = h.pending; h.pending = null; impl.pace(h, p); }
+        emit("source", { id: h.id, registered: true });
+      },
+      unmount: function (h) {
+        if (!registered.length && followRow) { followRow.row.remove(); followRow = null; repaceNow(); }
+        emit("source", { id: h.id, registered: false });
+      },
+      addSwitch: function (h, spec) {
+        var sp = spec || {}, key = sp.id ? "x:" + h.id + ":" + sp.id : null;
+        var on = key && prefs[key] !== undefined ? !!prefs[key] : sp.checked !== false;
+        var r = switchRow(sp.label || "", on, function (v) { if (key) { prefs[key] = v; savePrefs(); } if (sp.onchange) sp.onchange(v); });
+        (sp.group === "pace" ? paceSlot : soundSlot).appendChild(r.row);
+        return { set: function (v) { r.box.checked = !!v; }, get: function () { return r.box.checked; }, remove: function () { r.row.remove(); } };
+      },
+      pace: function (h, sample) {
+        var held = C.acceptPace(paceLatest, sample);
+        if (held === paceLatest) return;                 /* silent, unsure or out of range: the last pace holds */
+        paceLatest = held;
+        if (followOn() && held.at !== null) phaseAt = held.at;
+        if (!paceHeld || C.paceDiffers(held, paceHeld)) {
+          paceHeld = held;
+          if (followOn()) repaceNow();
+          emit("pace", { secondsPerRep: held.secondsPerRep, confidence: held.confidence, applied: followOn() });
+        }
+      }
+    };
+    registered.slice().forEach(function (h) { impl.mount(h); });
+
     window.player = { advance: advance, go: go, state: state, stops: stops, spoken: spoken, prefs: prefs };
     render();
+    emit("ready", snapshot());
   }
 })();

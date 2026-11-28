@@ -19,7 +19,7 @@ import json
 import os
 import shutil
 from urllib.parse import quote
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from importlib import resources
 from pathlib import Path
 
@@ -27,6 +27,7 @@ from paces.media_paths import SHOWN_ROLES, unshowable_steps, warn_unshowable
 from paces.model import Step, StepDocument, dumps_document
 
 #: The player's own files, copied verbatim from package data.
+COMPANIONS_FILE = "companions.json"
 PLAYER_FILES = ("index.html", "flow.css", "flow-core.js", "flow-voice.js", "flow.js")
 STRINGS_FILE = "strings.json"
 
@@ -81,7 +82,7 @@ def _ship_media(
     shipped = doc.model_copy(deep=True)
     unshipped: list[str] = []
     out_root = out.resolve()
-    reserved = {*PLAYER_FILES, STRINGS_FILE, "document.json", "data.js"}
+    reserved = {*PLAYER_FILES, STRINGS_FILE, COMPANIONS_FILE, "document.json", "data.js"}
     landed: dict[Path, Path] = {}
     base = media_from.resolve() if media_from else None
     root = media_root or media_from
@@ -137,6 +138,7 @@ def render_flow(
     media_root: str | Path | None = None,
     strings: Mapping | None = None,
     voice: Mapping | bool | None = None,
+    companions: Sequence[str] | None = None,
 ) -> Path:
     """Write the player folder for ``doc`` into ``output_dir`` and return it.
 
@@ -150,6 +152,9 @@ def render_flow(
     :func:`paces.voice.synthesize` options: ``backend``, ``voice``, ``speed``,
     ``tts``) generates the audio now, into ``output_dir/voice/``, with free
     local voices; the player then offers three switches (counts, names, cues).
+    ``companions`` names scripts (urls, absolute or relative to the folder) the
+    page loads after the player starts, to register a pace source or add
+    switches (``docs/flow-player/HOSTS.md``); none, and nothing extra is requested.
     Warns, naming them, about artifacts whose files could not be found.
     """
     out = Path(output_dir)
@@ -185,6 +190,11 @@ def render_flow(
         table["voiceManifest"] = (
             f"{voice_module.VOICE_DIRNAME}/{voice_module.MANIFEST_FILE}"
         )
+    if companions:
+        (out / COMPANIONS_FILE).write_text(
+            json.dumps({"scripts": list(companions)}, indent=2) + "\n", encoding="utf-8"
+        )
+        table["companions"] = COMPANIONS_FILE
     (out / "document.json").write_text(document_text, encoding="utf-8")
     (out / STRINGS_FILE).write_text(
         json.dumps(table, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"

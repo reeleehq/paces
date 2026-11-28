@@ -1,0 +1,211 @@
+"""A pace that comes from outside the flow player.
+
+- ``flow-core.js`` under node: the rules for what the player does with a pace
+  (accept, hold, ignore, the count's settings, the phase nudge). The property
+  that matters: with no pace, the settings are exactly the viewer's own.
+- The page (playwright, skipped where there is no browser): the reference tap
+  source registers, adds one switch, the count follows it, the switch turns it
+  off again, and a folder with no companions is exactly as before and asks for
+  nothing extra.
+"""
+
+from __future__ import annotations
+
+import functools
+import http.server
+import json
+import shutil
+import subprocess
+import threading
+import warnings
+from pathlib import Path
+
+import pytest
+
+from paces.model import Cue, Anchor, Measure, Step, StepDocument
+from paces.render_flow import render_flow
+
+FLOW = Path(__file__).resolve().parents[1] / "paces" / "data" / "flow"
+TAP = Path(__file__).resolve().parents[1] / "docs" / "flow-player" / "tap-source.js"
+node = shutil.which("node")
+needs_node = pytest.mark.skipif(node is None, reason="node is not installed")
+
+
+def _js(expression: str):
+    script = (
+        f"const C = require({json.dumps(str(FLOW / 'flow-core.js'))});"
+        f"console.log(JSON.stringify({expression}));"
+    )
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+@needs_node
+def test_a_usable_sample_is_held_and_an_unusable_one_leaves_the_held_pace():
+    held = _js("C.acceptPace(null, {secondsPerRep: 2, confidence: 0.9, at: 5})")
+    assert held == {"secondsPerRep": 2, "confidence": 0.9, "at": 5}
+    for bad in (
+        "{secondsPerRep: 2, confidence: 0.2}",  # unsure
+        "{secondsPerRep: 0.01}",  # impossible
+        "{secondsPerRep: 900}",
+        "{secondsPerRep: 'x'}",
+        "null",
+    ):
+        assert _js(f"C.acceptPace({{secondsPerRep: 3, confidence: 1, at: null}}, {bad})")[
+            "secondsPerRep"
+        ] == 3
+    assert _js("C.acceptPace(null, {secondsPerRep: 'x'})") is None  # nothing held yet
+
+
+@needs_node
+def test_with_no_pace_or_not_following_the_settings_are_the_viewers_own():
+    own = {"secondsPerRep": 3, "pace": "rep", "bpm": 0}
+    assert _js(f"C.effectiveSettings({json.dumps(own)}, null, true)") == own
+    pace = "{secondsPerRep: 1.5}"
+    assert _js(f"C.effectiveSettings({json.dumps(own)}, {pace}, false)") == own
+    followed = _js(f"C.effectiveSettings({json.dumps(own)}, {pace}, true)")
+    assert followed == {**own, "secondsPerRep": 1.5}
+    by_step = {**own, "pace": "step"}  # a step paced by its length ignores a rep pace
+    assert _js(f"C.effectiveSettings({json.dumps(by_step)}, {pace}, true)") == by_step
+
+
+@needs_node
+def test_a_small_change_is_not_a_new_pace():
+    assert _js("C.paceDiffers({secondsPerRep: 2.05}, {secondsPerRep: 2})") is False
+    assert _js("C.paceDiffers({secondsPerRep: 2.5}, {secondsPerRep: 2})") is True
+    assert _js("C.paceDiffers({secondsPerRep: 2}, null)") is True
+
+
+@needs_node
+def test_the_phase_nudge_is_partial_bounded_and_zero_when_in_step():
+    assert _js("C.phaseShift(0.5, 10, 3, 0)") == 0  # a rep starts exactly now: aligned
+    # the source's rep began a fifth of a rep ago while the count is on a boundary:
+    nudge = _js("C.phaseShift(0.5, 10, 3, 0.6)")
+    assert 0 < nudge < 0.2 / 10
+    # never more than a quarter rep, whatever the source says
+    assert abs(_js("C.phaseShift(0.5, 10, 3, 1.2)")) <= 0.25 / 10 + 1e-9
+    assert _js("C.phaseShift(0.5, 0, 3, 1)") == 0  # not counted in reps
+
+
+@needs_node
+def test_a_step_kind_names_what_a_script_can_expect():
+    stop = lambda d, tags="[]": (  # noqa: E731
+        f"{{step: {{duration: {d}, tags: {tags}}}}}"
+    )
+    assert _js(f"C.stepKind({stop('{value: \"5\", unit: \"rep\"}')})") == "reps"
+    assert _js(f"C.stepKind({stop('{value: \"30\", unit: \"second\"}')})") == "timed"
+    assert (
+        _js(
+            f"C.stepKind({stop('{value: \"1\", unit: \"rep\"}', '[\"learner-led\"]')})"
+        )
+        == "learner-led"
+    )
+
+
+# ── the page ─────────────────────────────────────────────────────────────────
+
+pw = pytest.importorskip("playwright.sync_api")
+
+
+def _doc() -> StepDocument:
+    return StepDocument(
+        id="r",
+        title="A circuit",
+        steps=[
+            Step(id="squat", name="Squat", duration=Measure(value="6", unit="rep")),
+            Step(id="lunge", name="Lunge", duration=Measure(value="4", unit="rep")),
+        ],
+        cues=[Cue(id="c", kind="setup", text="Feet apart.", anchor=Anchor(step="squat"))],
+    )
+
+
+@pytest.fixture(scope="module")
+def site(tmp_path_factory):
+    root = tmp_path_factory.mktemp("pace")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        render_flow(_doc(), root / "tap", companions=["tap-source.js"])
+        render_flow(_doc(), root / "plain")
+    shutil.copy(TAP, root / "tap" / "tap-source.js")
+    handler = functools.partial(
+        http.server.SimpleHTTPRequestHandler, directory=str(root)
+    )
+    handler.log_message = lambda *a, **k: None
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_address[1]}/"
+    server.shutdown()
+
+
+@pytest.fixture()
+def page():
+    with pw.sync_playwright() as p:
+        try:
+            browser = p.chromium.launch()
+        except Exception as error:  # no browser build installed
+            pytest.skip(f"chromium is not available: {error}")
+        page = browser.new_context(viewport={"width": 390, "height": 844}).new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        yield page
+        browser.close()
+    assert not errors, errors
+
+
+def _open_panel(page):
+    page.get_by_role("button", name="Pace").click()
+
+
+def test_a_folder_with_no_companions_is_as_before_and_asks_for_nothing_extra(site, page):
+    requested = []
+    page.on("request", lambda r: requested.append(r.url))
+    page.goto(site + "plain/")
+    page.wait_for_selector(".card")
+    _open_panel(page)
+    assert not any("companions" in u or "tap-source" in u for u in requested)
+    assert page.get_by_role("switch", name="Follow me").count() == 0
+    assert page.evaluate("pacesFlow.state().sources") == 0
+    assert page.evaluate("pacesFlow.state().step.kind") == "reps"
+
+
+def test_the_tap_source_adds_one_switch_and_the_count_follows_the_taps(site, page):
+    page.goto(site + "tap/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("pacesFlow.state().sources === 1")
+    _open_panel(page)
+    switch = page.get_by_role("switch", name="Follow my taps")
+    assert switch.count() == 1 and switch.is_checked()  # on by default
+    assert page.evaluate("pacesFlow.state().unitSeconds") == 3  # the viewer's own
+    for _ in range(4):  # four taps, 0.8 s apart: a steady pace of 0.8 s
+        page.keyboard.press("r")
+        page.wait_for_timeout(800)
+    state = page.evaluate("pacesFlow.state()")
+    assert abs(state["pace"]["secondsPerRep"] - 0.8) < 0.1
+    assert abs(state["unitSeconds"] - state["pace"]["secondsPerRep"]) < 0.01
+    switch.uncheck()  # off: the viewer's own tempo again, and it is remembered
+    assert page.evaluate("pacesFlow.state().unitSeconds") == 3
+    page.reload()
+    page.wait_for_function("pacesFlow.state().sources === 1")
+    assert page.evaluate("pacesFlow.state().follow") is False
+
+
+def test_a_source_that_goes_quiet_leaves_the_last_pace_and_events_are_published(site, page):
+    page.goto(site + "tap/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("pacesFlow.state().sources === 1")
+    page.evaluate(
+        "window.seen = []; ['step','count','pace','play'].forEach(n => pacesFlow.on(n, d => seen.push([n, d])));"
+        "player.state.settings.secondsPerRep = 1"
+    )
+    page.get_by_role("button", name="Start").first.click()
+    page.wait_for_function("player.state.countIn <= 0 && player.state.playing", timeout=15000)
+    page.wait_for_timeout(2600)
+    names = page.evaluate("seen.map(e => e[0])")
+    assert "play" in names and names.count("count") >= 2
+    counts = [e[1] for e in page.evaluate("seen") if e[0] == "count"]
+    assert [c["k"] for c in counts[:2]] == [1, 2]
+    assert counts[0]["of"] == 6 and counts[0]["step"] == "squat"
+    held = page.evaluate("pacesFlow.state().pace")
+    page.evaluate("window.src = pacesFlow.registerSource({id: 'x'}); src.pace({secondsPerRep: 2, confidence: 0.1})")
+    assert page.evaluate("pacesFlow.state().pace") == held  # an unsure sample is ignored
