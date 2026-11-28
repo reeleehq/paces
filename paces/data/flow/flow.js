@@ -51,7 +51,7 @@
    * as a pace source (see docs/flow-player/HOSTS.md). It exists before the
    * player starts, so a script that loads early can register; calls made before
    * the player is ready are kept and applied when it is. */
-  var listeners = {}, registered = [], impl = null;
+  var listeners = {}, registered = [], impl = null, sourceCount = 0;
   function emit(name, data) {
     (listeners[name] || []).slice().forEach(function (cb) { try { cb(data); } catch (e) { if (window.console) console.error(e); } });
   }
@@ -68,11 +68,27 @@
     /* register a pace source: { id, label } -> handle { pace(sample), addSwitch(spec), slot(group), unregister() } */
     registerSource: function (opts) {
       var o = opts || {};
-      var handle = { id: String(o.id || "source" + (registered.length + 1)), label: o.label || null, queue: [],
-        pace: function (sample) { if (impl) impl.pace(handle, sample); else handle.pending = sample; },
-        addSwitch: function (spec) { if (impl) return impl.addSwitch(handle, spec); var q = { spec: spec }; handle.queue.push(q); return { set: function () {}, get: function () { return !!(spec && spec.checked); } }; },
+      sourceCount += 1;
+      var handle = { id: String(o.id || "source" + sourceCount), label: o.label || null, queue: [], rows: [], active: true,
+        pace: function (sample) { if (!handle.active) return; if (impl) impl.pace(handle, sample); else handle.pending = sample; },
+        /* before the player is ready the switch is queued and the returned object binds to its row then */
+        addSwitch: function (spec) {
+          if (!handle.active) return null;
+          if (impl) return impl.addSwitch(handle, spec);
+          var proxy = { real: null, want: !(spec && spec.checked === false),
+            set: function (v) { if (proxy.real) proxy.real.set(v); else proxy.want = !!v; },
+            get: function () { return proxy.real ? proxy.real.get() : proxy.want; },
+            remove: function () { if (proxy.real) proxy.real.remove(); else proxy.gone = true; } };
+          handle.queue.push({ spec: spec, proxy: proxy }); return proxy;
+        },
+        /* the container for a control that is not a switch; null until the player is ready (use on("ready")) */
         slot: function (group) { return impl ? impl.slot(group) : null; },
-        unregister: function () { registered = registered.filter(function (h) { return h !== handle; }); if (impl) impl.unmount(handle); } };
+        unregister: function () {
+          if (!handle.active) return;
+          handle.active = false;
+          registered = registered.filter(function (h) { return h !== handle; });
+          if (impl) impl.unmount(handle);
+        } };
       registered.push(handle);
       if (impl) impl.mount(handle);
       return handle;
@@ -101,7 +117,8 @@
     if (!file) return;
     fetch(file).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (list) {
       (Array.isArray(list) ? list : list.scripts || []).forEach(function (src) {
-        if (typeof src !== "string" || /^\s*(javascript|data):/i.test(src)) return;
+        var url; try { url = new URL(src, location.href); } catch (e) { return; }
+        if (typeof src !== "string" || url.origin !== location.origin) return;      /* same origin only */
         var tag = document.createElement("script"); tag.src = src; tag.async = false;
         tag.onerror = function () { if (window.console) console.warn("companion not loaded: " + src); };
         document.head.appendChild(tag);
@@ -147,7 +164,7 @@
     var wide = window.matchMedia ? window.matchMedia("(min-width: 900px)") : { matches: false };
 
     var state = { view: "overview", i: 0, mode: "manual", playing: false, waiting: false, countIn: 0,
-      progress: 0, waited: 0, finished: false, lastBeat: -1, lastWhole: -1, lastRep: -1,
+      progress: 0, waited: 0, said: {}, finished: false, lastBeat: -1, lastWhole: -1, lastRep: -1,
       soundOn: true, clickOn: true, keepAwake: "playing", moreOpen: false, sheet: false,
       mediaIndex: {}, totalSeconds: 0, vt: null, announced: {}, leadTotal: 0,
       settings: { bpm: grid ? Number(grid.tempoBpm) : 0, secondsPerRep: 3, secondsPerStep: 30, pace: "rep" } };
@@ -602,7 +619,7 @@
     /* ── the one way the position moves ───────────────────────── */
     function go(i, fromUser, quiet, auto) {
       if (i < 0 || i >= stops.length) return false;
-      state.i = i; state.progress = 0; state.waited = 0; state.lastBeat = -1; state.lastWhole = -1; state.lastRep = -1;
+      state.said = {}; state.i = i; state.progress = 0; state.waited = 0; state.lastBeat = -1; state.lastWhole = -1; state.lastRep = -1;
       state.finished = false; state.waiting = false;
       if (state.view !== "step") state.view = "step";
       if (auto) resetPlan(); else silence();
@@ -738,6 +755,8 @@
       var clock = clockNow();
       while (vt.ptr < vt.events.length && vt.events[vt.ptr].t <= clock) {
         var e = vt.events[vt.ptr++];
+        if (state.said[e.id]) continue;                 /* a replan must not say it twice */
+        state.said[e.id] = true;
         say(e.id, e.layer, e);
         if (e.stop !== undefined) (state.announced[e.stop] = state.announced[e.stop] || {})[e.id] = true;   /* said, not merely planned */
       }
@@ -821,7 +840,7 @@
         state.countIn = Math.max(0, state.countIn - dt);
         if (Math.ceil(state.countIn) !== before && state.countIn > 0 && !(state.vt && state.vt.spokenCounts)) pip();
         fireVoice();
-        if (state.countIn === 0) { state.vt = null; changeTone(); render(); beginVoice(); fireVoice(); } else paint();
+        if (state.countIn === 0) { state.vt = null; state.said = {}; changeTone(); render(); beginVoice(); fireVoice(); } else paint();
         raf = requestAnimationFrame(tick); return;
       }
       var stop = stops[state.i];
@@ -877,6 +896,7 @@
     function beginTimed() {
       if (state.starting || state.playing) return;
       state.starting = true;
+      emit("starting", {});                  /* inside the press: a script may unlock its audio now */
       state.mode = "timed"; state.totalSeconds = 0;
       go(0, false, true); state.view = "step";
       ensureAudio();
@@ -942,12 +962,17 @@
     var paceHeld = null, paceLatest = null, phaseAt = null, followRow = null;
     function followOn() { return registered.length > 0 && !!prefs.followSource; }
     function cfg() { return C.effectiveSettings(state.settings, followOn() ? paceHeld : null, true); }
+    var phaseDone = null, phaseTime = 0;
     function applyPhase(stop) {
       var at = phaseAt; phaseAt = null;
-      var unit = C.unitSeconds(doc, stop, cfg()), n = Number(stop.step.duration.value);
-      if (!followOn() || !unit || !state.playing || state.waiting || state.countIn > 0) return;
-      var d = C.phaseShift(state.progress, n, unit, (performance.now() - at) / 1000);
-      if (d) state.progress = Math.max(0, Math.min(0.999, state.progress + d));
+      if (at === phaseDone || !followOn() || !C.paceApplies(doc, stop, state.settings) || !state.playing || state.waiting || state.countIn > 0) return;
+      var unit = C.unitSeconds(doc, stop, cfg()), n = Number(stop.step.duration.value), now = performance.now();
+      if (!unit || now - phaseTime < unit * 1000 || at > now) return;        /* once per repetition, one sample once, never from the future */
+      var d = C.phaseShift(state.progress, n, unit, (now - at) / 1000);
+      phaseDone = at; phaseTime = now;
+      if (!d) return;
+      var floor = Math.floor(state.progress * n) / n;                       /* never back across a repetition already counted */
+      state.progress = Math.max(floor, Math.min(0.999, state.progress + d));
     }
     function repaceNow() { syncClip(); if (state.playing && !state.waiting && state.countIn <= 0) beginVoice(); }
     function snapshot() {
@@ -969,12 +994,21 @@
           followRow = switchRow(h.label || S.followSource, prefs.followSource, setFollow);
           paceSlot.appendChild(followRow.row);
         }
-        h.queue.splice(0).forEach(function (q) { impl.addSwitch(h, q.spec); });
+        h.queue.splice(0).forEach(function (q) {
+          if (q.proxy.gone) return;
+          q.proxy.real = impl.addSwitch(h, q.spec); q.proxy.real.set(q.proxy.want);
+        });
         if (h.pending) { var p = h.pending; h.pending = null; impl.pace(h, p); }
+        repaceNow();
         emit("source", { id: h.id, registered: true });
       },
       unmount: function (h) {
-        if (!registered.length && followRow) { followRow.row.remove(); followRow = null; repaceNow(); }
+        h.rows.splice(0).forEach(function (r) { r.remove(); });
+        if (!registered.length) {
+          if (followRow) { followRow.row.remove(); followRow = null; }
+          paceHeld = paceLatest = null; phaseAt = null;       /* no source left: the viewer's own tempo */
+          repaceNow(); emit("follow", { follow: false });
+        }
         emit("source", { id: h.id, registered: false });
       },
       addSwitch: function (h, spec) {
@@ -982,7 +1016,8 @@
         var on = key && prefs[key] !== undefined ? !!prefs[key] : sp.checked !== false;
         var r = switchRow(sp.label || "", on, function (v) { if (key) { prefs[key] = v; savePrefs(); } if (sp.onchange) sp.onchange(v); });
         (sp.group === "pace" ? paceSlot : soundSlot).appendChild(r.row);
-        return { set: function (v) { r.box.checked = !!v; }, get: function () { return r.box.checked; }, remove: function () { r.row.remove(); } };
+        var handleOut = { set: function (v) { r.box.checked = !!v; }, get: function () { return r.box.checked; }, remove: function () { r.row.remove(); } };
+        h.rows.push(handleOut); return handleOut;
       },
       pace: function (h, sample) {
         var held = C.acceptPace(paceLatest, sample);

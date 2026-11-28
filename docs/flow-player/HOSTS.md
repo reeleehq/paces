@@ -16,7 +16,7 @@ The smallest working example, a tap tempo, is [`tap-source.js`](tap-source.js): 
 | `on(name, cb)` / `off(name, cb)` | Events below. `on` returns an unsubscribe function. |
 | `registerSource({id, label})` | Returns a handle. `label` names the switch (default "Follow me"). |
 
-Events: `ready` (state), `step` (state, on every step change), `play` (`{running}`), `count` (`{k, of, step, unitSeconds}` when repetition `k` of `of` begins), `pace` (`{secondsPerRep, confidence, applied}`), `follow` (`{follow}`), `source` (`{id, registered}`).
+Events: `starting` (synchronously inside the press that starts a run: unlock audio here), `ready` (state), `step` (state, on every step change), `play` (`{running}`), `count` (`{k, of, step, unitSeconds}` when repetition `k` of `of` begins), `pace` (`{secondsPerRep, confidence, applied}`), `follow` (`{follow}`), `source` (`{id, registered}`).
 
 ## A pace source
 
@@ -26,14 +26,17 @@ Events: `ready` (state), `step` (state, on every step change), `play` (`{running
 - `at` (optional): `performance.now()` of the last repetition. When given, the count nudges toward your repetitions (at most a quarter of a repetition at a time, so a wrong phase never skips a count).
 - `confidence` (optional, 0 to 1, default 1): below 0.5 a sample is ignored.
 
-The player runs the count, the voice plan and the clip at that pace, inside the limits it already has (the clip's rate stays between 0.5 and 2). Until a usable sample arrives it runs at the viewer's own tempo; a source that goes quiet changes nothing, the last pace holds; a step paced by its length rather than by repetitions ignores it.
+The player runs the count, the voice plan and the clip at that pace, inside the limits it already has (the clip's rate stays between 0.5 and 2). Until a usable sample arrives it runs at the viewer's own tempo; a source that goes quiet changes nothing, the last pace holds; a step on the beat grid, a timed step, and every step while the viewer's "Pace by" is set to step length ignore it.
 
-A registered source adds one switch, **Follow me**, to the Pace group, on by default and remembered per viewer. Turning it off returns the viewer's own tempo at once.
+A registered source adds one switch, **Follow me**, to the Pace group, on by default and remembered for the viewer, per routine. Turning it off returns the viewer's own tempo at once.
 
 ## Extra switches
 
-`handle.addSwitch({id, label, checked, group, onchange})` adds a row to the Sound group (`group: "pace"` for the Pace group), with the player's own switch and row height. The value is remembered per viewer when `id` is given. It returns `{set(v), get(), remove()}`. `handle.slot("sound" | "pace")` returns the container, for a control that is not a switch.
+`handle.addSwitch({id, label, checked, group, onchange})` adds a row to the Sound group (`group: "pace"` for the Pace group), with the player's own switch and row height. The value is remembered for the viewer, per routine, when `id` is given. It returns `{set(v), get(), remove()}`. `handle.slot("sound" | "pace")` returns the container, for a control that is not a switch (null before `ready`: use `on("ready")`). `handle.unregister()` removes the source's switches and, when no source is left, the pace: the viewer's own tempo returns.
 
 ## Limits of the contract
+
+One held pace, shared by all sources (the last sample wins) and one "Follow me" switch. Companions are loaded from the same origin only. The pace steers repetition steps; beat-grid tempo, a stage slot and voice events are not part of version 1.
+
 
 Version 1. The names above are the interface; new fields may be added to `state()` and events, none removed without a version bump (`pacesFlow.version`).

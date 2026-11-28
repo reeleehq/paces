@@ -321,7 +321,7 @@
     var secs = Number(sample.secondsPerRep);
     var conf = sample.confidence === undefined || sample.confidence === null ? 1 : Number(sample.confidence);
     if (!(secs >= lim[0] && secs <= lim[1]) || !(conf >= min)) return held || null;
-    var at = Number(sample.at);
+    var at = sample.at === null || sample.at === undefined || sample.at === "" ? NaN : Number(sample.at);
     return { secondsPerRep: secs, confidence: Math.min(1, conf), at: isFinite(at) ? at : null };
   }
 
@@ -353,6 +353,12 @@
     return move / n;
   }
 
+  /* Does an outside pace steer this stop? Only repetition steps counted by the
+   * viewer's tempo: not a step on the beat grid, not a step paced by its length. */
+  function paceApplies(doc, stop, settings) {
+    return stepKind(stop) === "reps" && !gridApplies(doc, stop.step.duration) && settings.pace !== "step";
+  }
+
   /* What kind of step is this, for a script that watches the player. */
   function stepKind(stop) {
     if (isLearnerLed(stop.step)) return "learner-led";
@@ -364,7 +370,7 @@
     formatMeasure: formatMeasure, formatCount: formatCount, isLearnerLed: isLearnerLed,
     listMedia: listMedia, notices: notices, learnerCounts: learnerCounts, choices: choices, dosage: dosage, isRest: isRest, groupCues: groupCues, headCues: headCues, SHOWN_ROLES: SHOWN_ROLES, formatRound: formatRound, deepLink: deepLink,
     cuesFor: cuesFor, beatsIn: beatsIn, unitSeconds: unitSeconds, clipRate: clipRate, cycleOffset: cycleOffset, needsResync: needsResync, RATE_LIMITS: RATE_LIMITS, pickMedia: pickMedia, groupColour: groupColour,
-    acceptPace: acceptPace, paceDiffers: paceDiffers, effectiveSettings: effectiveSettings, phaseShift: phaseShift, stepKind: stepKind,
+    acceptPace: acceptPace, paceDiffers: paceDiffers, effectiveSettings: effectiveSettings, phaseShift: phaseShift, paceApplies: paceApplies, stepKind: stepKind,
     PACE_LIMITS: PACE_LIMITS, PACE_MIN_CONFIDENCE: PACE_MIN_CONFIDENCE, PACE_TOLERANCE: PACE_TOLERANCE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PacesFlowCore = api;

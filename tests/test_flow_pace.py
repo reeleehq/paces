@@ -105,9 +105,6 @@ def test_a_step_kind_names_what_a_script_can_expect():
 
 # ── the page ─────────────────────────────────────────────────────────────────
 
-pw = pytest.importorskip("playwright.sync_api")
-
-
 def _doc() -> StepDocument:
     return StepDocument(
         id="r",
@@ -140,6 +137,7 @@ def site(tmp_path_factory):
 
 @pytest.fixture()
 def page():
+    pw = pytest.importorskip("playwright.sync_api")
     with pw.sync_playwright() as p:
         try:
             browser = p.chromium.launch()
@@ -209,3 +207,35 @@ def test_a_source_that_goes_quiet_leaves_the_last_pace_and_events_are_published(
     held = page.evaluate("pacesFlow.state().pace")
     page.evaluate("window.src = pacesFlow.registerSource({id: 'x'}); src.pace({secondsPerRep: 2, confidence: 0.1})")
     assert page.evaluate("pacesFlow.state().pace") == held  # an unsure sample is ignored
+
+
+@needs_node
+def test_an_absent_phase_is_not_zero_and_a_pace_applies_only_to_counted_reps():
+    assert _js("C.acceptPace(null, {secondsPerRep: 2, at: null})")["at"] is None
+    assert _js("C.acceptPace(null, {secondsPerRep: 2, at: ''})")["at"] is None
+    reps = '{step: {duration: {value: "5", unit: "rep"}, tags: []}}'
+    secs = '{step: {duration: {value: "30", unit: "second"}, tags: []}}'
+    doc = '{metric: {tempoBpm: "60", unit: "beat"}}'
+    assert _js(f"C.paceApplies({{}}, {reps}, {{pace: 'rep'}})") is True
+    assert _js(f"C.paceApplies({{}}, {reps}, {{pace: 'step'}})") is False
+    assert _js(f"C.paceApplies({{}}, {secs}, {{pace: 'rep'}})") is False
+    assert _js(f"C.paceApplies({doc}, {{step: {{duration: {{value: '8', unit: 'beat'}}, tags: []}}}}, {{pace: 'rep'}})") is False
+
+
+def test_a_source_that_leaves_restores_the_viewers_tempo_and_takes_its_switches(site, page):
+    page.goto(site + "plain/")
+    page.wait_for_selector(".card")
+    page.evaluate(
+        "window.h = pacesFlow.registerSource({id: 'x', label: 'Follow x'});"
+        "h.addSwitch({id: 'm', label: 'Music', group: 'sound'}); h.pace({secondsPerRep: 1.5, confidence: 1});"
+    )
+    _open_panel(page)
+    assert page.get_by_role("switch", name="Follow x").count() == 1
+    assert page.get_by_role("switch", name="Music").count() == 1
+    assert page.evaluate("pacesFlow.state().unitSeconds") == 1.5
+    page.evaluate("h.unregister(); h.unregister()")
+    assert page.get_by_role("switch", name="Follow x").count() == 0
+    assert page.get_by_role("switch", name="Music").count() == 0
+    assert page.evaluate("pacesFlow.state().unitSeconds") == 3
+    page.evaluate("h.pace({secondsPerRep: 1})")  # a removed handle is inert
+    assert page.evaluate("pacesFlow.state().pace") is None
