@@ -25,7 +25,7 @@ generated.
 |------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
 | [`render_flow`](#paces.render_flow.render_flow)(doc, output_dir, \*[, ...]) | Write the player folder for `doc` into `output_dir` and return it. |
 
-### paces.render_flow.PLAYER_FILES *= ('index.html', 'flow.css', 'flow-core.js', 'flow.js')*
+### paces.render_flow.PLAYER_FILES *= ('index.html', 'flow.css', 'flow-core.js', 'flow-voice.js', 'flow.js')*
 
 The player’s own files, copied verbatim from package data.
 
@@ -36,7 +36,7 @@ The player’s one strings table, as shipped (English).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.render_flow.render_flow(doc, output_dir, , media_from=None, media_root=None, strings=None)
+### paces.render_flow.render_flow(doc, output_dir, , media_from=None, media_root=None, strings=None, voice=None)
 
 Write the player folder for `doc` into `output_dir` and return it.
 
@@ -46,6 +46,10 @@ relative to (usually the document’s own folder). Files are read only within
 the document) and are copied to their path relative to that root, which is
 where the shipped `document.json` points. `strings` overrides entries of the
 default strings table (a translation, a different word for “Start”).
+`voice` makes the player speak: `True` (or a mapping of
+[`paces.voice.synthesize()`](paces.voice.html.md#paces.voice.synthesize) options: `backend`, `voice`, `speed`,
+`tts`) generates the audio now, into `output_dir/voice/`, with free
+local voices; the player then offers three switches (counts, names, cues).
 Warns, naming them, about artifacts whose files could not be found.
 
 * **Return type:**

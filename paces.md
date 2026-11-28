@@ -1,4 +1,4 @@
-> built 2026-11-27 19:13 UTC from 00ddf85 (main) · paces 0.0.45. Details: build_info.json
+> built 2026-11-28 19:48 UTC from 8fe21f9 (main) · paces 0.0.46. Details: build_info.json
 
 # index.html.md
 
@@ -24,7 +24,7 @@ pip install paces
 `paces render document.json --renderer html|flow|card --output ...` (and `paces schema` writes the document’s JSON Schema):
 
 - `html`: the practice page below.
-- `flow`: a folder with a static step-through player (manual or timed; nested steps and repeats shown as structure). A second routine is a different `document.json`.
+- `flow`: a folder with a static step-through player (manual or timed; nested steps and repeats shown as structure). A second routine is a different `document.json`. With the `voice` extra (`paces[voice]`, free local voices) and `--voice true` the player also speaks the counts, the step names and the coaching cues (three switches); the loop clip follows the count’s pace.
 - `card`: a one- or two-sheet printable card, as HTML or, with the `pdf` extra (`paces[pdf]`), a PDF (`--output routine.pdf`, `--paper letter`).
 
 An agent skill ships in the package (`paces/data/skills/paces/`), installable with `gh skill`.
@@ -1915,6 +1915,7 @@ leaked onto the no-floats wire through an `attrs` bag or a `Lock.was`
 | [`segmenters`](_autosummary/paces.segmenters.html.md#module-paces.segmenters)     | Segmentation is a seam, not a stage (ADR-0003).                                                                                                                                                                                         |
 | [`timed_text`](_autosummary/paces.timed_text.html.md#module-paces.timed_text)     | Timed-text normalisation: any subtitle/transcript shape → `{start, end, text}` rows.                                                                                                                                                    |
 | [`tools`](_autosummary/paces.tools.html.md#module-paces.tools)               | Agent-callable tool surface over `paces` — plain functions with JSON-able arguments returning JSON-ready values, deliberately CLI/MCP/HTTP-agnostic.                                                                                    |
+| [`voice`](_autosummary/paces.voice.html.md#module-paces.voice)               | Eyes-free voice for the flow player: what to say, and the audio for it.                                                                                                                                                                 |
 
 
 # _autosummary/paces.known_k.html.md
@@ -2965,7 +2966,7 @@ generated.
 |------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
 | [`render_flow`](_autosummary/paces.render_flow.html.md#paces.render_flow.render_flow)(doc, output_dir, \*[, ...]) | Write the player folder for `doc` into `output_dir` and return it. |
 
-### paces.render_flow.PLAYER_FILES *= ('index.html', 'flow.css', 'flow-core.js', 'flow.js')*
+### paces.render_flow.PLAYER_FILES *= ('index.html', 'flow.css', 'flow-core.js', 'flow-voice.js', 'flow.js')*
 
 The player’s own files, copied verbatim from package data.
 
@@ -2976,7 +2977,7 @@ The player’s one strings table, as shipped (English).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.render_flow.render_flow(doc, output_dir, , media_from=None, media_root=None, strings=None)
+### paces.render_flow.render_flow(doc, output_dir, , media_from=None, media_root=None, strings=None, voice=None)
 
 Write the player folder for `doc` into `output_dir` and return it.
 
@@ -2986,6 +2987,10 @@ relative to (usually the document’s own folder). Files are read only within
 the document) and are copied to their path relative to that root, which is
 where the shipped `document.json` points. `strings` overrides entries of the
 default strings table (a translation, a different word for “Start”).
+`voice` makes the player speak: `True` (or a mapping of
+[`paces.voice.synthesize()`](_autosummary/paces.voice.html.md#paces.voice.synthesize) options: `backend`, `voice`, `speed`,
+`tts`) generates the audio now, into `output_dir/voice/`, with free
+local voices; the player then offers three switches (counts, names, cues).
 Warns, naming them, about artifacts whose files could not be found.
 
 * **Return type:**
@@ -3515,7 +3520,7 @@ analysis never eats a hand edit.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.tools.render(document, , output=None, renderer='html', paper=None, media_from=None, media_root=None, strings=None)
+### paces.tools.render(document, , output=None, renderer='html', paper=None, media_from=None, media_root=None, strings=None, voice=None)
 
 Render a step document into learning material.
 
@@ -3530,6 +3535,11 @@ the rendered text itself.
 
 `strings` overrides entries of the renderer’s strings table (a JSON object
 or a path to one; flow and card): a translation, or “stations” for “steps”.
+
+`voice` (flow only) makes the player speak its counts, names and cues:
+`true` or a backend name (`kokoro`, `say`), or a JSON object of
+options (`backend`, `voice`, `speed`). The audio is generated into
+the output folder with free local voices (extra `paces[voice]`).
 
 `media_from` is the folder the document’s relative artifact uris are
 relative to (default: the document’s own folder), and `media_root` the
@@ -3617,26 +3627,124 @@ Schema + semantic check of a step document; returns `{"issues": [...]}`.
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 
+# _autosummary/paces.voice.html.md
+
+# paces.voice
+
+Eyes-free voice for the flow player: what to say, and the audio for it.
+
+A step document can be followed without looking at the screen when the player
+speaks three things: the **counts** (numbers), the **names** (steps, rounds) and
+the **cues** (the how-to-do-it-well text). The audio is generated when the
+player folder is rendered, never at play time, and lives only in that folder
+(`voice/` plus `voice/manifest.json`): it is routine data, not package data.
+
+Two halves, so each can be used alone:
+
+- [`voice_plan()`](_autosummary/paces.voice.html.md#paces.voice.voice_plan) is pure: the utterances (id, layer, text) a document needs.
+  The ids are the ones `flow-voice.js` looks up, so the two files must agree.
+- [`synthesize()`](_autosummary/paces.voice.html.md#paces.voice.synthesize) turns a plan into audio files and the manifest the player
+  reads (each clip’s file and *measured* length; the player schedules from those
+  lengths so voices never overlap).
+
+Text to speech costs nothing by default: the fleet’s speech facade `voxy` with
+its local `kokoro` voices, or the operating system’s own voice (`say`). A
+paid service is reachable only by naming it in `backend=`. `voxy` is an
+optional extra (`paces[voice]`) and imported only when audio is made;
+`tts=` injects any `(text, path) -> None` writer, which is how the tests run
+with no speech engine.
+
+### Module Attributes
+
+| [`AUTO_BACKENDS`](_autosummary/paces.voice.html.md#paces.voice.AUTO_BACKENDS)   | both are free and local.                                                                                                          |
+|------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| [`DEFAULT_VOICES`](_autosummary/paces.voice.html.md#paces.voice.DEFAULT_VOICES)  | Default voice per backend, for English documents; pass `voice=` for another language.                                             |
+| [`MIN_COUNT`](_autosummary/paces.voice.html.md#paces.voice.MIN_COUNT)       | The longest count a document asks for is bounded; the count-in and a timed step's last seconds always need the first few numbers. |
+
+### Functions
+
+| `count_id`(k)                                                                                 |                                                                           |
+|-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| `cue_id`(cue)                                                                                 |                                                                           |
+| `name_id`(step)                                                                               |                                                                           |
+| `round_id`(r, of)                                                                             |                                                                           |
+| [`synthesize`](_autosummary/paces.voice.html.md#paces.voice.synthesize)(plan, folder, \*[, backend, ...]) | Write one audio file per utterance into `folder/voice/` and the manifest. |
+| [`voice_plan`](_autosummary/paces.voice.html.md#paces.voice.voice_plan)(doc, \*[, strings])               | The utterances `doc` needs, in speaking order and without duplicates.     |
+
+### Classes
+
+| [`Utterance`](_autosummary/paces.voice.html.md#paces.voice.Utterance)(id, layer, text)   | One thing to say: `id` is the clip id the player looks up.   |
+|-------------------------------------------------------------------------------|--------------------------------------------------------------|
+
+### paces.voice.AUTO_BACKENDS *= ('kokoro', 'say')*
+
+both are free and local.
+
+* **Type:**
+  Backends tried in order when `backend="auto"`
+
+### paces.voice.DEFAULT_VOICES *= {'kokoro': 'af_heart', 'say': 'Samantha'}*
+
+Default voice per backend, for English documents; pass `voice=` for another language.
+
+### paces.voice.MIN_COUNT *= 3*
+
+The longest count a document asks for is bounded; the count-in and a timed
+step’s last seconds always need the first few numbers.
+
+### *class* paces.voice.Utterance(id, layer, text)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One thing to say: `id` is the clip id the player looks up.
+
+### paces.voice.synthesize(plan, folder, , backend='auto', voice=None, speed=1.0, tts=None, lang='en')
+
+Write one audio file per utterance into `folder/voice/` and the manifest.
+
+Returns the manifest: `{"backend", "voice", "lang", "clips": {id: {file,
+dur, layer, text}}}` with `file` relative to `folder` and `dur` the
+clip’s measured length in seconds. Clips are trimmed of leading and trailing
+silence and encoded as mp3 when `ffmpeg` is available (wav otherwise).
+A clip already there for the same text, voice and backend is reused.
+
+`backend="auto"` takes the first free local backend that works (`kokoro`,
+then the system voice). `tts=` replaces the speech engine entirely.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### paces.voice.voice_plan(doc, , strings=None)
+
+The utterances `doc` needs, in speaking order and without duplicates.
+
+Counts: the numbers `1..N` for the longest counted step (at least three,
+for the count-in and a timed step’s last seconds). Names: every step with a
+name, and “round r of n” for every repeating step that has children. Cues:
+every cue anchored to a step (the player decides which are spoken, and when).
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Utterance`](_autosummary/paces.voice.html.md#paces.voice.Utterance)]
+
+
 # about-this-build.html.md
 
 <!-- generated by epythet -->
 
 # About this build
 
-This documentation was built on **2026-11-27 19:13 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/00ddf855a6d51d505c29c4500fb65ea598829652"><code>00ddf85</code></a> on branch <code>main</code>, for **paces 0.0.45** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-28 19:48 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0"><code>8fe21f9</code></a> on branch <code>main</code>, for **paces 0.0.46** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.45) is ahead of the latest release on PyPI (0.0.44): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/00ddf855a6d51d505c29c4500fb65ea598829652"><code>00ddf855a6d51d505c29c4500fb65ea598829652</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0"><code>8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.45</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.46</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -3645,9 +3753,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46054783900">46054783900</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46182802168">46182802168</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>51907b4e337bc581149ab5d9259c7302a41eca08</code> (in the history of the built commit) |
+| Event commit | <code>40ec9e14f6da921e5a306f6e08ef88720804fbd4</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -3672,13 +3780,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.44/">0.0.44</a>, older than the documented version (0.0.45).
+Latest release: <a href="https://pypi.org/project/paces/0.0.46/">0.0.46</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 00ddf855a6d51d505c29c4500fb65ea598829652
+git checkout 8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

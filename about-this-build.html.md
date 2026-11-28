@@ -2,20 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-11-27 19:13 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/00ddf855a6d51d505c29c4500fb65ea598829652"><code>00ddf85</code></a> on branch <code>main</code>, for **paces 0.0.45** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-28 19:48 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0"><code>8fe21f9</code></a> on branch <code>main</code>, for **paces 0.0.46** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.45) is ahead of the latest release on PyPI (0.0.44): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/00ddf855a6d51d505c29c4500fb65ea598829652"><code>00ddf855a6d51d505c29c4500fb65ea598829652</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0"><code>8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.45</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.46</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -24,9 +22,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46054783900">46054783900</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46182802168">46182802168</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>51907b4e337bc581149ab5d9259c7302a41eca08</code> (in the history of the built commit) |
+| Event commit | <code>40ec9e14f6da921e5a306f6e08ef88720804fbd4</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -51,13 +49,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.44/">0.0.44</a>, older than the documented version (0.0.45).
+Latest release: <a href="https://pypi.org/project/paces/0.0.46/">0.0.46</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 00ddf855a6d51d505c29c4500fb65ea598829652
+git checkout 8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

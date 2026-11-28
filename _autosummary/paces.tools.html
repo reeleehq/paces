@@ -2,7 +2,7 @@
 <html lang="en" data-accent-color="tomato" data-content_root="../">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>paces.tools - paces</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="For AI agents" href="../ai-agents.html" /><link rel="prev" title="paces.timed_text" href="paces.timed_text.html" /><script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>paces.tools - paces</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="paces.voice" href="paces.voice.html" /><link rel="prev" title="paces.timed_text" href="paces.timed_text.html" /><script>
     function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
     setColorMode(localStorage._theme||"auto");
   </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d88b86f9" />
@@ -87,6 +87,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="paces.segmenters.html">paces.segmenters</a></li>
 <li class="toctree-l3"><a class="reference internal" href="paces.timed_text.html">paces.timed_text</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">paces.tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="paces.voice.html">paces.voice</a></li>
 </ul>
 </li>
 </ul>
@@ -308,7 +309,7 @@ analysis never eats a hand edit.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="paces.tools.render">
-<span class="sig-prename descclassname"><span class="pre">paces.tools.</span></span><span class="sig-name descname"><span class="pre">render</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">document</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">renderer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'html'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">paper</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">media_from</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">media_root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/paces/tools.html#render"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#paces.tools.render" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">paces.tools.</span></span><span class="sig-name descname"><span class="pre">render</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">document</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">renderer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'html'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">paper</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">media_from</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">media_root</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strings</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">voice</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/paces/tools.html#render"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#paces.tools.render" title="Link to this definition">#</a></dt>
 <dd><p>Render a step document into learning material.</p>
 <p><code class="docutils literal notranslate"><span class="pre">renderer='html'</span></code> produces the self-contained practice page.
 <code class="docutils literal notranslate"><span class="pre">renderer='flow'</span></code> produces a folder: a static step-through player (manual
@@ -320,6 +321,10 @@ the <code class="docutils literal notranslate"><span class="pre">paces[pdf]</spa
 the rendered text itself.</p>
 <p><code class="docutils literal notranslate"><span class="pre">strings</span></code> overrides entries of the renderer’s strings table (a JSON object
 or a path to one; flow and card): a translation, or “stations” for “steps”.</p>
+<p><code class="docutils literal notranslate"><span class="pre">voice</span></code> (flow only) makes the player speak its counts, names and cues:
+<code class="docutils literal notranslate"><span class="pre">true</span></code> or a backend name (<code class="docutils literal notranslate"><span class="pre">kokoro</span></code>, <code class="docutils literal notranslate"><span class="pre">say</span></code>), or a JSON object of
+options (<code class="docutils literal notranslate"><span class="pre">backend</span></code>, <code class="docutils literal notranslate"><span class="pre">voice</span></code>, <code class="docutils literal notranslate"><span class="pre">speed</span></code>). The audio is generated into
+the output folder with free local voices (extra <code class="docutils literal notranslate"><span class="pre">paces[voice]</span></code>).</p>
 <p><code class="docutils literal notranslate"><span class="pre">media_from</span></code> is the folder the document’s relative artifact uris are
 relative to (default: the document’s own folder), and <code class="docutils literal notranslate"><span class="pre">media_root</span></code> the
 boundary media may be read from (default: <code class="docutils literal notranslate"><span class="pre">media_from</span></code>): widen it when the
@@ -442,10 +447,10 @@ canonical wire form is also written to that path.</p>
         <span>Previous</span><div class="title">paces.timed_text</div></div>
     </a>
   </div><div class="navigation-next">
-    <a href="../ai-agents.html">
+    <a href="paces.voice.html">
       <div class="page-info">
         <span>Next</span>
-        <div class="title">For AI agents</div>
+        <div class="title">paces.voice</div>
       </div>
       <i class="i-lucide chevron-right"></i>
     </a>
@@ -470,7 +475,7 @@ canonical wire form is also written to that path.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=dcb4eb81"></script>
+      <script src="../_static/documentation_options.js?v=eb4c61eb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

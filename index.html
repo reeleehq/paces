@@ -87,6 +87,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/paces.segmenters.html">paces.segmenters</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/paces.timed_text.html">paces.timed_text</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/paces.tools.html">paces.tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/paces.voice.html">paces.voice</a></li>
 </ul>
 </li>
 </ul>
@@ -154,7 +155,7 @@ practice page with counts and deep links today, other guides later.</p>
 <p><code class="docutils literal notranslate"><span class="pre">paces</span> <span class="pre">render</span> <span class="pre">document.json</span> <span class="pre">--renderer</span> <span class="pre">html|flow|card</span> <span class="pre">--output</span> <span class="pre">...</span></code> (and <code class="docutils literal notranslate"><span class="pre">paces</span> <span class="pre">schema</span></code> writes the document’s JSON Schema):</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">html</span></code>: the practice page below.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">flow</span></code>: a folder with a static step-through player (manual or timed; nested steps and repeats shown as structure). A second routine is a different <code class="docutils literal notranslate"><span class="pre">document.json</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">flow</span></code>: a folder with a static step-through player (manual or timed; nested steps and repeats shown as structure). A second routine is a different <code class="docutils literal notranslate"><span class="pre">document.json</span></code>. With the <code class="docutils literal notranslate"><span class="pre">voice</span></code> extra (<code class="docutils literal notranslate"><span class="pre">paces[voice]</span></code>, free local voices) and <code class="docutils literal notranslate"><span class="pre">--voice</span> <span class="pre">true</span></code> the player also speaks the counts, the step names and the coaching cues (three switches); the loop clip follows the count’s pace.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">card</span></code>: a one- or two-sheet printable card, as HTML or, with the <code class="docutils literal notranslate"><span class="pre">pdf</span></code> extra (<code class="docutils literal notranslate"><span class="pre">paces[pdf]</span></code>), a PDF (<code class="docutils literal notranslate"><span class="pre">--output</span> <span class="pre">routine.pdf</span></code>, <code class="docutils literal notranslate"><span class="pre">--paper</span> <span class="pre">letter</span></code>).</p></li>
 </ul>
 <p>An agent skill ships in the package (<code class="docutils literal notranslate"><span class="pre">paces/data/skills/paces/</span></code>), installable with <code class="docutils literal notranslate"><span class="pre">gh</span> <span class="pre">skill</span></code>.</p>
@@ -379,7 +380,7 @@ detection) are designed (see <code class="docutils literal notranslate"><span cl
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-11-27 19:13 UTC from <a href="https://github.com/reeleehq/paces/commit/00ddf855a6d51d505c29c4500fb65ea598829652">00ddf85</a> (main) · paces 0.0.45 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-11-28 19:48 UTC from <a href="https://github.com/reeleehq/paces/commit/8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0">8fe21f9</a> (main) · paces 0.0.46 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -414,7 +415,7 @@ detection) are designed (see <code class="docutils literal notranslate"><span cl
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=dcb4eb81"></script>
+      <script src="_static/documentation_options.js?v=eb4c61eb"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

@@ -103,7 +103,7 @@ analysis never eats a hand edit.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.tools.render(document, , output=None, renderer='html', paper=None, media_from=None, media_root=None, strings=None)
+### paces.tools.render(document, , output=None, renderer='html', paper=None, media_from=None, media_root=None, strings=None, voice=None)
 
 Render a step document into learning material.
 
@@ -118,6 +118,11 @@ the rendered text itself.
 
 `strings` overrides entries of the renderer’s strings table (a JSON object
 or a path to one; flow and card): a translation, or “stations” for “steps”.
+
+`voice` (flow only) makes the player speak its counts, names and cues:
+`true` or a backend name (`kokoro`, `say`), or a JSON object of
+options (`backend`, `voice`, `speed`). The audio is generated into
+the output folder with free local voices (extra `paces[voice]`).
 
 `media_from` is the folder the document’s relative artifact uris are
 relative to (default: the document’s own folder), and `media_root` the

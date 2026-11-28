@@ -84,6 +84,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/paces.segmenters.html">paces.segmenters</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/paces.timed_text.html">paces.timed_text</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/paces.tools.html">paces.tools</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/paces.voice.html">paces.voice</a></li>
 </ul>
 </li>
 </ul>
@@ -163,7 +164,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="27"><span class="kn">from</span><span class="w"> </span><span class="nn">paces.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">Step</span><span class="p">,</span> <span class="n">StepDocument</span><span class="p">,</span> <span class="n">dumps_document</span>
 </span><span data-line="28">
 </span><span data-line="29"><span class="c1">#: The player's own files, copied verbatim from package data.</span>
-</span><span data-line="30"><span class="n">PLAYER_FILES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"index.html"</span><span class="p">,</span> <span class="s2">"flow.css"</span><span class="p">,</span> <span class="s2">"flow-core.js"</span><span class="p">,</span> <span class="s2">"flow.js"</span><span class="p">)</span>
+</span><span data-line="30"><span class="n">PLAYER_FILES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"index.html"</span><span class="p">,</span> <span class="s2">"flow.css"</span><span class="p">,</span> <span class="s2">"flow-core.js"</span><span class="p">,</span> <span class="s2">"flow-voice.js"</span><span class="p">,</span> <span class="s2">"flow.js"</span><span class="p">)</span>
 </span><span data-line="31"><span class="n">STRINGS_FILE</span> <span class="o">=</span> <span class="s2">"strings.json"</span>
 </span><span data-line="32">
 </span><span data-line="33">
@@ -277,60 +278,83 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="136">    <span class="n">media_from</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span data-line="137">    <span class="n">media_root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span data-line="138">    <span class="n">strings</span><span class="p">:</span> <span class="n">Mapping</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="139"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="140"><span class="w">    </span><span class="sd">"""Write the player folder for ``doc`` into ``output_dir`` and return it.</span>
-</span><span data-line="141">
-</span><span data-line="142"><span class="sd">    ``media_from`` is the folder the document's relative artifact uris are</span>
-</span><span data-line="143"><span class="sd">    relative to (usually the document's own folder). Files are read only within</span>
-</span><span data-line="144"><span class="sd">    ``media_root`` (default ``media_from``; widen it for media that lives beside</span>
-</span><span data-line="145"><span class="sd">    the document) and are copied to their path relative to that root, which is</span>
-</span><span data-line="146"><span class="sd">    where the shipped ``document.json`` points. ``strings`` overrides entries of the</span>
-</span><span data-line="147"><span class="sd">    default strings table (a translation, a different word for "Start").</span>
-</span><span data-line="148"><span class="sd">    Warns, naming them, about artifacts whose files could not be found.</span>
-</span><span data-line="149"><span class="sd">    """</span>
-</span><span data-line="150">    <span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">output_dir</span><span class="p">)</span>
-</span><span data-line="151">    <span class="n">out</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="152">    <span class="n">package</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">files</span><span class="p">(</span><span class="s2">"paces"</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span> <span class="s2">"flow"</span><span class="p">)</span>
-</span><span data-line="153">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">PLAYER_FILES</span><span class="p">:</span>
-</span><span data-line="154">        <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
-</span><span data-line="155">            <span class="n">package</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span>
-</span><span data-line="156">        <span class="p">)</span>
-</span><span data-line="157">    <span class="n">doc</span><span class="p">,</span> <span class="n">missing</span> <span class="o">=</span> <span class="n">_ship_media</span><span class="p">(</span>
-</span><span data-line="158">        <span class="n">doc</span><span class="p">,</span>
-</span><span data-line="159">        <span class="n">Path</span><span class="p">(</span><span class="n">media_from</span><span class="p">)</span> <span class="k">if</span> <span class="n">media_from</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="160">        <span class="n">Path</span><span class="p">(</span><span class="n">media_root</span><span class="p">)</span> <span class="k">if</span> <span class="n">media_root</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="161">        <span class="n">out</span><span class="p">,</span>
-</span><span data-line="162">    <span class="p">)</span>
-</span><span data-line="163">    <span class="n">fonts</span> <span class="o">=</span> <span class="n">package</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"fonts"</span><span class="p">)</span>
-</span><span data-line="164">    <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"fonts"</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="165">    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">fonts</span><span class="o">.</span><span class="n">iterdir</span><span class="p">():</span>
-</span><span data-line="166">        <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"fonts"</span> <span class="o">/</span> <span class="n">entry</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
-</span><span data-line="167">    <span class="n">document_text</span> <span class="o">=</span> <span class="n">dumps_document</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>
-</span><span data-line="168">    <span class="n">table</span> <span class="o">=</span> <span class="n">_merged_strings</span><span class="p">(</span><span class="n">strings</span><span class="p">)</span>
-</span><span data-line="169">    <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"document.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">document_text</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-</span><span data-line="170">    <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="n">STRINGS_FILE</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
-</span><span data-line="171">        <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span>
-</span><span data-line="172">    <span class="p">)</span>
-</span><span data-line="173">    <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"data.js"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
-</span><span data-line="174">        <span class="s2">"window.PACES_FLOW = "</span>
-</span><span data-line="175">        <span class="o">+</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
-</span><span data-line="176">            <span class="p">{</span><span class="s2">"document"</span><span class="p">:</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">document_text</span><span class="p">),</span> <span class="s2">"strings"</span><span class="p">:</span> <span class="n">table</span><span class="p">},</span>
-</span><span data-line="177">            <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-</span><span data-line="178">        <span class="p">)</span>
-</span><span data-line="179">        <span class="o">+</span> <span class="s2">";</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="180">        <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
-</span><span data-line="181">    <span class="p">)</span>
-</span><span data-line="182">    <span class="n">warn_unshowable</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s2">"the flow player"</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-</span><span data-line="183">    <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-</span><span data-line="184">
-</span><span data-line="185">    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
-</span><span data-line="186">        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-</span><span data-line="187">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2"> media file(s) the document points at were not shipped "</span>
-</span><span data-line="188">            <span class="sa">f</span><span class="s2">"to </span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2"> (not found, or not a relative path): </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="189">            <span class="o">+</span> <span class="p">(</span><span class="s2">" ..."</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">5</span> <span class="k">else</span> <span class="s2">""</span><span class="p">),</span>
-</span><span data-line="190">            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-</span><span data-line="191">        <span class="p">)</span>
-</span><span data-line="192">    <span class="k">return</span> <span class="n">out</span></div>
+</span><span data-line="139">    <span class="n">voice</span><span class="p">:</span> <span class="n">Mapping</span> <span class="o">|</span> <span class="nb">bool</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="140"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="141"><span class="w">    </span><span class="sd">"""Write the player folder for ``doc`` into ``output_dir`` and return it.</span>
+</span><span data-line="142">
+</span><span data-line="143"><span class="sd">    ``media_from`` is the folder the document's relative artifact uris are</span>
+</span><span data-line="144"><span class="sd">    relative to (usually the document's own folder). Files are read only within</span>
+</span><span data-line="145"><span class="sd">    ``media_root`` (default ``media_from``; widen it for media that lives beside</span>
+</span><span data-line="146"><span class="sd">    the document) and are copied to their path relative to that root, which is</span>
+</span><span data-line="147"><span class="sd">    where the shipped ``document.json`` points. ``strings`` overrides entries of the</span>
+</span><span data-line="148"><span class="sd">    default strings table (a translation, a different word for "Start").</span>
+</span><span data-line="149"><span class="sd">    ``voice`` makes the player speak: ``True`` (or a mapping of</span>
+</span><span data-line="150"><span class="sd">    :func:`paces.voice.synthesize` options: ``backend``, ``voice``, ``speed``,</span>
+</span><span data-line="151"><span class="sd">    ``tts``) generates the audio now, into ``output_dir/voice/``, with free</span>
+</span><span data-line="152"><span class="sd">    local voices; the player then offers three switches (counts, names, cues).</span>
+</span><span data-line="153"><span class="sd">    Warns, naming them, about artifacts whose files could not be found.</span>
+</span><span data-line="154"><span class="sd">    """</span>
+</span><span data-line="155">    <span class="n">out</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">output_dir</span><span class="p">)</span>
+</span><span data-line="156">    <span class="n">out</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="157">    <span class="n">package</span> <span class="o">=</span> <span class="n">resources</span><span class="o">.</span><span class="n">files</span><span class="p">(</span><span class="s2">"paces"</span><span class="p">)</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span> <span class="s2">"flow"</span><span class="p">)</span>
+</span><span data-line="158">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">PLAYER_FILES</span><span class="p">:</span>
+</span><span data-line="159">        <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+</span><span data-line="160">            <span class="n">package</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">),</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span>
+</span><span data-line="161">        <span class="p">)</span>
+</span><span data-line="162">    <span class="n">doc</span><span class="p">,</span> <span class="n">missing</span> <span class="o">=</span> <span class="n">_ship_media</span><span class="p">(</span>
+</span><span data-line="163">        <span class="n">doc</span><span class="p">,</span>
+</span><span data-line="164">        <span class="n">Path</span><span class="p">(</span><span class="n">media_from</span><span class="p">)</span> <span class="k">if</span> <span class="n">media_from</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="165">        <span class="n">Path</span><span class="p">(</span><span class="n">media_root</span><span class="p">)</span> <span class="k">if</span> <span class="n">media_root</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="166">        <span class="n">out</span><span class="p">,</span>
+</span><span data-line="167">    <span class="p">)</span>
+</span><span data-line="168">    <span class="n">fonts</span> <span class="o">=</span> <span class="n">package</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"fonts"</span><span class="p">)</span>
+</span><span data-line="169">    <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"fonts"</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="170">    <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">fonts</span><span class="o">.</span><span class="n">iterdir</span><span class="p">():</span>
+</span><span data-line="171">        <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"fonts"</span> <span class="o">/</span> <span class="n">entry</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">write_bytes</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">())</span>
+</span><span data-line="172">    <span class="n">document_text</span> <span class="o">=</span> <span class="n">dumps_document</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>
+</span><span data-line="173">    <span class="n">table</span> <span class="o">=</span> <span class="n">_merged_strings</span><span class="p">(</span><span class="n">strings</span><span class="p">)</span>
+</span><span data-line="174">    <span class="n">manifest</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="175">    <span class="k">if</span> <span class="n">voice</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">voice</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">False</span><span class="p">:</span>
+</span><span data-line="176">        <span class="kn">from</span><span class="w"> </span><span class="nn">paces</span><span class="w"> </span><span class="kn">import</span> <span class="n">voice</span> <span class="k">as</span> <span class="n">voice_module</span>
+</span><span data-line="177">
+</span><span data-line="178">        <span class="n">options</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">voice</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">voice</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">)</span> <span class="k">else</span> <span class="p">{}</span>
+</span><span data-line="179">        <span class="n">manifest</span> <span class="o">=</span> <span class="n">voice_module</span><span class="o">.</span><span class="n">synthesize</span><span class="p">(</span>
+</span><span data-line="180">            <span class="n">voice_module</span><span class="o">.</span><span class="n">voice_plan</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="n">strings</span><span class="o">=</span><span class="n">table</span><span class="p">),</span>
+</span><span data-line="181">            <span class="n">out</span><span class="p">,</span>
+</span><span data-line="182">            <span class="n">lang</span><span class="o">=</span><span class="n">doc</span><span class="o">.</span><span class="n">lang</span> <span class="ow">or</span> <span class="s2">"en"</span><span class="p">,</span>
+</span><span data-line="183">            <span class="o">**</span><span class="n">options</span><span class="p">,</span>
+</span><span data-line="184">        <span class="p">)</span>
+</span><span data-line="185">        <span class="n">table</span><span class="p">[</span><span class="s2">"voiceManifest"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="186">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">voice_module</span><span class="o">.</span><span class="n">VOICE_DIRNAME</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">voice_module</span><span class="o">.</span><span class="n">MANIFEST_FILE</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="187">        <span class="p">)</span>
+</span><span data-line="188">    <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"document.json"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">document_text</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
+</span><span data-line="189">    <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="n">STRINGS_FILE</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+</span><span data-line="190">        <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span>
+</span><span data-line="191">    <span class="p">)</span>
+</span><span data-line="192">    <span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"data.js"</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+</span><span data-line="193">        <span class="s2">"window.PACES_FLOW = "</span>
+</span><span data-line="194">        <span class="o">+</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span>
+</span><span data-line="195">            <span class="p">{</span>
+</span><span data-line="196">                <span class="s2">"document"</span><span class="p">:</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">document_text</span><span class="p">),</span>
+</span><span data-line="197">                <span class="s2">"strings"</span><span class="p">:</span> <span class="n">table</span><span class="p">,</span>
+</span><span data-line="198">                <span class="o">**</span><span class="p">({</span><span class="s2">"voice"</span><span class="p">:</span> <span class="n">manifest</span><span class="p">}</span> <span class="k">if</span> <span class="n">manifest</span> <span class="k">else</span> <span class="p">{}),</span>
+</span><span data-line="199">            <span class="p">},</span>
+</span><span data-line="200">            <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span data-line="201">        <span class="p">)</span>
+</span><span data-line="202">        <span class="o">+</span> <span class="s2">";</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="203">        <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
+</span><span data-line="204">    <span class="p">)</span>
+</span><span data-line="205">    <span class="n">warn_unshowable</span><span class="p">(</span><span class="n">doc</span><span class="p">,</span> <span class="s2">"the flow player"</span><span class="p">,</span> <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+</span><span data-line="206">    <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+</span><span data-line="207">
+</span><span data-line="208">    <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+</span><span data-line="209">        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+</span><span data-line="210">            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2"> media file(s) the document points at were not shipped "</span>
+</span><span data-line="211">            <span class="sa">f</span><span class="s2">"to </span><span class="si">{</span><span class="n">out</span><span class="si">}</span><span class="s2"> (not found, or not a relative path): </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">missing</span><span class="p">[:</span><span class="mi">5</span><span class="p">])</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="212">            <span class="o">+</span> <span class="p">(</span><span class="s2">" ..."</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">5</span> <span class="k">else</span> <span class="s2">""</span><span class="p">),</span>
+</span><span data-line="213">            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span data-line="214">        <span class="p">)</span>
+</span><span data-line="215">    <span class="k">return</span> <span class="n">out</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -359,7 +383,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=dcb4eb81"></script>
+      <script src="../../_static/documentation_options.js?v=eb4c61eb"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

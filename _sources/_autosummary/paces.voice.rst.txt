@@ -1,0 +1,31 @@
+paces.voice
+===========
+
+.. automodule:: paces.voice
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      AUTO_BACKENDS
+      DEFAULT_VOICES
+      MIN_COUNT
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      count_id
+      cue_id
+      name_id
+      round_id
+      synthesize
+      voice_plan
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Utterance
+   
