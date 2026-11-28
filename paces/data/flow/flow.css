@@ -240,3 +240,6 @@ body[data-view="done"] .modechip { display: none; }
 .pace input[role=switch]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pace input[role=switch]:disabled { opacity: .4; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .pace input[role=switch], .pace input[role=switch]::after { transition: none; } }
+
+/* rows a host script adds (pace source, extra switches) sit among the player's own */
+.slot { display: contents; }
