@@ -90,17 +90,13 @@ def test_the_phase_nudge_is_partial_bounded_and_zero_when_in_step():
 
 @needs_node
 def test_a_step_kind_names_what_a_script_can_expect():
-    stop = lambda d, tags="[]": (  # noqa: E731
-        f"{{step: {{duration: {d}, tags: {tags}}}}}"
-    )
-    assert _js(f"C.stepKind({stop('{value: \"5\", unit: \"rep\"}')})") == "reps"
-    assert _js(f"C.stepKind({stop('{value: \"30\", unit: \"second\"}')})") == "timed"
-    assert (
-        _js(
-            f"C.stepKind({stop('{value: \"1\", unit: \"rep\"}', '[\"learner-led\"]')})"
-        )
-        == "learner-led"
-    )
+    def kind(value, unit, tags):
+        step = {"duration": {"value": value, "unit": unit}, "tags": tags}
+        return _js(f"C.stepKind({json.dumps({'step': step})})")
+
+    assert kind("5", "rep", []) == "reps"
+    assert kind("30", "second", []) == "timed"
+    assert kind("1", "rep", ["learner-led"]) == "learner-led"
 
 
 # ── the page ─────────────────────────────────────────────────────────────────
