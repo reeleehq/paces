@@ -27,7 +27,7 @@ from paces.media_paths import SHOWN_ROLES, unshowable_steps, warn_unshowable
 from paces.model import Step, StepDocument, dumps_document
 
 #: The player's own files, copied verbatim from package data.
-PLAYER_FILES = ("index.html", "flow.css", "flow-core.js", "flow.js")
+PLAYER_FILES = ("index.html", "flow.css", "flow-core.js", "flow-voice.js", "flow.js")
 STRINGS_FILE = "strings.json"
 
 
@@ -136,6 +136,7 @@ def render_flow(
     media_from: str | Path | None = None,
     media_root: str | Path | None = None,
     strings: Mapping | None = None,
+    voice: Mapping | bool | None = None,
 ) -> Path:
     """Write the player folder for ``doc`` into ``output_dir`` and return it.
 
@@ -145,6 +146,10 @@ def render_flow(
     the document) and are copied to their path relative to that root, which is
     where the shipped ``document.json`` points. ``strings`` overrides entries of the
     default strings table (a translation, a different word for "Start").
+    ``voice`` makes the player speak: ``True`` (or a mapping of
+    :func:`paces.voice.synthesize` options: ``backend``, ``voice``, ``speed``,
+    ``tts``) generates the audio now, into ``output_dir/voice/``, with free
+    local voices; the player then offers three switches (counts, names, cues).
     Warns, naming them, about artifacts whose files could not be found.
     """
     out = Path(output_dir)
@@ -166,6 +171,20 @@ def render_flow(
         (out / "fonts" / entry.name).write_bytes(entry.read_bytes())
     document_text = dumps_document(doc)
     table = _merged_strings(strings)
+    manifest = None
+    if voice is not None and voice is not False:
+        from paces import voice as voice_module
+
+        options = dict(voice) if isinstance(voice, Mapping) else {}
+        manifest = voice_module.synthesize(
+            voice_module.voice_plan(doc, strings=table),
+            out,
+            lang=doc.lang or "en",
+            **options,
+        )
+        table["voiceManifest"] = (
+            f"{voice_module.VOICE_DIRNAME}/{voice_module.MANIFEST_FILE}"
+        )
     (out / "document.json").write_text(document_text, encoding="utf-8")
     (out / STRINGS_FILE).write_text(
         json.dumps(table, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -173,7 +192,11 @@ def render_flow(
     (out / "data.js").write_text(
         "window.PACES_FLOW = "
         + json.dumps(
-            {"document": json.loads(document_text), "strings": table},
+            {
+                "document": json.loads(document_text),
+                "strings": table,
+                **({"voice": manifest} if manifest else {}),
+            },
             ensure_ascii=False,
         )
         + ";\n",

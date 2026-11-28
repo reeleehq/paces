@@ -60,3 +60,19 @@ An independent critique of a real workout-circuit document (phone and desktop, l
 - The opening and done cards speak in the learner's units: rounds, steps (rests are not steps) and, when every step counts in one unit, the total. The words come from the strings table (`--strings` lets a deployer say "stations").
 - On a wide screen the clip is sized to the window (`100dvh - 36rem`) so the chips and the first cues are above the bar.
 - A cue of kind `notice` is information, not an instruction: a plain muted note apart from the cues and not counted among them. The disclosure reads "N more cues".
+
+## v4: eyes-free voice and a clip that follows the count (paces#95, paces#94)
+
+Read by `ux-expert` (before the build) and `design-critic` (on the phone-width screenshots); decisions below.
+
+- **Voice is generated at render, never at play time, and is data of the folder** (`voice/*.mp3` and `voice/manifest.json`, never in the repository). Free local voices only by default (`kokoro`, else the system voice); `strings.json` names the manifest (`voiceManifest`), so a folder without voice makes no request for it.
+- **Three layers, three switches** (Count aloud, Say step names, Coaching tips; on by default, because pressing Start is the consent) and one **mute** in the header: a speaker icon button that silences voice and beeps together and gives them back as they were. Choices are remembered per routine (local storage, optional).
+- **Counts** say the number at each rep start, the last three seconds of a timed step, and "three, two, one" of a count-in; spoken counts replace the ticks. Under 0.9 s a unit the voice says only every fifth and the last three.
+- **Names are announced ahead**, after the last count of the step that ends and finishing 0.3 s before the next one, so the next "one" is never late and "seven" is never covered. The first step and the step after a learner-led rest are introduced in a lead-in instead (round, name, set-up cue, then "three, two, one"); Ready starts a short lead-in when voice is on.
+- **Cues**: cautions every pass; the first pass says every cue; later passes add one other cue in turn (breath first), because that is where form breaks down. Set-up cues are said before rep 1. In a step, one cue per gap between counts, at most three, and a cue may sit over at most one count (it is ducked to 35%; a count is never lowered). A cue that does not fit is dropped and reported in the plan, never squeezed.
+- **Where nothing fits** (a fast pace) the plan keeps the counts and drops the rest in that order: later cues, set-up cues, the name.
+- **A phone in a pocket**: no swipes while the clock runs; the voice dips the viewer's music instead of stopping it (`navigator.audioSession` transient); coming back from a locked screen says the step's name.
+- **The clip follows the count**: `playbackRate` = clip cycle / seconds per count unit, clamped to 0.5-2; at each unit boundary a clip off the beat restarts. The cycle is the clip's `durationS` (`attrs.cycles` when it holds several repetitions). A switch turns it off.
+- **Not built**: the browser's own speech as a fallback (its timing varies, which breaks the gap scheduling); "paused at rep 4" (needs a clip per number and step).
+- **design-critic, fixed**: switch rows are 44 px and drawn as switches (track and thumb), including Sounds; the settings are grouped under Sound, Video and Pace; the header speaker is neutral when sound is on and accent only when muted (pressed = muted), named "Mute sound"; the three voice switches are disabled while muted.
+- **design-critic, deferred**: the Pace panel (about half a phone screen when open) would be better as a bottom sheet like the all-steps sheet, and the header title is cut mid-phrase on a phone. Both pre-date the voice; the panel is closed while a routine runs.

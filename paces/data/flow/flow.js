@@ -41,7 +41,9 @@
   var ICONS = {
     prev: "M15 5l-7 7 7 7", next: "M9 5l7 7-7 7", play: "M8 5v14l11-7z",
     pause: ["M8 5v14", "M16 5v14"], check: "M5 12l5 5 9-10", list: ["M8 6h12", "M8 12h12", "M8 18h12", "M4 6h.01", "M4 12h.01", "M4 18h.01"],
-    close: ["M6 6l12 12", "M18 6L6 18"]
+    close: ["M6 6l12 12", "M18 6L6 18"],
+    speaker: ["M4 9v6h4l5 4V5L8 9z", "M16.5 8.5a5 5 0 010 7", "M19 6a8.5 8.5 0 010 12"],
+    speakerOff: ["M4 9v6h4l5 4V5L8 9z", "M17 9l5 6", "M22 9l-5 6"]
   };
 
   function loadJson(url, globalKey) {
@@ -63,7 +65,12 @@
 
   Promise.all([loadJson("document.json", "document"), loadJson("strings.json", "strings")])
     .then(function (r) {
-      try { start(r[0], r[1]); }
+      /* the spoken clips, when the folder was rendered with voice: strings.json names the manifest */
+      if (!r[1].voiceManifest) return r.concat([null]);
+      return loadJson(r[1].voiceManifest, "voice").then(function (m) { return r.concat([m || null]); }, function () { return r.concat([null]); });
+    })
+    .then(function (r) {
+      try { start(r[0], r[1], r[2]); }
       catch (e) { app.textContent = "Could not show this document: " + e.message; if (window.console) console.error(e); }
     }, function () {
       /* strings.json is what would say this in the viewer's language, and it
@@ -71,7 +78,7 @@
       app.textContent = "Could not load document.json and strings.json. Serve this folder (for example: python -m http.server) rather than opening the file directly.";
     });
 
-  function start(doc, S) {
+  function start(doc, S, voiceManifest) {
     document.documentElement.lang = doc.lang || "en";
     document.documentElement.dir = /^(ar|he|fa|ur)(-|$)/i.test(doc.lang || "") ? "rtl" : "ltr";
     document.title = doc.title;
@@ -83,12 +90,20 @@
      * only when some step has one, so the layout does not jump; none, no blank line */
     var hasContext = stops.some(function (s) { return s.rounds.length || (s.pos && s.pos.of > 1); });
     var grid = doc.metric && doc.metric.tempoBpm ? doc.metric : null;
+    var V = window.PacesFlowVoice;
+    var clips = voiceManifest && V ? voiceManifest.clips || {} : {};
+    var voiceAvail = Object.keys(clips).length > 0;
+    /* the viewer's choices, remembered per routine: three voice layers, mute, clip pace */
+    var prefsKey = "paces-flow:" + (doc.id || doc.title);
+    var prefs = { counts: true, names: true, cues: true, muted: false, follow: true };
+    try { Object.assign(prefs, JSON.parse(localStorage.getItem(prefsKey) || "{}")); } catch (e) { /* no storage */ }
+    function savePrefs() { try { localStorage.setItem(prefsKey, JSON.stringify(prefs)); } catch (e) { /* no storage */ } }
     var wide = window.matchMedia ? window.matchMedia("(min-width: 900px)") : { matches: false };
 
     var state = { view: "overview", i: 0, mode: "manual", playing: false, waiting: false, countIn: 0,
       progress: 0, waited: 0, finished: false, lastBeat: -1, lastWhole: -1, lastRep: -1,
       soundOn: true, clickOn: true, keepAwake: "playing", moreOpen: false, sheet: false,
-      mediaIndex: {}, totalSeconds: 0,
+      mediaIndex: {}, totalSeconds: 0, vt: null, announced: {}, leadTotal: 0,
       settings: { bpm: grid ? Number(grid.tempoBpm) : 0, secondsPerRep: 3, secondsPerStep: 30, pace: "rep" } };
     var hash = /s=(\d+)/.exec(location.hash);
     if (hash && Number(hash[1]) < stops.length) { state.i = Number(hash[1]); state.view = "step"; }
@@ -108,7 +123,19 @@
     var paceBtn = el("button", { class: "chip", type: "button", "aria-expanded": "false", text: S.settings, onclick: function () {
       var open = pace.hasAttribute("hidden"); if (open) pace.removeAttribute("hidden"); else pace.setAttribute("hidden", "");
       paceBtn.setAttribute("aria-expanded", String(open)); } });
+    /* pressed = muted: the neutral chip is the normal state, the accent one says "sound is off" */
+    var voiceBtn = el("button", { class: "chip voicechip", type: "button", "aria-pressed": "false", onclick: function () {
+      prefs.muted = !prefs.muted; savePrefs(); if (prefs.muted) silence(); else replanVoice(); syncVoiceChip(); } });
+    var layerBoxes = [];
+    function syncVoiceChip() {
+      voiceBtn.setAttribute("aria-pressed", String(prefs.muted));
+      var label = prefs.muted ? S.voiceOff : S.voice;
+      voiceBtn.setAttribute("aria-label", label); voiceBtn.setAttribute("title", label);
+      voiceBtn.textContent = ""; voiceBtn.appendChild(icon(prefs.muted ? ICONS.speakerOff : ICONS.speaker));
+      layerBoxes.forEach(function (b) { b.disabled = prefs.muted; });      /* muted: the switches wait, as they were */
+    }
     var pace = el("div", { class: "pace", hidden: "" });
+    syncVoiceChip();
     var strip = el("div", { class: "strip", "aria-hidden": "true" });
     var stripBtn = el("button", { class: "stripbtn", type: "button", onclick: function () { openSheet(); } }, [strip]);
     var cellsWide = el("div", { class: "ribbon" });
@@ -128,7 +155,7 @@
 
     app.textContent = "";
     app.appendChild(el("div", { class: "shell" }, [status,
-      el("header", { class: "top" }, [el("div", { class: "titles" }, [titleEl, posEl]), el("div", { class: "modes" }, [modeBtn, paceBtn])]),
+      el("header", { class: "top" }, [el("div", { class: "titles" }, [titleEl, posEl]), el("div", { class: "modes" }, [voiceAvail ? voiceBtn : null, modeBtn, paceBtn])]),
       pace,
       el("div", { class: "ribwrap" }, [stripBtn, cellsWide]),
       el("div", { class: "layout" }, [stage, el("aside", { class: "side" }, [el("h2", { text: S.allSteps }), outline])]),
@@ -177,29 +204,48 @@
       i.addEventListener("input", function () { var v = Number(i.value); if (v > 0) onchange(v); });
       return i;
     }
+    function toggle(label, key, onchange, layer) {
+      var box = el("input", { type: "checkbox", role: "switch" });
+      box.checked = !!prefs[key];
+      box.addEventListener("change", function () { prefs[key] = box.checked; savePrefs(); if (onchange) onchange(); });
+      if (layer) layerBoxes.push(box);
+      return el("label", { class: "field" }, [el("span", { text: label }), box]);
+    }
+    var heading = function (text) { return el("p", { class: "fieldhead", text: text }); };
+    pace.appendChild(heading(S.soundHead));
     if (grid) {
       var tempo = el("input", { type: "range", min: String(Math.round(state.settings.bpm * 0.5)), max: String(Math.round(state.settings.bpm * 1.5)), value: String(state.settings.bpm) });
       var tempoVal = el("output", { text: Math.round(state.settings.bpm) + " " + S.bpm });
-      tempo.addEventListener("input", function () { state.settings.bpm = Number(tempo.value); tempoVal.textContent = tempo.value + " " + S.bpm; });
+      tempo.addEventListener("input", function () { state.settings.bpm = Number(tempo.value); replanVoice(); tempoVal.textContent = tempo.value + " " + S.bpm; });
       pace.appendChild(el("div", { class: "field" }, [el("span", { text: S.tempo }), tempo, tempoVal]));
-      var click = el("input", { type: "checkbox", checked: "" });
+      var click = el("input", { type: "checkbox", role: "switch", checked: "" });
       click.addEventListener("change", function () { state.clickOn = click.checked; });
       pace.appendChild(el("label", { class: "field" }, [el("span", { text: S.sound }), click]));
     }
-    var sounds = el("input", { type: "checkbox", checked: "" });
+    var sounds = el("input", { type: "checkbox", role: "switch", checked: "" });
     sounds.addEventListener("change", function () { state.soundOn = sounds.checked; });
     pace.appendChild(el("label", { class: "field" }, [el("span", { text: S.sounds }), sounds]));
+    if (voiceAvail) {
+      pace.appendChild(toggle(S.voiceCounts, "counts", replanVoice, true));
+      pace.appendChild(toggle(S.voiceNames, "names", replanVoice, true));
+      pace.appendChild(toggle(S.voiceCues, "cues", replanVoice, true));
+    }
+    pace.appendChild(heading(S.videoHead));
+    pace.appendChild(toggle(S.clipFollows, "follow", function () { syncClip(); }));
+    pace.appendChild(heading(S.paceHead));
     var awake = el("select", {}, [el("option", { value: "playing", text: S.awakePlaying }), el("option", { value: "open", text: S.awakeOpen }), el("option", { value: "never", text: S.awakeNever })]);
     awake.addEventListener("change", function () { state.keepAwake = awake.value; syncWakeLock(); });
     pace.appendChild(field(S.keepAwake, awake));
     var paceBy = el("select", {}, [el("option", { value: "rep", text: S.paceByRep }), el("option", { value: "step", text: S.paceByStep })]);
     var repField, stepField;
     function syncPace() { var byStep = state.settings.pace === "step"; repField.querySelector("input").disabled = byStep; stepField.querySelector("input").disabled = !byStep; }
-    paceBy.addEventListener("change", function () { state.settings.pace = paceBy.value; syncPace(); });
+    paceBy.addEventListener("change", function () { state.settings.pace = paceBy.value; syncPace(); replanVoice(); });
     pace.appendChild(field(S.paceBy, paceBy));
-    repField = field(S.secondsPerRep, number(3, 0.5, 60, 0.5, function (v) { state.settings.secondsPerRep = v; }));
-    stepField = field(S.secondsPerStep, number(30, 1, 600, 1, function (v) { state.settings.secondsPerStep = v; }));
+    repField = field(S.secondsPerRep, number(3, 0.5, 60, 0.5, function (v) { state.settings.secondsPerRep = v; replanVoice(); }));
+    stepField = field(S.secondsPerStep, number(30, 1, 600, 1, function (v) { state.settings.secondsPerStep = v; replanVoice(); }));
     pace.appendChild(repField); pace.appendChild(stepField); syncPace();
+
+    syncVoiceChip();
 
     /* ── what the big count shows ─────────────────────────────── */
     function bigCount(stop) {
@@ -444,6 +490,7 @@
         var v = el("video", { class: cls, loop: "", muted: "", playsinline: "", autoplay: "", preload: "metadata" }, [el("source", { src: m.src, type: m.mime })]);
         if (ratioStyle) v.setAttribute("style", ratioStyle);
         v.muted = true; if (m.poster) v.setAttribute("poster", m.poster);
+        if (m.cycle) v._cycle = m.cycle;                      /* seconds of one repetition in the clip */
         /* a clip that cannot play falls back to its poster, else to nothing (no hole) */
         v.addEventListener("error", function () {
           if (m.poster) { var img = el("img", { class: cls, src: m.poster, alt: "" }); if (v.parentNode) v.parentNode.replaceChild(img, v); }
@@ -454,6 +501,21 @@
       var image = el("img", { class: cls, src: m.src, alt: "" });
       if (ratioStyle) image.setAttribute("style", ratioStyle);
       return image;
+    }
+
+    /* the clip follows the count: one clip cycle spans one counted unit */
+    function mainVideo() { return stage.querySelector("video.media:not(.small)"); }
+    function syncClip() {
+      var v = mainVideo(); if (!v || !v._cycle) return;
+      var unit = state.mode === "timed" && prefs.follow && !state.waiting && state.countIn <= 0 && state.view === "step"
+        ? C.unitSeconds(doc, stops[state.i], state.settings) : null;
+      var rate = unit ? C.clipRate(v._cycle, unit) : 1;
+      if (Math.abs(v.playbackRate - rate) > 0.001) v.playbackRate = rate;
+    }
+    /* at the start of each unit the cycle must begin: a clamped rate would otherwise drift */
+    function resyncClip() {
+      var v = mainVideo();
+      if (v && v._cycle && v.playbackRate !== 1 && C.needsResync(v.currentTime, v._cycle)) v.currentTime = 0;
     }
 
     function drawBeats(active) {
@@ -488,12 +550,20 @@
     window.addEventListener("popstate", function () { if (state.sheet) closeSheet(true); });
 
     /* ── the one way the position moves ───────────────────────── */
-    function go(i, fromUser) {
+    function go(i, fromUser, quiet, auto) {
       if (i < 0 || i >= stops.length) return false;
       state.i = i; state.progress = 0; state.waited = 0; state.lastBeat = -1; state.lastWhole = -1; state.lastRep = -1;
       state.finished = false; state.waiting = false;
       if (state.view !== "step") state.view = "step";
-      render(); return true;
+      if (auto) resetPlan(); else silence();
+      var jump = !quiet && fromUser && state.mode === "timed" && state.playing && !state.waiting && voiceOn();
+      if (jump) beginLeadIn(i, V.VOICE.readyCountIn);
+      render();
+      if (!quiet && !jump) {
+        if (state.mode === "timed" && state.playing) beginVoice();
+        else if (state.mode === "manual" && fromUser && voiceOn()) { ensureAudio(); loadVoice().then(function () { if (state.i === i) speakManual(i); }); }
+      }
+      return true;
     }
     function advance(by, fromUser) { return go(state.i + (by === undefined ? 1 : by), !!fromUser); }
 
@@ -502,11 +572,13 @@
     function ensureAudio() {
       try {
         audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        /* the voice dips the viewer's music, it does not stop it (Safari) */
+        try { if (navigator.audioSession) navigator.audioSession.type = "transient"; } catch (e) { /* unsupported */ }
         if (audio.state === "suspended") audio.resume();
       } catch (e) { audio = null; }
     }
     function tone(freq, seconds, volume) {
-      if (!audio) return;
+      if (!audio || (prefs.muted && voiceAvail)) return;
       var o = audio.createOscillator(), g = audio.createGain();
       o.frequency.value = freq;
       g.gain.setValueAtTime(volume || 0.12, audio.currentTime);
@@ -519,6 +591,141 @@
     function finishTone() { if (state.soundOn) { tone(784, 0.2, 0.14); setTimeout(function () { tone(1046, 0.4, 0.14); }, 220); } }
     function rep() { if (state.soundOn) tone(520, 0.04, 0.08); }
 
+
+    /* ── voice: pre-generated clips, scheduled by flow-voice.js ──── */
+    var voice = { buffers: {}, loading: null, active: [] };
+    var spoken = [];                        /* what was said and when: for tests and for diagnosis */
+    function decode(bytes) {
+      return new Promise(function (resolve) {
+        try {
+          var p = audio.decodeAudioData(bytes, resolve, function () { resolve(null); });
+          if (p && p.catch) p.catch(function () { resolve(null); });
+        } catch (e) { resolve(null); }
+      });
+    }
+    /* fetched and decoded once, on the first Start (the press makes the audio context) */
+    function loadVoice() {
+      if (!voiceAvail || !audio) return Promise.resolve();
+      if (voice.loading) return voice.loading;
+      voice.loading = Promise.all(Object.keys(clips).map(function (id) {
+        return fetch(clips[id].file).then(function (r) { return r.arrayBuffer(); }).then(decode)
+          .then(function (b) { if (b) voice.buffers[id] = b; }).catch(function () { /* that clip stays silent */ });
+      }));
+      return voice.loading;
+    }
+    function withTimeout(promise, ms) { return Promise.race([promise, new Promise(function (r) { setTimeout(r, ms); })]); }
+    if (voiceAvail) setTimeout(function () { Object.keys(clips).forEach(function (id) { fetch(clips[id].file).catch(function () {}); }); }, 0);
+
+    /* a count never ducks; a cue under a count dips to V.VOICE.duck for that count */
+    function duckCues(seconds) {
+      var now = audio.currentTime;
+      voice.active.forEach(function (h) {
+        if (h.layer !== "cues") return;
+        h.gain.gain.cancelScheduledValues(now);
+        h.gain.gain.setTargetAtTime(V.VOICE.duck, now, 0.02);
+        h.gain.gain.setTargetAtTime(1, now + seconds, 0.05);
+      });
+    }
+    function say(id, layer, event, onend) {
+      var buffer = voice.buffers[id];
+      if (!audio || !buffer || prefs.muted) { if (onend) onend(); return; }
+      if (layer === "counts") duckCues(buffer.duration);
+      var src = audio.createBufferSource(), g = audio.createGain();
+      src.buffer = buffer; src.connect(g); g.connect(audio.destination);
+      spoken.push({ id: id, layer: layer, at: performance.now() / 1000, dur: buffer.duration });
+      if (event && event.duck) {                 /* starts under a count: dip, then come up */
+        g.gain.setValueAtTime(V.VOICE.duck, audio.currentTime);
+        g.gain.setTargetAtTime(1, audio.currentTime + (event.duckFor || 0.5), 0.05);
+      }
+      var h = { src: src, gain: g, layer: layer };
+      voice.active.push(h);
+      src.onended = function () { var k = voice.active.indexOf(h); if (k >= 0) voice.active.splice(k, 1); if (onend) onend(); };
+      src.start();
+    }
+    function resetPlan() { state.vt = null; }
+    function silence() {
+      state.vt = null;
+      voice.active.splice(0).forEach(function (h) { h.src.onended = null; try { h.src.stop(); } catch (e) { /* already ended */ } });
+    }
+    /* the planner sees only the clips that decoded: a clip that failed is never counted on */
+    function have() { var h = {}; Object.keys(voice.buffers).forEach(function (id) { h[id] = clips[id]; }); return h; }
+    function voiceOn() { return voiceAvail && !prefs.muted && (prefs.counts || prefs.names || prefs.cues); }
+    function roundOf(s) { return s.rounds.length ? s.rounds[s.rounds.length - 1].round : 1; }
+    function headedRound(s) { var r = s.rounds[s.rounds.length - 1]; return r && (s.heads || []).indexOf(r.step) >= 0 ? r : null; }
+    function cueItems(s) { return V.pickCues(C.cuesFor(doc, s), S, roundOf(s)); }
+    /* what is said to introduce a stop: its round, its name, its set-up cues */
+    function introItems(j) {
+      var s = stops[j], out = [], r = headedRound(s);
+      if (prefs.names) { if (r) out.push({ id: V.roundId(r.round, r.of), layer: "names", stop: j }); out.push({ id: V.nameId(s.step), layer: "names", stop: j }); }
+      if (prefs.cues) cueItems(s).forEach(function (c) { if (c.early) out.push({ id: V.cueId(c.cue), layer: "cues", stop: j }); });
+      return out;
+    }
+    /* the voices of stop i while it runs, and the announcement of the next one */
+    function planStop(i) {
+      var s = stops[i], total = C.stopSeconds(doc, s, state.settings);
+      if (total === null) return { events: [], dropped: [] };
+      var unit = C.unitSeconds(doc, s, state.settings), m = s.step.duration;
+      var next = stops[i + 1], ahead = next ? introItems(i + 1) : [];
+      var said = state.announced[i] || {};
+      var cueList = prefs.cues ? cueItems(s).filter(function (c) { return !said[V.cueId(c.cue)]; })
+        .map(function (c) { return { id: V.cueId(c.cue), early: c.early }; }) : [];
+      var plan = V.planStop({ total: total, unit: unit, n: unit ? Number(m.value) : 0, counts: prefs.counts, cues: prefs.cues,
+        clips: have(), cueList: cueList, ahead: ahead });
+      plan.total = total; plan.spokenCounts = plan.events.some(function (e) { return e.layer === "counts"; });
+      return plan;
+    }
+    function clockNow() {
+      var vt = state.vt; if (!vt) return 0;
+      return vt.kind === "lead" ? state.leadTotal - state.countIn : state.progress * vt.total;
+    }
+    function seekVoice(vt) {
+      var clock = clockNow();
+      vt.ptr = 0; while (vt.ptr < vt.events.length && vt.events[vt.ptr].t < clock - 0.25) vt.ptr += 1;
+    }
+    function fireVoice() {
+      var vt = state.vt; if (!vt) return;
+      var clock = clockNow();
+      while (vt.ptr < vt.events.length && vt.events[vt.ptr].t <= clock) {
+        var e = vt.events[vt.ptr++];
+        say(e.id, e.layer, e);
+        if (e.stop !== undefined) (state.announced[e.stop] = state.announced[e.stop] || {})[e.id] = true;   /* said, not merely planned */
+      }
+    }
+    /* (re)plan what the running stop will say, from where the clock is now */
+    function beginVoice() {
+      resetPlan();
+      if (!(state.mode === "timed" && state.playing && state.countIn <= 0) || !voiceOn()) return;
+      var plan = planStop(state.i);
+      state.vt = { kind: "stop", events: plan.events, ptr: 0, total: plan.total, spokenCounts: plan.spokenCounts };
+      seekVoice(state.vt);
+    }
+    function replanVoice() {
+      if (state.playing && !state.waiting && state.countIn <= 0) beginVoice();
+      else if (!voiceOn()) silence();
+    }
+    /* the lead-in of stop j: its introduction, then "three, two, one" */
+    function beginLeadIn(j, minLength) {
+      resetPlan();
+      if (!voiceOn()) { state.countIn = minLength; state.leadTotal = minLength; return; }
+      var items = introItems(j);
+      var plan = V.planLeadIn({ clips: have(), items: items, counts: prefs.counts, minLength: minLength });
+      state.countIn = plan.countIn; state.leadTotal = plan.countIn;
+      state.vt = { kind: "lead", events: plan.events, ptr: 0, total: plan.countIn, spokenCounts: plan.events.some(function (e) { return e.layer === "counts"; }) };
+    }
+    /* manual mode: stepping to a step says its name and cues, one after another */
+    var speakToken = 0;
+    function speakManual(i) {
+      silence(); var token = ++speakToken;
+      if (!voiceOn() || !audio) return;
+      var s = stops[i], r = headedRound(s), ids = [];
+      if (prefs.names) { if (r) ids.push([V.roundId(r.round, r.of), "names"]); ids.push([V.nameId(s.step), "names"]); }
+      if (prefs.cues) cueItems(s).forEach(function (c) { ids.push([V.cueId(c.cue), "cues"]); });
+      (function nextOne(k) {
+        if (k >= ids.length || state.i !== i || state.mode !== "manual" || token !== speakToken) return;
+        say(ids[k][0], ids[k][1], null, function () { setTimeout(function () { nextOne(k + 1); }, V.VOICE.cueGap * 1000); });
+      })(0);
+    }
+
     var wake = null;
     function syncWakeLock() {
       var want = state.keepAwake === "open" || (state.keepAwake === "playing" && state.playing);
@@ -527,8 +734,13 @@
         navigator.wakeLock.request("screen").then(function (l) { wake = l; l.addEventListener("release", function () { wake = null; }); }, function () { /* refused */ });
       } else if (!want && wake) { wake.release(); wake = null; }
     }
+    var hiddenWhilePlaying = false;
     document.addEventListener("visibilitychange", function () {
-      if (document.hidden && state.playing) { stopPlaying(); status.textContent = S.pausedHidden; }
+      if (document.hidden && state.playing) { stopPlaying(); status.textContent = S.pausedHidden; hiddenWhilePlaying = true; }
+      else if (!document.hidden && hiddenWhilePlaying) {     /* back from a locked screen: say where it stopped */
+        hiddenWhilePlaying = false; syncWakeLock();
+        if (voiceOn() && prefs.names) { ensureAudio(); loadVoice().then(function () { say(V.nameId(stops[state.i].step), "names"); }); }
+      }
       else if (!document.hidden) syncWakeLock();
     });
 
@@ -556,8 +768,9 @@
       if (state.countIn > 0) {
         var before = Math.ceil(state.countIn);
         state.countIn = Math.max(0, state.countIn - dt);
-        if (Math.ceil(state.countIn) !== before && state.countIn > 0) pip();
-        if (state.countIn === 0) { changeTone(); render(); } else paint();
+        if (Math.ceil(state.countIn) !== before && state.countIn > 0 && !(state.vt && state.vt.spokenCounts)) pip();
+        fireVoice();
+        if (state.countIn === 0) { state.vt = null; changeTone(); render(); beginVoice(); fireVoice(); } else paint();
         raf = requestAnimationFrame(tick); return;
       }
       var stop = stops[state.i];
@@ -570,40 +783,53 @@
       state.progress += dt / total;
       var overrun = 0;
       if (state.progress >= 1) { overrun = (state.progress - 1) * total; state.progress = 1; }
+      if (!state.vt) beginVoice();                     /* after a resume, or a tempo or switch change */
+      fireVoice();
+      syncClip();
+      var spoken = !!(state.vt && state.vt.spokenCounts);
       var nBeats = C.beatsIn(doc, stop);
       if (nBeats) {
         var beat = Math.min(nBeats - 1, Math.floor(state.progress * nBeats));
         if (beat !== state.lastBeat) {
           state.lastBeat = beat; clickSound(beat % (grid.subdivisions || 1) === 0);
           drawBeats(beat % (grid.subdivisions || 1));
+          if (beat % (grid.subdivisions || 1) === 0) resyncClip();
         }
       } else {
         var remaining = total * (1 - state.progress), whole = Math.ceil(remaining);
         var m = stop.step.duration, byReps = m.unit !== "second" && m.unit !== "minute" && state.settings.pace !== "step";
         if (byReps) {
           var r = Math.min(Number(m.value) - 1, Math.floor(state.progress * Number(m.value)));
-          if (r !== state.lastRep) { state.lastRep = r; if (r > 0) rep(); }
+          if (r !== state.lastRep) { state.lastRep = r; if (r > 0 && !spoken) rep(); resyncClip(); }
         } else if (whole !== state.lastWhole) {
-          state.lastWhole = whole; if (whole >= 1 && whole <= 3) pip();
+          state.lastWhole = whole; if (whole >= 1 && whole <= 3 && !spoken) pip();
         }
       }
       paint();
       if (state.progress >= 1) {
-        if (!go(state.i + 1)) { complete(); return; }
+        if (!go(state.i + 1, false, false, true)) { complete(); return; }
         changeTone();
         state.progress = Math.min(0.999, overrun / (C.stopSeconds(doc, stops[state.i], state.settings) || 1));
+        fireVoice();
       }
       raf = requestAnimationFrame(tick);
     }
     function complete() {
+      silence();
       state.finished = true; state.playing = false; state.waiting = false; cancelAnimationFrame(raf);
       state.view = "done"; finishTone(); syncWakeLock(); render();
     }
     function beginTimed() {
+      if (state.starting || state.playing) return;
+      state.starting = true;
       state.mode = "timed"; state.totalSeconds = 0;
-      go(0); state.view = "step";
+      go(0, false, true); state.view = "step";
       ensureAudio();
-      state.countIn = COUNT_IN_SECONDS; startPlaying(true);
+      var begin = function () { state.starting = false; if (state.playing) return; beginLeadIn(0, COUNT_IN_SECONDS); startPlaying(true); };
+      if (voiceOn()) {                       /* the clips are decoded inside this press's audio context */
+        status.textContent = S.voiceLoading;
+        withTimeout(loadVoice(), 6000).then(function () { status.textContent = ""; begin(); });
+      } else begin();
     }
     function startPlaying(keepCountIn) {
       ensureAudio();                       /* inside the press: iOS needs a gesture */
@@ -613,13 +839,15 @@
       state.playing = true; last = performance.now(); syncWakeLock(); render(); raf = requestAnimationFrame(tick);
     }
     function stopPlaying() {
+      silence();
       state.playing = false; state.waiting = false; cancelAnimationFrame(raf); state.countIn = 0; syncWakeLock(); render();
     }
     function togglePlay() {
       if (state.playing && state.waiting) {          /* "Ready": move on, keep running */
         state.waiting = false; state.waited = 0;
-        if (!go(state.i + 1)) { complete(); return; }
-        changeTone(); last = performance.now(); raf = requestAnimationFrame(tick); return;
+        if (!go(state.i + 1, false, true)) { complete(); return; }
+        if (voiceOn()) beginLeadIn(state.i, V.VOICE.readyCountIn); else changeTone();
+        render(); last = performance.now(); raf = requestAnimationFrame(tick); return;
       }
       state.playing ? stopPlaying() : startPlaying();
     }
@@ -643,12 +871,13 @@
     var x0 = null, y0 = null;
     stage.addEventListener("touchstart", function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
     stage.addEventListener("touchend", function (e) {
-      if (x0 === null || state.view !== "step") return;
+      /* a sweaty thumb in a pocket must not skip a step mid-set: no swipes while the clock runs */
+      if (x0 === null || state.view !== "step" || (state.mode === "timed" && state.playing)) return;
       var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) advance(dx < 0 ? 1 : -1, true);
     }, { passive: true });
 
-    window.player = { advance: advance, go: go, state: state, stops: stops };
+    window.player = { advance: advance, go: go, state: state, stops: stops, spoken: spoken, prefs: prefs };
     render();
   }
 })();

@@ -236,6 +236,21 @@ def _render_html_page(doc, output, media_from, options):
     return text
 
 
+def _voice_option(value):
+    """``voice=`` for the flow renderer: off, on (``true`` / ``auto``), a backend
+    name, or a JSON object of synthesis options."""
+    if value is None or value is False:
+        return None
+    if isinstance(value, str) and value.strip() and not value.lstrip().startswith("{"):
+        text = value.strip().lower()
+        if text in ("1", "true", "yes", "on", "auto"):
+            return {}
+        if text in ("0", "false", "no", "off"):
+            return None
+        return {"backend": value.strip()}
+    return _structured(value, what="voice") if value is not True else {}
+
+
 def _render_flow_folder(doc, output, media_from, options):
     """The ``flow`` renderer: writes a player folder at ``output``."""
     render_flow_module.render_flow(
@@ -244,6 +259,7 @@ def _render_flow_folder(doc, output, media_from, options):
         media_from=options.get("media_from") or media_from,
         media_root=options.get("media_root"),
         strings=_structured(options.get("strings"), what="strings"),
+        voice=_voice_option(options.get("voice")),
     )
 
 
@@ -272,7 +288,7 @@ _MEDIA_OPTIONS = frozenset({"media_from", "media_root", "strings"})
 #: (or, for text, its text); ``render`` answers with ``output`` when given.
 _RENDERERS = {
     "html": (_render_html_page, False, frozenset()),
-    "flow": (_render_flow_folder, True, _MEDIA_OPTIONS),
+    "flow": (_render_flow_folder, True, _MEDIA_OPTIONS | {"voice"}),
     "card": (_render_card, False, _MEDIA_OPTIONS | {"paper"}),
 }
 
@@ -286,6 +302,7 @@ def render(
     media_from: str | None = None,
     media_root: str | None = None,
     strings=None,
+    voice=None,
 ) -> str:
     """Render a step document into learning material.
 
@@ -300,6 +317,11 @@ def render(
 
     ``strings`` overrides entries of the renderer's strings table (a JSON object
     or a path to one; flow and card): a translation, or "stations" for "steps".
+
+    ``voice`` (flow only) makes the player speak its counts, names and cues:
+    ``true`` or a backend name (``kokoro``, ``say``), or a JSON object of
+    options (``backend``, ``voice``, ``speed``). The audio is generated into
+    the output folder with free local voices (extra ``paces[voice]``).
 
     ``media_from`` is the folder the document's relative artifact uris are
     relative to (default: the document's own folder), and ``media_root`` the
@@ -326,6 +348,7 @@ def render(
         "media_from": media_from,
         "media_root": media_root,
         "strings": strings,
+        "voice": voice,
     }
     for name, value in given.items():
         if value is not None and name not in accepted:

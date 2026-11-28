@@ -120,6 +120,13 @@ lacing = [
 pdf = [
     "pdfdol>=0.1.38",
 ]
+# The flow player's spoken counts, names and cues (issue #95): voxy is the
+# fleet's text-to-speech facade (MIT); its local `kokoro` voices and the system
+# voice cost nothing. Audio is made at render time, only when voice is asked
+# for; kept out of the core install and out of dev (the tests inject a writer).
+voice = [
+    "voxy>=0.0.83",
+]
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
@@ -196,7 +203,7 @@ install.windows = "choco install ffmpeg -y --no-progress"
 # --------------------------------------------------------------------------
 [tool.wads.licence]
 enabled = false
-include-extras = ["cli", "audio", "media", "pose", "lacing", "cpd", "pdf"]
+include-extras = ["cli", "audio", "media", "pose", "lacing", "cpd", "pdf", "voice"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["paces"]

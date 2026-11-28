@@ -161,7 +161,10 @@
       if (a.role !== "clip") return;
       var p = posters.filter(function (q) { return stemOf(q.uri) === stemOf(a.uri); })[0];
       if (p) used[p.uri] = true;
+      /* one loop = one repetition unless attrs.cycles says the clip holds more */
+      var cyc = Number(a.durationS) / (Number(a.attrs && a.attrs.cycles) || 1);
       options.push({ kind: "video", src: a.uri, mime: a.mime || "video/mp4", poster: p && p.uri, ratio: ratioOf(a),
+        cycle: cyc > 0 ? cyc : null,
         label: label(a), main: !!(a.attrs && a.attrs.main), variant: a.attrs && a.attrs.variant });
     });
     arts.forEach(function (a) {
@@ -264,10 +267,46 @@
     return "rgb(" + out.join(",") + ")";
   }
 
+  /* ── the clip follows the count ───────────────────────────────── */
+
+  /* Playback rates a browser plays well; outside them the clip keeps the
+   * nearest rate and is re-started on the beat instead of drifting. */
+  var RATE_LIMITS = [0.5, 2];
+
+  /* Seconds one counted unit (a rep, a beat group) lasts, or null when the
+   * stop is not counted in units (a step in seconds, a learner-led step). */
+  function unitSeconds(doc, stop, settings) {
+    var total = stopSeconds(doc, stop, settings), m = stop.step.duration;
+    if (total === null || m.unit === "second" || m.unit === "minute") return null;
+    var n = num(m.value);
+    return n > 0 ? total / n : null;
+  }
+
+  /* playbackRate that makes one clip cycle span one unit: cycle / unit, clamped. */
+  function clipRate(cycleSeconds, unitSecs, limits) {
+    if (!(cycleSeconds > 0) || !(unitSecs > 0)) return 1;
+    var lim = limits || RATE_LIMITS;
+    return Math.min(lim[1], Math.max(lim[0], cycleSeconds / unitSecs));
+  }
+
+  /* Signed distance (seconds of clip time) of the clip's position from the
+   * start of its cycle: 0 when a cycle begins exactly now. */
+  function cycleOffset(currentTime, cycleSeconds) {
+    if (!(cycleSeconds > 0)) return 0;
+    var e = currentTime % cycleSeconds;
+    return e > cycleSeconds / 2 ? e - cycleSeconds : e;
+  }
+
+  /* At a unit boundary: re-start the clip when its cycle is off the beat by
+   * more than a tolerance (always the case when the rate was clamped). */
+  function needsResync(currentTime, cycleSeconds) {
+    return Math.abs(cycleOffset(currentTime, cycleSeconds)) > Math.max(0.12, 0.08 * cycleSeconds);
+  }
+
   var api = { buildStops: buildStops, stopSeconds: stopSeconds, gridApplies: gridApplies,
     formatMeasure: formatMeasure, formatCount: formatCount, isLearnerLed: isLearnerLed,
     listMedia: listMedia, notices: notices, learnerCounts: learnerCounts, choices: choices, dosage: dosage, isRest: isRest, groupCues: groupCues, headCues: headCues, SHOWN_ROLES: SHOWN_ROLES, formatRound: formatRound, deepLink: deepLink,
-    cuesFor: cuesFor, beatsIn: beatsIn, pickMedia: pickMedia, groupColour: groupColour };
+    cuesFor: cuesFor, beatsIn: beatsIn, unitSeconds: unitSeconds, clipRate: clipRate, cycleOffset: cycleOffset, needsResync: needsResync, RATE_LIMITS: RATE_LIMITS, pickMedia: pickMedia, groupColour: groupColour };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PacesFlowCore = api;
 })(typeof self !== "undefined" ? self : this);

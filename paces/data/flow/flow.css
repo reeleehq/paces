@@ -58,12 +58,16 @@ h1 { font: 400 1.25rem/1.1 var(--display); text-transform: uppercase; letter-spa
 @media (max-width: 899px), (pointer: coarse) { .pos { display: none; } }
 .modes { display: flex; gap: .4rem; flex: none; }
 .chip { min-height: 44px; padding: 0 1rem; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--raised); font-weight: 700; font-size: .85rem; }
+.iconchip, .voicechip { width: 44px; padding: 0; display: inline-grid; place-items: center; }
+.voicechip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: transparent; }
 .chip[aria-expanded="true"] { border-color: var(--accent); }
 .pace { display: grid; gap: .6rem; padding: .8rem 1rem; margin-bottom: .6rem; background: var(--raised); border: 1px solid var(--line); border-radius: var(--r-card); }
 .pace[hidden] { display: none; }
+.pace .field { min-height: 44px; }
 .field { display: flex; align-items: center; gap: .7rem; justify-content: space-between; font-size: .9rem; }
 .field span { color: var(--muted); }
+.fieldhead { margin: .6rem 0 0; font: 700 .75rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .field input[type=range] { flex: 1; accent-color: var(--accent); }
 .field input[type=number], .field select { min-height: 44px; width: 6rem; background: var(--ground); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 0 .5rem; font: inherit; }
 .field select { width: 9rem; }
@@ -225,3 +229,14 @@ body[data-view="done"] .modechip { display: none; }
 /* the current step must not be faint: an outline on top of its fill */
 .strip i.on { outline: 2px solid var(--ink); outline-offset: 1px; }
 @media (min-width: 900px) and (pointer: fine) { .cell.on { outline: 2px solid var(--ink); outline-offset: 1px; } }
+
+/* a switch: a track and a thumb, not a check box */
+.pace input[role=switch] { appearance: none; -webkit-appearance: none; flex: none; width: 46px; height: 28px; margin: 0; border-radius: 14px;
+  background: var(--ground); border: 1px solid var(--line); position: relative; cursor: pointer; transition: background .15s; }
+.pace input[role=switch]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--muted); transition: transform .15s, background .15s; }
+.pace input[role=switch]:checked { background: var(--accent); border-color: transparent; }
+.pace input[role=switch]:checked::after { transform: translateX(18px); background: var(--on-accent); }
+.pace input[role=switch]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pace input[role=switch]:disabled { opacity: .4; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .pace input[role=switch], .pace input[role=switch]::after { transition: none; } }
