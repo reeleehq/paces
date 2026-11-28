@@ -391,3 +391,32 @@ def test_a_clips_cycle_is_its_length_unless_it_holds_several():
     }
     got = _js_doc("C.listMedia(doc.steps[0]).map(m => m.cycle)", doc)
     assert got == [6, 2]
+
+
+@needs_node
+def test_the_next_name_survives_where_the_round_label_does_not_fit():
+    plan = _js(
+        "V.planStop({total:30,unit:3,n:10,counts:true,cues:false,clips:"
+        + CLIPS
+        + ",cueList:[],ahead:[{id:'round:2:3',layer:'names'},{id:'name:next',layer:'names'}]})"
+    )
+    spoken = [e["id"] for e in plan["events"] if e["layer"] == "names"]
+    assert "name:next" in spoken
+
+
+@needs_node
+def test_a_timed_step_names_the_next_one_before_its_countdown():
+    plan = _js(_plan(total=30, unit=None, n=0, cues=False))
+    name = [e for e in plan["events"] if e["id"] == "name:next"]
+    assert name and name[0]["t"] + name[0]["dur"] <= 27 - 0.1
+    assert _overlaps(plan["events"]) == []
+
+
+@needs_node
+def test_counts_longer_than_their_unit_are_thinned_not_overlapped():
+    plan = _js(
+        "V.planStop({total:12,unit:0.5,n:24,counts:true,cues:false,clips:{"
+        + ",".join(f"'n:{k}':{{dur:.45}}" for k in range(1, 25))
+        + "},cueList:[],ahead:[]})"
+    )
+    assert _overlaps(plan["events"]) == []

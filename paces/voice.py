@@ -26,9 +26,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import shutil
 import subprocess
+import tempfile
 import wave
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
@@ -127,9 +129,9 @@ def voice_plan(doc: StepDocument, *, strings: Mapping | None = None) -> list[Utt
                 )
         if not step.steps:
             m = step.duration
-            if m.unit not in ("second", "minute"):
+            if m.unit not in ("second", "minute") and "learner-led" not in step.tags:
                 try:
-                    biggest = max(biggest, min(MAX_COUNT, int(float(m.value))))
+                    biggest = max(biggest, min(MAX_COUNT, math.ceil(float(m.value))))
                 except ValueError:
                     pass
             add(name_id(step), "names", step.name)
@@ -207,15 +209,15 @@ def _auto_writer(voice: str | None, speed: float) -> tuple[str, str, Callable]:
     for backend in AUTO_BACKENDS:
         chosen = voice or DEFAULT_VOICES[backend]
         write = _voxy_writer(backend, chosen, speed)
-        probe = Path(__import__("tempfile").mkdtemp()) / "probe.wav"
         try:
-            write("One", probe)
+            with tempfile.TemporaryDirectory() as tmp:
+                write("One", Path(tmp) / "probe.wav")
             return backend, chosen, write
         except Exception as e:  # noqa: BLE001 - any engine failure means "try the next"
             errors.append(f"{backend}: {e}")
     raise RuntimeError(
         "no free speech backend worked (" + "; ".join(errors) + "). On macOS the "
-        "system voice needs no setup; elsewhere run `python -m voxy setup kokoro`."
+        "system voice needs only voxy; elsewhere run `python -m voxy setup kokoro`."
     )
 
 
@@ -240,6 +242,10 @@ def synthesize(
     ``backend="auto"`` takes the first free local backend that works (``kokoro``,
     then the system voice). ``tts=`` replaces the speech engine entirely.
     """
+    if lang.split("-")[0].lower() != "en" and voice is None and tts is None:
+        raise ValueError(
+            f"the default voices speak English; pass voice= for lang {lang!r}"
+        )
     out = Path(folder) / VOICE_DIRNAME
     out.mkdir(parents=True, exist_ok=True)
     if tts is not None:
@@ -249,10 +255,6 @@ def synthesize(
     else:
         used_voice = voice or DEFAULT_VOICES.get(backend, "")
         used_backend, write = backend, _voxy_writer(backend, used_voice or None, speed)
-    if lang.split("-")[0].lower() != "en" and voice is None and tts is None:
-        raise ValueError(
-            f"the default voices speak English; pass voice= for lang {lang!r}"
-        )
     ffmpeg = shutil.which("ffmpeg")
     clips: dict[str, dict] = {}
     for utt in plan:
@@ -283,7 +285,10 @@ def synthesize(
                 raw.unlink()
             else:
                 raw.replace(final)
-        seconds = _probe_seconds(final) if ffmpeg else _wav_seconds(final)
+        try:
+            seconds = _probe_seconds(final) if ffmpeg else _wav_seconds(final)
+        except ValueError as e:  # a clip trimmed to nothing: ffprobe says N/A
+            raise RuntimeError(f"no speech in the clip for {utt.text!r}") from e
         clips[utt.id] = {
             "file": f"{VOICE_DIRNAME}/{final.name}",
             "dur": round(seconds, 3),

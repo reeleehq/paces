@@ -216,7 +216,7 @@
     if (grid) {
       var tempo = el("input", { type: "range", min: String(Math.round(state.settings.bpm * 0.5)), max: String(Math.round(state.settings.bpm * 1.5)), value: String(state.settings.bpm) });
       var tempoVal = el("output", { text: Math.round(state.settings.bpm) + " " + S.bpm });
-      tempo.addEventListener("input", function () { state.settings.bpm = Number(tempo.value); tempoVal.textContent = tempo.value + " " + S.bpm; });
+      tempo.addEventListener("input", function () { state.settings.bpm = Number(tempo.value); replanVoice(); tempoVal.textContent = tempo.value + " " + S.bpm; });
       pace.appendChild(el("div", { class: "field" }, [el("span", { text: S.tempo }), tempo, tempoVal]));
       var click = el("input", { type: "checkbox", role: "switch", checked: "" });
       click.addEventListener("change", function () { state.clickOn = click.checked; });
@@ -239,10 +239,10 @@
     var paceBy = el("select", {}, [el("option", { value: "rep", text: S.paceByRep }), el("option", { value: "step", text: S.paceByStep })]);
     var repField, stepField;
     function syncPace() { var byStep = state.settings.pace === "step"; repField.querySelector("input").disabled = byStep; stepField.querySelector("input").disabled = !byStep; }
-    paceBy.addEventListener("change", function () { state.settings.pace = paceBy.value; syncPace(); });
+    paceBy.addEventListener("change", function () { state.settings.pace = paceBy.value; syncPace(); replanVoice(); });
     pace.appendChild(field(S.paceBy, paceBy));
-    repField = field(S.secondsPerRep, number(3, 0.5, 60, 0.5, function (v) { state.settings.secondsPerRep = v; }));
-    stepField = field(S.secondsPerStep, number(30, 1, 600, 1, function (v) { state.settings.secondsPerStep = v; }));
+    repField = field(S.secondsPerRep, number(3, 0.5, 60, 0.5, function (v) { state.settings.secondsPerRep = v; replanVoice(); }));
+    stepField = field(S.secondsPerStep, number(30, 1, 600, 1, function (v) { state.settings.secondsPerStep = v; replanVoice(); }));
     pace.appendChild(repField); pace.appendChild(stepField); syncPace();
 
     syncVoiceChip();
@@ -550,14 +550,16 @@
     window.addEventListener("popstate", function () { if (state.sheet) closeSheet(true); });
 
     /* ── the one way the position moves ───────────────────────── */
-    function go(i, fromUser, quiet) {
+    function go(i, fromUser, quiet, auto) {
       if (i < 0 || i >= stops.length) return false;
       state.i = i; state.progress = 0; state.waited = 0; state.lastBeat = -1; state.lastWhole = -1; state.lastRep = -1;
       state.finished = false; state.waiting = false;
       if (state.view !== "step") state.view = "step";
-      silence();
+      if (auto) resetPlan(); else silence();
+      var jump = !quiet && fromUser && state.mode === "timed" && state.playing && !state.waiting && voiceOn();
+      if (jump) beginLeadIn(i, V.VOICE.readyCountIn);
       render();
-      if (!quiet) {
+      if (!quiet && !jump) {
         if (state.mode === "timed" && state.playing) beginVoice();
         else if (state.mode === "manual" && fromUser && voiceOn()) { ensureAudio(); loadVoice().then(function () { if (state.i === i) speakManual(i); }); }
       }
@@ -576,7 +578,7 @@
       } catch (e) { audio = null; }
     }
     function tone(freq, seconds, volume) {
-      if (!audio || prefs.muted) return;
+      if (!audio || (prefs.muted && voiceAvail)) return;
       var o = audio.createOscillator(), g = audio.createGain();
       o.frequency.value = freq;
       g.gain.setValueAtTime(volume || 0.12, audio.currentTime);
@@ -640,10 +642,13 @@
       src.onended = function () { var k = voice.active.indexOf(h); if (k >= 0) voice.active.splice(k, 1); if (onend) onend(); };
       src.start();
     }
+    function resetPlan() { state.vt = null; }
     function silence() {
       state.vt = null;
       voice.active.splice(0).forEach(function (h) { h.src.onended = null; try { h.src.stop(); } catch (e) { /* already ended */ } });
     }
+    /* the planner sees only the clips that decoded: a clip that failed is never counted on */
+    function have() { var h = {}; Object.keys(voice.buffers).forEach(function (id) { h[id] = clips[id]; }); return h; }
     function voiceOn() { return voiceAvail && !prefs.muted && (prefs.counts || prefs.names || prefs.cues); }
     function roundOf(s) { return s.rounds.length ? s.rounds[s.rounds.length - 1].round : 1; }
     function headedRound(s) { var r = s.rounds[s.rounds.length - 1]; return r && (s.heads || []).indexOf(r.step) >= 0 ? r : null; }
@@ -651,13 +656,9 @@
     /* what is said to introduce a stop: its round, its name, its set-up cues */
     function introItems(j) {
       var s = stops[j], out = [], r = headedRound(s);
-      if (prefs.names) { if (r) out.push({ id: V.roundId(r.round, r.of), layer: "names" }); out.push({ id: V.nameId(s.step), layer: "names" }); }
-      if (prefs.cues) cueItems(s).forEach(function (c) { if (c.early) out.push({ id: V.cueId(c.cue), layer: "cues" }); });
+      if (prefs.names) { if (r) out.push({ id: V.roundId(r.round, r.of), layer: "names", stop: j }); out.push({ id: V.nameId(s.step), layer: "names", stop: j }); }
+      if (prefs.cues) cueItems(s).forEach(function (c) { if (c.early) out.push({ id: V.cueId(c.cue), layer: "cues", stop: j }); });
       return out;
-    }
-    function remember(j, items, events) {
-      state.announced[j] = {};
-      events.forEach(function (e) { if (items.some(function (a) { return a.id === e.id; })) state.announced[j][e.id] = true; });
     }
     /* the voices of stop i while it runs, and the announcement of the next one */
     function planStop(i) {
@@ -669,8 +670,7 @@
       var cueList = prefs.cues ? cueItems(s).filter(function (c) { return !said[V.cueId(c.cue)]; })
         .map(function (c) { return { id: V.cueId(c.cue), early: c.early }; }) : [];
       var plan = V.planStop({ total: total, unit: unit, n: unit ? Number(m.value) : 0, counts: prefs.counts, cues: prefs.cues,
-        clips: clips, cueList: cueList, ahead: ahead });
-      if (next) remember(i + 1, ahead, plan.events);
+        clips: have(), cueList: cueList, ahead: ahead });
       plan.total = total; plan.spokenCounts = plan.events.some(function (e) { return e.layer === "counts"; });
       return plan;
     }
@@ -685,11 +685,15 @@
     function fireVoice() {
       var vt = state.vt; if (!vt) return;
       var clock = clockNow();
-      while (vt.ptr < vt.events.length && vt.events[vt.ptr].t <= clock) { var e = vt.events[vt.ptr++]; say(e.id, e.layer, e); }
+      while (vt.ptr < vt.events.length && vt.events[vt.ptr].t <= clock) {
+        var e = vt.events[vt.ptr++];
+        say(e.id, e.layer, e);
+        if (e.stop !== undefined) (state.announced[e.stop] = state.announced[e.stop] || {})[e.id] = true;   /* said, not merely planned */
+      }
     }
     /* (re)plan what the running stop will say, from where the clock is now */
     function beginVoice() {
-      silence();
+      resetPlan();
       if (!(state.mode === "timed" && state.playing && state.countIn <= 0) || !voiceOn()) return;
       var plan = planStop(state.i);
       state.vt = { kind: "stop", events: plan.events, ptr: 0, total: plan.total, spokenCounts: plan.spokenCounts };
@@ -701,23 +705,23 @@
     }
     /* the lead-in of stop j: its introduction, then "three, two, one" */
     function beginLeadIn(j, minLength) {
-      silence();
+      resetPlan();
       if (!voiceOn()) { state.countIn = minLength; state.leadTotal = minLength; return; }
       var items = introItems(j);
-      var plan = V.planLeadIn({ clips: clips, items: items, counts: prefs.counts, minLength: minLength });
-      remember(j, items, plan.events);
+      var plan = V.planLeadIn({ clips: have(), items: items, counts: prefs.counts, minLength: minLength });
       state.countIn = plan.countIn; state.leadTotal = plan.countIn;
-      state.vt = { kind: "lead", events: plan.events, ptr: 0, total: plan.countIn, spokenCounts: prefs.counts };
+      state.vt = { kind: "lead", events: plan.events, ptr: 0, total: plan.countIn, spokenCounts: plan.events.some(function (e) { return e.layer === "counts"; }) };
     }
     /* manual mode: stepping to a step says its name and cues, one after another */
+    var speakToken = 0;
     function speakManual(i) {
-      silence();
+      silence(); var token = ++speakToken;
       if (!voiceOn() || !audio) return;
       var s = stops[i], r = headedRound(s), ids = [];
       if (prefs.names) { if (r) ids.push([V.roundId(r.round, r.of), "names"]); ids.push([V.nameId(s.step), "names"]); }
       if (prefs.cues) cueItems(s).forEach(function (c) { ids.push([V.cueId(c.cue), "cues"]); });
       (function nextOne(k) {
-        if (k >= ids.length || state.i !== i || state.mode !== "manual") return;
+        if (k >= ids.length || state.i !== i || state.mode !== "manual" || token !== speakToken) return;
         say(ids[k][0], ids[k][1], null, function () { setTimeout(function () { nextOne(k + 1); }, V.VOICE.cueGap * 1000); });
       })(0);
     }
@@ -803,7 +807,7 @@
       }
       paint();
       if (state.progress >= 1) {
-        if (!go(state.i + 1)) { complete(); return; }
+        if (!go(state.i + 1, false, false, true)) { complete(); return; }
         changeTone();
         state.progress = Math.min(0.999, overrun / (C.stopSeconds(doc, stops[state.i], state.settings) || 1));
         fireVoice();
@@ -816,10 +820,12 @@
       state.view = "done"; finishTone(); syncWakeLock(); render();
     }
     function beginTimed() {
+      if (state.starting || state.playing) return;
+      state.starting = true;
       state.mode = "timed"; state.totalSeconds = 0;
       go(0, false, true); state.view = "step";
       ensureAudio();
-      var begin = function () { beginLeadIn(0, COUNT_IN_SECONDS); startPlaying(true); };
+      var begin = function () { state.starting = false; if (state.playing) return; beginLeadIn(0, COUNT_IN_SECONDS); startPlaying(true); };
       if (voiceOn()) {                       /* the clips are decoded inside this press's audio context */
         status.textContent = S.voiceLoading;
         withTimeout(loadVoice(), 6000).then(function () { status.textContent = ""; begin(); });

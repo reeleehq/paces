@@ -58,8 +58,11 @@
     var out = [], n = o.n, unit = o.unit;
     if (!o.counts) return out;
     if (unit) {
+      var longest = 0;
+      for (var q = 1; q <= n; q++) longest = Math.max(longest, dur(o.clips || {}, countId(q)));
+      var roomy = unit >= Math.max(VOICE.minCountUnit, longest + 0.15);
       for (var k = 0; k < n; k++) {
-        if (unit >= VOICE.minCountUnit || (k + 1) % VOICE.sparseEvery === 0 || k >= n - VOICE.countFrom)
+        if (roomy || (k + 1) % VOICE.sparseEvery === 0 || k >= n - VOICE.countFrom)
           out.push({ t: k * unit, id: countId(k + 1) });
       }
     } else if (o.total && o.total >= 2 * VOICE.countFrom) {
@@ -91,17 +94,35 @@
       dropped.push({ id: a.id, why: "no clip" }); return false;
     });
     if (o.total && items.length) {
-      var need = function (list) { return list.reduce(function (s, a) { return s + dur(clips, a.id); }, 0) + Math.max(0, list.length - 1) * VOICE.gap; };
-      var cursor = lastEnd + VOICE.gap;
-      while (items.length && o.total - VOICE.endMargin - need(items) < cursor) {
-        var gone = items.pop();
-        dropped.push({ id: gone.id, why: "no gap before the next stop" });
+      var need = function (list) { return list.reduce(function (sum, a) { return sum + dur(clips, a.id); }, 0) + Math.max(0, list.length - 1) * VOICE.gap; };
+      /* free gaps: after each count, before the next one; the last runs to the boundary */
+      var sorted = counts.slice().sort(function (x, y) { return x.t - y.t; });
+      var gaps = [];
+      sorted.forEach(function (c, i) {
+        var from = c.t + c.d + VOICE.gap, to = i + 1 < sorted.length ? sorted[i + 1].t - VOICE.gap : o.total - VOICE.endMargin;
+        gaps.push([from, to]);
+      });
+      if (!sorted.length) gaps.push([0, o.total - VOICE.endMargin]);
+      else if (sorted[0].t > VOICE.gap) gaps.unshift([0, sorted[0].t - VOICE.gap]);
+      /* what to give up first when it does not fit: cues, then the round, last the name */
+      var weight = function (a) { return a.layer === "cues" ? 0 : /^round:/.test(a.id) ? 1 : 2; };
+      var placed = null;
+      while (items.length && !placed) {
+        for (var gi = gaps.length - 1; gi >= 0 && !placed; gi--) {
+          var room = gaps[gi][1] - gaps[gi][0], n2 = need(items);
+          if (room >= n2) placed = { at: gaps[gi][1] - n2, list: items.slice() };
+        }
+        if (!placed) {
+          var worst = items.reduce(function (w, a) { return weight(a) < weight(w) || (weight(a) === weight(w) && items.indexOf(a) > items.indexOf(w)) ? a : w; }, items[0]);
+          items.splice(items.indexOf(worst), 1);
+          dropped.push({ id: worst.id, why: "no gap" });
+        }
       }
-      if (items.length) {
-        var t = o.total - VOICE.endMargin - need(items);
+      if (placed) {
+        var t = placed.at;
         announceAt = t;
-        items.forEach(function (a) {
-          events.push({ t: t, id: a.id, layer: a.layer, dur: dur(clips, a.id) });
+        placed.list.forEach(function (a) {
+          events.push({ t: t, id: a.id, layer: a.layer, dur: dur(clips, a.id), stop: a.stop });
           t += dur(clips, a.id) + VOICE.gap;
         });
       }
@@ -121,11 +142,14 @@
         var at = null, over = 0;
         for (var i = 0; i < starts.length && at === null; i++) {
           var s = starts[i], e = s + d;
-          var under = counts.filter(function (k) { return k.t < e && k.t + k.d > s; }).length;
-          if (e <= limit && under <= 1) { at = s; over = under; }
+          var underC = counts.filter(function (k) { return k.t < e && k.t + k.d > s; });
+          if (e <= limit && underC.length <= 1) { at = s; over = underC; }
         }
         if (at === null) { dropped.push({ id: c.id, why: "does not fit" }); return; }
-        events.push({ t: at, id: c.id, layer: "cues", dur: d, duck: over > 0 });
+        /* a count already sounding when the cue starts: start low and come up; one that starts
+         * during the cue is ducked by the player when it plays */
+        var sounding = over.filter(function (k) { return k.t <= at; })[0];
+        events.push({ t: at, id: c.id, layer: "cues", dur: d, duck: !!sounding, duckFor: sounding ? sounding.t + sounding.d - at : 0 });
         placed += 1;
         /* one cue per gap between counts: the next waits until a count has been said */
         var after = counts.filter(function (k) { return k.t >= at + d; })[0];
@@ -147,7 +171,7 @@
       var d = dur(clips, a.id);
       if (!d) { dropped.push({ id: a.id, why: "no clip" }); return; }
       if (t + d + tail > VOICE.maxCountIn) { dropped.push({ id: a.id, why: "count-in would be too long" }); return; }
-      events.push({ t: t, id: a.id, layer: a.layer, dur: d }); t += d + VOICE.gap;
+      events.push({ t: t, id: a.id, layer: a.layer, dur: d, stop: a.stop }); t += d + VOICE.gap;
     });
     var length = Math.max(o.minLength || VOICE.firstCountIn, t + tail - VOICE.gap);
     if (o.counts) {
