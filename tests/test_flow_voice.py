@@ -1,0 +1,393 @@
+"""Eyes-free voice and clip pace for the flow player.
+
+Three layers, none needing a speech engine or a browser:
+
+- ``paces.voice``: the plan (what to say) and the synthesis (a fake writer
+  stands in for the engine, so nothing audio is committed or downloaded);
+- ``flow-voice.js`` under node: the schedule, whose one promise is that voices
+  never overlap, except a cue over at most one count;
+- ``flow-core.js`` under node: the clip rate that makes a loop follow the count.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import shutil
+import struct
+import subprocess
+import wave
+from pathlib import Path
+
+import pytest
+
+from paces.model import Anchor, Cue, Measure, Step, StepDocument
+from paces.render_flow import default_strings, render_flow
+from paces.tools import render
+from paces.voice import synthesize, voice_plan
+
+FLOW = Path(__file__).parent.parent / "paces" / "data" / "flow"
+node = shutil.which("node")
+needs_node = pytest.mark.skipif(node is None, reason="node is not installed")
+
+
+def _doc() -> StepDocument:
+    return StepDocument(
+        id="routine",
+        title="A circuit",
+        domain="workout",
+        steps=[
+            Step(
+                id="round",
+                name="Round",
+                duration=Measure(value="7", unit="rep"),
+                repeat=2,
+                steps=[
+                    Step(
+                        id="squat",
+                        name="Squat",
+                        duration=Measure(value="7", unit="rep"),
+                    ),
+                    Step(
+                        id="plank",
+                        name="Plank",
+                        duration=Measure(value="20", unit="second"),
+                    ),
+                ],
+            )
+        ],
+        cues=[
+            Cue(
+                id="s1",
+                kind="setup",
+                text="Feet shoulder width.",
+                anchor=Anchor(step="squat"),
+            ),
+            Cue(
+                id="t1", kind="technique", text="Chest up.", anchor=Anchor(step="squat")
+            ),
+            Cue(id="x1", kind="notice", text="A note.", anchor=Anchor(step="squat")),
+        ],
+    )
+
+
+def _fake_tts(text: str, path: Path) -> None:
+    """A tone as long as the words are: 0.35 s plus 70 ms a character."""
+    seconds = 0.35 + 0.07 * len(text)
+    rate = 16000
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes(
+            b"".join(
+                struct.pack("<h", int(9000 * math.sin(2 * math.pi * 440 * i / rate)))
+                for i in range(int(seconds * rate))
+            )
+        )
+
+
+# ── the plan and the audio ──────────────────────────────────────────────────
+
+
+def test_the_plan_names_every_thing_the_player_may_say():
+    plan = {u.id: u for u in voice_plan(_doc())}
+    assert {"n:1", "n:7", "name:squat", "name:plank", "round:1:2", "round:2:2"} <= set(
+        plan
+    )
+    assert plan["round:2:2"].text == "round 2 of 2"
+    assert plan["cue:s1"].layer == "cues" and plan["cue:t1"].text == "Chest up."
+    assert plan["n:3"].layer == "counts" and plan["name:squat"].layer == "names"
+    assert "n:8" not in plan  # no count the routine never reaches
+    assert "cue:x1" in plan  # a notice is planned; the player never says it
+
+
+def test_a_translation_changes_the_round_words():
+    plan = {
+        u.id: u for u in voice_plan(_doc(), strings={"round": "ronda {round} de {of}"})
+    }
+    assert plan["round:1:2"].text == "ronda 1 de 2"
+
+
+def test_synthesis_writes_clips_with_measured_lengths_and_a_manifest(tmp_path):
+    plan = voice_plan(_doc())
+    manifest = synthesize(plan, tmp_path, tts=_fake_tts)
+    assert (tmp_path / "voice" / "manifest.json").is_file()
+    assert set(manifest["clips"]) == {u.id for u in plan}
+    for clip in manifest["clips"].values():
+        assert (tmp_path / clip["file"]).is_file()
+        assert clip["dur"] > 0.3
+    # a longer text is a longer clip, which is what the schedule relies on
+    assert manifest["clips"]["cue:s1"]["dur"] > manifest["clips"]["n:1"]["dur"]
+
+
+def test_a_second_synthesis_reuses_the_clips(tmp_path):
+    calls = []
+
+    def counting(text, path):
+        calls.append(text)
+        _fake_tts(text, path)
+
+    plan = voice_plan(_doc())
+    synthesize(plan, tmp_path, tts=counting)
+    first = len(calls)
+    synthesize(plan, tmp_path, tts=counting)
+    assert first == len(plan) and len(calls) == first
+
+
+def test_a_non_english_document_needs_a_voice_of_its_own(tmp_path):
+    with pytest.raises(ValueError, match="voice="):
+        synthesize(voice_plan(_doc()), tmp_path, lang="fr")
+
+
+def test_the_flow_folder_gets_the_clips_and_says_where_the_manifest_is(tmp_path):
+    render_flow(_doc(), tmp_path / "site", voice={"tts": _fake_tts})
+    strings = json.loads((tmp_path / "site" / "strings.json").read_text())
+    assert strings["voiceManifest"] == "voice/manifest.json"
+    manifest = json.loads((tmp_path / "site" / "voice" / "manifest.json").read_text())
+    assert "name:squat" in manifest["clips"]
+    assert (tmp_path / "site" / "flow-voice.js").is_file()
+    data = (tmp_path / "site" / "data.js").read_text()
+    assert '"voice"' in data
+
+
+def test_voice_true_means_the_defaults_not_off(tmp_path, monkeypatch):
+    import paces.voice as voice_module
+
+    seen = {}
+    monkeypatch.setattr(
+        voice_module,
+        "synthesize",
+        lambda plan, out, **kw: seen.update(n=len(plan), kw=kw) or {"clips": {}},
+    )
+    (tmp_path / "doc.json").write_text(
+        _doc().model_dump_json(by_alias=True, exclude_none=True)
+    )
+    render(
+        str(tmp_path / "doc.json"),
+        renderer="flow",
+        output=str(tmp_path / "site"),
+        voice="true",
+    )
+    assert seen["n"] > 0 and seen["kw"]["lang"] == "en"
+
+
+def test_no_voice_is_the_default_and_adds_nothing(tmp_path):
+    render_flow(_doc(), tmp_path / "site")
+    assert not (tmp_path / "site" / "voice").exists()
+    assert "voiceManifest" not in json.loads(
+        (tmp_path / "site" / "strings.json").read_text()
+    )
+
+
+def test_voice_is_an_option_of_the_flow_renderer_only(tmp_path):
+    with pytest.raises(ValueError, match="does not take voice="):
+        render(str(tmp_path / "x.json"), renderer="card", voice="true")
+
+
+# ── the schedule, under node ────────────────────────────────────────────────
+
+
+def _js(expression: str):
+    script = (
+        f"const V = require({json.dumps(str(FLOW / 'flow-voice.js'))});"
+        f"const C = require({json.dumps(str(FLOW / 'flow-core.js'))});"
+        f"const S = {json.dumps(default_strings())};"
+        f"console.log(JSON.stringify({expression}));"
+    )
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+CLIPS = (
+    "{'n:1':{dur:.4},'n:2':{dur:.4},'n:3':{dur:.4},'n:4':{dur:.4},'n:5':{dur:.4},'n:6':{dur:.4},'n:7':{dur:.4},"
+    "'name:next':{dur:1.5},'cue:a':{dur:2.5},'cue:b':{dur:2.5},'cue:c':{dur:2.5},'cue:early':{dur:2}}"
+)
+
+
+def _plan(**o):
+    base = {"total": 21, "unit": 3, "n": 7, "counts": True, "cues": True}
+    base.update(o)
+    return (
+        "V.planStop(Object.assign("
+        + json.dumps(base)
+        + f", {{clips: {CLIPS}, cueList: [{{id:'cue:a'}},{{id:'cue:b'}},{{id:'cue:c'}}], ahead: [{{id:'name:next',layer:'names'}}]}}))"
+    )
+
+
+def _overlaps(events):
+    """Pairs of events that sound at once, as (earlier, later) layers."""
+    pairs = []
+    for i, a in enumerate(events):
+        for b in events[i + 1 :]:
+            if b["t"] < a["t"] + a["dur"] - 1e-9:
+                pairs.append((a["layer"], b["layer"]))
+    return pairs
+
+
+@needs_node
+def test_counts_fall_on_each_rep_and_voices_never_overlap_but_a_cue_over_a_count():
+    plan = _js(_plan())
+    counts = [e for e in plan["events"] if e["layer"] == "counts"]
+    assert [e["t"] for e in counts] == [0, 3, 6, 9, 12, 15, 18]
+    for a, b in _overlaps(plan["events"]):
+        assert (a, b) in {("cues", "counts"), ("counts", "cues")}, (a, b)
+    # no cue sits over two counts
+    for cue in (e for e in plan["events"] if e["layer"] == "cues"):
+        under = [
+            c
+            for c in counts
+            if c["t"] < cue["t"] + cue["dur"] and c["t"] + c["dur"] > cue["t"]
+        ]
+        assert len(under) <= 1
+
+
+@needs_node
+def test_the_next_name_comes_after_the_last_count_and_ends_before_the_boundary():
+    plan = _js(_plan())
+    last = [e for e in plan["events"] if e["id"] == "n:7"][0]
+    name = [e for e in plan["events"] if e["id"] == "name:next"][0]
+    assert name["t"] >= last["t"] + last["dur"]
+    assert name["t"] + name["dur"] <= 21 - 0.25
+
+
+@needs_node
+def test_a_cue_that_does_not_fit_is_dropped_and_reported():
+    plan = _js(_plan(total=6, unit=2, n=3))
+    reasons = {d["id"]: d["why"] for d in plan["dropped"]}
+    assert "cue:c" in reasons or "name:next" in reasons
+    for a, b in _overlaps(plan["events"]):
+        assert (a, b) in {("cues", "counts"), ("counts", "cues")}
+
+
+@needs_node
+def test_a_cue_over_a_count_is_marked_so_the_player_ducks_it():
+    plan = _js(_plan(total=21, unit=1.0, n=21))
+    ducked = [e for e in plan["events"] if e["layer"] == "cues" and e.get("duck")]
+    assert all(e["dur"] <= 3 for e in ducked)
+    assert any(e["layer"] == "cues" for e in plan["events"])
+
+
+@needs_node
+def test_a_fast_pace_speaks_every_fifth_number_and_the_last_three():
+    plan = _js(_plan(total=7 * 0.7, unit=0.7, n=7, cues=False))
+    ids = [e["id"] for e in plan["events"] if e["layer"] == "counts"]
+    assert ids == ["n:5", "n:6", "n:7"]
+
+
+@needs_node
+def test_a_timed_step_counts_down_its_last_three_seconds():
+    plan = _js(_plan(total=20, unit=None, n=0, cues=False))
+    assert [(e["id"], e["t"]) for e in plan["events"] if e["layer"] == "counts"] == [
+        ("n:3", 17),
+        ("n:2", 18),
+        ("n:1", 19),
+    ]
+
+
+@needs_node
+def test_a_layer_that_is_off_is_silent():
+    plan = _js(_plan(counts=False, cues=False))
+    assert [e["layer"] for e in plan["events"]] == ["names"]
+
+
+@needs_node
+def test_the_lead_in_says_its_words_then_counts_down_without_overlap():
+    lead = _js(
+        "V.planLeadIn({counts:true,minLength:5,clips:"
+        + CLIPS
+        + ",items:[{id:'name:next',layer:'names'},{id:'cue:early',layer:'cues'}]})"
+    )
+    assert lead["countIn"] >= 5
+    assert _overlaps(lead["events"]) == []
+    assert [e["id"] for e in lead["events"] if e["layer"] == "counts"] == [
+        "n:3",
+        "n:2",
+        "n:1",
+    ]
+    assert lead["events"][0]["id"] == "name:next"
+
+
+@needs_node
+def test_later_rounds_say_cautions_and_one_other_cue_in_turn():
+    cues = (
+        "[{id:'w',kind:'warning'},{id:'s',kind:'setup'},{id:'t',kind:'technique'},"
+        "{id:'b',kind:'breath'},{id:'f',kind:'fault'},{id:'n',kind:'notice'}]"
+    )
+
+    def ids(r):
+        return [x["cue"]["id"] for x in _js(f"V.pickCues({cues}, S, {r})")]
+
+    assert ids(1) == ["w", "f", "s", "t", "b"]  # everything, cautions first, no notice
+    assert ids(2) == ["w", "f", "b"]  # cautions again, and one more: breath leads
+    assert ids(3) == ["w", "f", "t"]  # then the next in turn
+    assert ids(4) == ["w", "f", "b"]
+
+
+# ── the clip follows the count ──────────────────────────────────────────────
+
+
+@needs_node
+def test_a_clip_is_stretched_so_one_cycle_spans_one_count():
+    assert _js("C.clipRate(2.5, 5)") == 0.5
+    assert _js("C.clipRate(4, 2)") == 2
+    assert _js("C.clipRate(3, 3)") == 1
+    # beyond what a browser plays well, the rate is held and the beat re-synchronised
+    assert _js("C.clipRate(1, 10)") == 0.5
+    assert _js("C.clipRate(9, 1)") == 2
+    assert _js("C.clipRate(0, 3)") == 1 and _js("C.clipRate(3, 0)") == 1
+
+
+@needs_node
+def test_a_clip_off_the_beat_is_restarted_and_one_on_it_is_left_alone():
+    assert _js("C.needsResync(0.02, 4)") is False
+    assert _js("C.needsResync(3.95, 4)") is False  # just before the next cycle
+    assert _js("C.needsResync(1.5, 4)") is True
+
+
+@needs_node
+def test_the_unit_is_the_count_at_the_viewers_pace_and_none_for_seconds():
+    doc = _doc().model_dump_json(by_alias=True, exclude_none=True)
+    script = (
+        "(function(){const stops = C.buildStops(doc);"
+        "const st = {bpm:0, secondsPerRep:3, secondsPerStep:30, pace:'rep'};"
+        "return [C.unitSeconds(doc, stops[0], st), C.unitSeconds(doc, stops[1], st),"
+        " C.unitSeconds(doc, stops[0], Object.assign({}, st, {secondsPerRep: 1.5})),"
+        " C.unitSeconds(doc, stops[0], {bpm:0, secondsPerRep:3, secondsPerStep:35, pace:'step'})];})()"
+    )
+    got = _js_doc(script, json.loads(doc))
+    assert got == [3, None, 1.5, 5]
+
+
+def _js_doc(expression: str, document: dict):
+    script = (
+        f"const C = require({json.dumps(str(FLOW / 'flow-core.js'))});"
+        f"const doc = {json.dumps(document)};"
+        f"console.log(JSON.stringify({expression}));"
+    )
+    out = subprocess.run([node, "-e", script], capture_output=True, text=True)
+    assert out.returncode == 0, out.stderr
+    return json.loads(out.stdout)
+
+
+@needs_node
+def test_a_clips_cycle_is_its_length_unless_it_holds_several():
+    doc = {
+        "steps": [
+            {
+                "id": "a",
+                "artifacts": [
+                    {"role": "clip", "uri": "a.mp4", "durationS": "6"},
+                    {
+                        "role": "clip",
+                        "uri": "b.mp4",
+                        "durationS": "6",
+                        "attrs": {"cycles": 3},
+                    },
+                ],
+            }
+        ]
+    }
+    got = _js_doc("C.listMedia(doc.steps[0]).map(m => m.cycle)", doc)
+    assert got == [6, 2]

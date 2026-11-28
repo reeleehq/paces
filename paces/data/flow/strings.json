@@ -115,5 +115,15 @@
   "next2": "Next",
   "close": "Close",
   "finish": "Finish",
-  "pausedHidden": "Paused when the screen turned off"
+  "pausedHidden": "Paused when the screen turned off",
+  "voice": "Mute sound",
+  "voiceOff": "Sound is off: turn it on",
+  "voiceCounts": "Count aloud",
+  "voiceNames": "Say step names",
+  "voiceCues": "Coaching tips",
+  "voiceLoading": "Loading the voice…",
+  "clipFollows": "Video follows the count",
+  "soundHead": "Sound",
+  "videoHead": "Video",
+  "paceHead": "Pace"
 }
