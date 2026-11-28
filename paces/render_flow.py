@@ -82,7 +82,13 @@ def _ship_media(
     shipped = doc.model_copy(deep=True)
     unshipped: list[str] = []
     out_root = out.resolve()
-    reserved = {*PLAYER_FILES, STRINGS_FILE, COMPANIONS_FILE, "document.json", "data.js"}
+    reserved = {
+        *PLAYER_FILES,
+        STRINGS_FILE,
+        COMPANIONS_FILE,
+        "document.json",
+        "data.js",
+    }
     landed: dict[Path, Path] = {}
     base = media_from.resolve() if media_from else None
     root = media_root or media_from
