@@ -1,4 +1,4 @@
-> built 2026-11-28 19:48 UTC from 8fe21f9 (main) · paces 0.0.46. Details: build_info.json
+> built 2026-11-28 23:42 UTC from 6d0a62b (main) · paces 0.0.47. Details: build_info.json
 
 # index.html.md
 
@@ -2957,8 +2957,8 @@ generated.
 
 ### Module Attributes
 
-| [`PLAYER_FILES`](_autosummary/paces.render_flow.html.md#paces.render_flow.PLAYER_FILES)   | The player's own files, copied verbatim from package data.   |
-|-----------------------------------------------------------------|--------------------------------------------------------------|
+| [`COMPANIONS_FILE`](_autosummary/paces.render_flow.html.md#paces.render_flow.COMPANIONS_FILE)   | The player's own files, copied verbatim from package data.   |
+|--------------------------------------------------------------------|--------------------------------------------------------------|
 
 ### Functions
 
@@ -2966,7 +2966,7 @@ generated.
 |------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
 | [`render_flow`](_autosummary/paces.render_flow.html.md#paces.render_flow.render_flow)(doc, output_dir, \*[, ...]) | Write the player folder for `doc` into `output_dir` and return it. |
 
-### paces.render_flow.PLAYER_FILES *= ('index.html', 'flow.css', 'flow-core.js', 'flow-voice.js', 'flow.js')*
+### paces.render_flow.COMPANIONS_FILE *= 'companions.json'*
 
 The player’s own files, copied verbatim from package data.
 
@@ -2977,7 +2977,7 @@ The player’s one strings table, as shipped (English).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.render_flow.render_flow(doc, output_dir, , media_from=None, media_root=None, strings=None, voice=None)
+### paces.render_flow.render_flow(doc, output_dir, , media_from=None, media_root=None, strings=None, voice=None, companions=None)
 
 Write the player folder for `doc` into `output_dir` and return it.
 
@@ -2991,6 +2991,9 @@ default strings table (a translation, a different word for “Start”).
 [`paces.voice.synthesize()`](_autosummary/paces.voice.html.md#paces.voice.synthesize) options: `backend`, `voice`, `speed`,
 `tts`) generates the audio now, into `output_dir/voice/`, with free
 local voices; the player then offers three switches (counts, names, cues).
+`companions` names scripts (urls, absolute or relative to the folder) the
+page loads after the player starts, to register a pace source or add
+switches (`docs/flow-player/HOSTS.md`); none, and nothing extra is requested.
 Warns, naming them, about artifacts whose files could not be found.
 
 * **Return type:**
@@ -3733,18 +3736,20 @@ every cue anchored to a step (the player decides which are spoken, and when).
 
 # About this build
 
-This documentation was built on **2026-11-28 19:48 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0"><code>8fe21f9</code></a> on branch <code>main</code>, for **paces 0.0.46** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-28 23:42 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/6d0a62b0c5af8c3e8f494c2ad155d67e4825dbf4"><code>6d0a62b</code></a> on branch <code>main</code>, for **paces 0.0.47** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.47) is ahead of the latest release on PyPI (0.0.46): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0"><code>8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/6d0a62b0c5af8c3e8f494c2ad155d67e4825dbf4"><code>6d0a62b0c5af8c3e8f494c2ad155d67e4825dbf4</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.46</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.47</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -3753,9 +3758,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46182802168">46182802168</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46202683590">46202683590</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>40ec9e14f6da921e5a306f6e08ef88720804fbd4</code> (in the history of the built commit) |
+| Event commit | <code>1aded335f93262baae6458021d5609570875bd8e</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -3780,13 +3785,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.46/">0.0.46</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/paces/0.0.46/">0.0.46</a>, older than the documented version (0.0.47).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 8fe21f915948e8984d5d4251d7ea08d2cdbe3bb0
+git checkout 6d0a62b0c5af8c3e8f494c2ad155d67e4825dbf4
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

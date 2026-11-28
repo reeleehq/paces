@@ -8,7 +8,7 @@ paces.render\_flow
 
    .. autosummary::
    
-      PLAYER_FILES
+      COMPANIONS_FILE
    
    .. rubric:: Functions
 

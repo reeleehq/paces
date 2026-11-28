@@ -16,8 +16,8 @@ generated.
 
 ### Module Attributes
 
-| [`PLAYER_FILES`](#paces.render_flow.PLAYER_FILES)   | The player's own files, copied verbatim from package data.   |
-|-----------------------------------------------------------------|--------------------------------------------------------------|
+| [`COMPANIONS_FILE`](#paces.render_flow.COMPANIONS_FILE)   | The player's own files, copied verbatim from package data.   |
+|--------------------------------------------------------------------|--------------------------------------------------------------|
 
 ### Functions
 
@@ -25,7 +25,7 @@ generated.
 |------------------------------------------------------------------------------------------|--------------------------------------------------------------------|
 | [`render_flow`](#paces.render_flow.render_flow)(doc, output_dir, \*[, ...]) | Write the player folder for `doc` into `output_dir` and return it. |
 
-### paces.render_flow.PLAYER_FILES *= ('index.html', 'flow.css', 'flow-core.js', 'flow-voice.js', 'flow.js')*
+### paces.render_flow.COMPANIONS_FILE *= 'companions.json'*
 
 The player’s own files, copied verbatim from package data.
 
@@ -36,7 +36,7 @@ The player’s one strings table, as shipped (English).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.render_flow.render_flow(doc, output_dir, , media_from=None, media_root=None, strings=None, voice=None)
+### paces.render_flow.render_flow(doc, output_dir, , media_from=None, media_root=None, strings=None, voice=None, companions=None)
 
 Write the player folder for `doc` into `output_dir` and return it.
 
@@ -50,6 +50,9 @@ default strings table (a translation, a different word for “Start”).
 [`paces.voice.synthesize()`](paces.voice.html.md#paces.voice.synthesize) options: `backend`, `voice`, `speed`,
 `tts`) generates the audio now, into `output_dir/voice/`, with free
 local voices; the player then offers three switches (counts, names, cues).
+`companions` names scripts (urls, absolute or relative to the folder) the
+page loads after the player starts, to register a pace source or add
+switches (`docs/flow-player/HOSTS.md`); none, and nothing extra is requested.
 Warns, naming them, about artifacts whose files could not be found.
 
 * **Return type:**
