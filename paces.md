@@ -1,4 +1,4 @@
-> built 2026-11-30 22:40 UTC from ec68c51 (main) · paces 0.0.49. Details: build_info.json
+> built 2026-11-30 23:09 UTC from 1453011 (main) · paces 0.0.49. Details: build_info.json
 
 # index.html.md
 
@@ -1553,7 +1553,7 @@ One input the document’s spans refer into (a video, a notes doc, …).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.SourceSpan(\*, source, role='performance', start, end=None, excerpt=None, label=None, caption=None, confidence=None, attrs=<factory>)
+### *class* paces.SourceSpan(\*, source, role='performance', start, end=None, excerpt=None, marks=None, label=None, caption=None, confidence=None, attrs=<factory>)
 
 Bases: `_Base`
 
@@ -2480,7 +2480,7 @@ One input the document’s spans refer into (a video, a notes doc, …).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.model.SourceSpan(\*, source, role='performance', start, end=None, excerpt=None, label=None, caption=None, confidence=None, attrs=<factory>)
+### *class* paces.model.SourceSpan(\*, source, role='performance', start, end=None, excerpt=None, marks=None, label=None, caption=None, confidence=None, attrs=<factory>)
 
 Bases: `_Base`
 
@@ -3817,20 +3817,18 @@ every cue anchored to a step (the player decides which are spoken, and when).
 
 # About this build
 
-This documentation was built on **2026-11-30 22:40 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/ec68c51e712de5288b0ba4d17984b73df7d4e912"><code>ec68c51</code></a> on branch <code>main</code>, for **paces 0.0.49** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-30 23:09 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/14530119b5a45060b664ff5320b287608f254bfe"><code>1453011</code></a> on branch <code>main</code>, for **paces 0.0.49** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.49) is ahead of the latest release on PyPI (0.0.48): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/ec68c51e712de5288b0ba4d17984b73df7d4e912"><code>ec68c51e712de5288b0ba4d17984b73df7d4e912</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/14530119b5a45060b664ff5320b287608f254bfe"><code>14530119b5a45060b664ff5320b287608f254bfe</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.49</code>                                                                                                                                   |
+| Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -3839,9 +3837,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46528905989">46528905989</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46533457432">46533457432</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>598cfcfaf03e9d9c22b5a3ed436f5b750c65d756</code> (in the history of the built commit) |
+| Event commit | <code>14530119b5a45060b664ff5320b287608f254bfe</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -3866,13 +3864,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.48/">0.0.48</a>, older than the documented version (0.0.49).
+Latest release: <a href="https://pypi.org/project/paces/0.0.49/">0.0.49</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout ec68c51e712de5288b0ba4d17984b73df7d4e912
+git checkout 14530119b5a45060b664ff5320b287608f254bfe
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

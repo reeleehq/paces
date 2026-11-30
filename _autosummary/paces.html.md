@@ -253,7 +253,7 @@ One input the document’s spans refer into (a video, a notes doc, …).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.SourceSpan(\*, source, role='performance', start, end=None, excerpt=None, label=None, caption=None, confidence=None, attrs=<factory>)
+### *class* paces.SourceSpan(\*, source, role='performance', start, end=None, excerpt=None, marks=None, label=None, caption=None, confidence=None, attrs=<factory>)
 
 Bases: `_Base`
 
