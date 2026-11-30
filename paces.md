@@ -1,4 +1,4 @@
-> built 2026-11-30 22:33 UTC from a4e40d9 (main) · paces 0.0.48. Details: build_info.json
+> built 2026-11-30 22:40 UTC from ec68c51 (main) · paces 0.0.49. Details: build_info.json
 
 # index.html.md
 
@@ -1902,6 +1902,7 @@ leaked onto the no-floats wire through an `attrs` bag or a `Lock.was`
 | [`edits`](_autosummary/paces.edits.html.md#module-paces.edits)               | Document-layer edit protection: typed patches write Locks; regeneration merges without eating edits.                                                                                                                                    |
 | [`excerpts`](_autosummary/paces.excerpts.html.md#module-paces.excerpts)         | Excerpt suggestion: mark the loopable sub-window each step's clip is cut from.                                                                                                                                                          |
 | [`known_k`](_autosummary/paces.known_k.html.md#module-paces.known_k)           | Known-K change points: the step count a human gave turns peak-picking into exact change-point detection (paces#39).                                                                                                                     |
+| [`landmarks`](_autosummary/paces.landmarks.html.md#module-paces.landmarks)       | A `subject_locator` built from landmarks the caller already holds.                                                                                                                                                                      |
 | [`measure`](_autosummary/paces.measure.html.md#module-paces.measure)           | Measure a [`MetricGrid`](_autosummary/paces.model.html.md#paces.model.MetricGrid) from the media itself.                                                                                                                     |
 | [`media_paths`](_autosummary/paces.media_paths.html.md#module-paces.media_paths)   | Where a document's relative media lives, and the one boundary it is read within.                                                                                                                                                        |
 | [`model`](_autosummary/paces.model.html.md#module-paces.model)               | The paces intermediate representation: the `StepDocument`.                                                                                                                                                                              |
@@ -2022,6 +2023,82 @@ at least `min_step_s` do not fit in the frames.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+
+# _autosummary/paces.landmarks.html.md
+
+# paces.landmarks
+
+A `subject_locator` built from landmarks the caller already holds.
+
+`paces.pose:rtmlib_pose` detects people from the video itself. A caller that
+already has landmarks for the media (from its own pose pass, in its own store)
+should not run detection twice: [`from_landmarks()`](_autosummary/paces.landmarks.html.md#paces.landmarks.from_landmarks) turns what it has into a
+locator that follows the ADR-0005 §3 contract, so `derive` crops without
+re-detecting:
+
+```default
+derive_document(doc, media=..., doc_path=..., subject_locator=from_landmarks(samples))
+```
+
+The landmarks are *evidence*, never a crop: this module only boxes them (the
+bounding box of each person’s points, plus an optional `margin`). Resolving
+the one static box per excerpt window stays the core’s
+[`resolve_crop_box()`](_autosummary/paces.derivation.html.md#paces.derivation.resolve_crop_box), exactly as for any locator.
+
+Producing the landmarks is the caller’s analysis and out of scope here.
+
+### Functions
+
+| [`from_landmarks`](_autosummary/paces.landmarks.html.md#paces.landmarks.from_landmarks)(landmarks, \*[, kind, margin, ...])   | A `subject_locator` that boxes landmarks the caller supplies.   |
+|-------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------|
+
+### Classes
+
+| [`LandmarkLocator`](_autosummary/paces.landmarks.html.md#paces.landmarks.LandmarkLocator)(\*, landmarks[, kind, ...])   | The locator [`from_landmarks()`](_autosummary/paces.landmarks.html.md#paces.landmarks.from_landmarks) returns: callable per the seam contract.   |
+|------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
+
+### *class* paces.landmarks.LandmarkLocator(, landmarks, kind='points', margin=0.0, min_points=1)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+The locator [`from_landmarks()`](_autosummary/paces.landmarks.html.md#paces.landmarks.from_landmarks) returns: callable per the seam contract.
+
+`landmarks` is a `Landmarks` table, or a callable taking the
+[`LocateQuery`](_autosummary/paces.derivation.html.md#paces.derivation.LocateQuery) and returning one (for landmarks the
+caller reads lazily from its own store, one window at a time).
+
+#### *property* locator_name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+The policy identity the crop recipe records. A table’s content digest is
+in it, so changed landmarks re-locate rather than silently reusing a box
+measured from other data; a callable names itself.
+
+### paces.landmarks.from_landmarks(landmarks, , kind='points', margin=0.0, min_points=1)
+
+A `subject_locator` that boxes landmarks the caller supplies.
+
+* **Parameters:**
+  * **landmarks** – `{t_s: persons}` or `[(t_s, persons), ...]` (see
+    `Landmarks`), or a callable `LocateQuery -> that` for lazy
+    lookup. Only samples inside the excerpt window are used.
+  * **kind** ([`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[`'points'`, `'boxes'`]) – `"points"` (each person is `(x, y)` landmark points, boxed by
+    their extent) or `"boxes"` (each person is an `(x, y, w, h)`).
+  * **margin** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – fraction of a person’s box added on every side; the core’s crop
+    policy pads again, so the default is none.
+  * **min_points** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – a person with fewer finite points is ignored.
+* **Return type:**
+  [`LandmarkLocator`](_autosummary/paces.landmarks.html.md#paces.landmarks.LandmarkLocator)
+
+Returns `None` (no crop, the honest answer) for a window with no usable
+sample.
+
+```pycon
+>>> loc = from_landmarks({1.0: [[(10, 20), (30, 60)]]})
+>>> q = LocateQuery("m.mp4", 0.0, 2.0, 100, 100, "s")
+>>> loc(q).samples
+((1.0, ((10, 20, 20, 40),)),)
+```
 
 
 # _autosummary/paces.measure.html.md
@@ -3740,18 +3817,20 @@ every cue anchored to a step (the player decides which are spoken, and when).
 
 # About this build
 
-This documentation was built on **2026-11-30 22:33 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/a4e40d9540ef5b2480c04f86709dd5c30257edff"><code>a4e40d9</code></a> on branch <code>main</code>, for **paces 0.0.48** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-30 22:40 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/ec68c51e712de5288b0ba4d17984b73df7d4e912"><code>ec68c51</code></a> on branch <code>main</code>, for **paces 0.0.49** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.49) is ahead of the latest release on PyPI (0.0.48): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/a4e40d9540ef5b2480c04f86709dd5c30257edff"><code>a4e40d9540ef5b2480c04f86709dd5c30257edff</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/ec68c51e712de5288b0ba4d17984b73df7d4e912"><code>ec68c51e712de5288b0ba4d17984b73df7d4e912</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.48</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.49</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -3760,9 +3839,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46527705202">46527705202</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46528905989">46528905989</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>a1c70dd057ffd793a8a9080309adf00dc0f8362d</code> (in the history of the built commit) |
+| Event commit | <code>598cfcfaf03e9d9c22b5a3ed436f5b750c65d756</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -3787,13 +3866,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.48/">0.0.48</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/paces/0.0.48/">0.0.48</a>, older than the documented version (0.0.49).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout a4e40d9540ef5b2480c04f86709dd5c30257edff
+git checkout ec68c51e712de5288b0ba4d17984b73df7d4e912
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

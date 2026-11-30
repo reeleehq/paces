@@ -1,0 +1,18 @@
+paces.landmarks
+===============
+
+.. automodule:: paces.landmarks
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      from_landmarks
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      LandmarkLocator
+   

@@ -2,18 +2,20 @@
 
 # About this build
 
-This documentation was built on **2026-11-30 22:33 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/a4e40d9540ef5b2480c04f86709dd5c30257edff"><code>a4e40d9</code></a> on branch <code>main</code>, for **paces 0.0.48** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-11-30 22:40 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/ec68c51e712de5288b0ba4d17984b73df7d4e912"><code>ec68c51</code></a> on branch <code>main</code>, for **paces 0.0.49** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.49) is ahead of the latest release on PyPI (0.0.48): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/a4e40d9540ef5b2480c04f86709dd5c30257edff"><code>a4e40d9540ef5b2480c04f86709dd5c30257edff</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/ec68c51e712de5288b0ba4d17984b73df7d4e912"><code>ec68c51e712de5288b0ba4d17984b73df7d4e912</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.48</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.49</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -22,9 +24,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46527705202">46527705202</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/46528905989">46528905989</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>a1c70dd057ffd793a8a9080309adf00dc0f8362d</code> (in the history of the built commit) |
+| Event commit | <code>598cfcfaf03e9d9c22b5a3ed436f5b750c65d756</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +51,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.48/">0.0.48</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/paces/0.0.48/">0.0.48</a>, older than the documented version (0.0.49).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout a4e40d9540ef5b2480c04f86709dd5c30257edff
+git checkout ec68c51e712de5288b0ba4d17984b73df7d4e912
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

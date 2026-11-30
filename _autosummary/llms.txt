@@ -14,6 +14,7 @@
 - [paces.edits](paces.edits.html.md): Document-layer edit protection: typed patches write Locks; regeneration
 - [paces.excerpts](paces.excerpts.html.md): Excerpt suggestion: mark the loopable sub-window each step’s clip is cut
 - [paces.known_k](paces.known_k.html.md): Known-K change points: the step count a human gave turns peak-picking into exact change-point detect...
+- [paces.landmarks](paces.landmarks.html.md): A &#96;subject_locator&#96; built from landmarks the caller already holds.
 - [paces.measure](paces.measure.html.md): Measure a &#96;MetricGrid&#96; from the media itself.
 - [paces.media_paths](paces.media_paths.html.md): Where a document’s relative media lives, and the one boundary it is read within.
 - [paces.model](paces.model.html.md): The paces intermediate representation: the &#96;StepDocument&#96;.
