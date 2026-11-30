@@ -18,6 +18,25 @@ import pytest
 REQUIRE_PDF_ENV = "PACES_REQUIRE_PDF"
 
 
+#: Environment: the print engine the PDF tests use (unset = pdfdol's default).
+PDF_ENGINE_ENV = "PACES_PDF_ENGINE"
+
+
+def pdf_engine() -> str | None:
+    return os.environ.get(PDF_ENGINE_ENV) or None
+
+
+def pdf_engine_available() -> bool:
+    """Is the chosen print engine usable here?"""
+    if pdf_engine() == "chromium":
+        try:
+            import playwright  # noqa: F401
+        except ImportError:
+            return False
+        return True
+    return shutil.which("wkhtmltopdf") is not None
+
+
 def pdf_required() -> bool:
     return os.environ.get(REQUIRE_PDF_ENV, "").strip().lower() not in {"", "0", "false"}
 
@@ -30,8 +49,9 @@ def importorskip_pdf(module: str):
 
 
 def pytest_collection_modifyitems(config, items):
-    """Under the flag, the wkhtmltopdf program must be on PATH: fail loudly."""
-    if pdf_required() and shutil.which("wkhtmltopdf") is None:
+    """Under the flag, the chosen print engine must be usable: fail loudly."""
+    if pdf_required() and not pdf_engine_available():
         raise pytest.UsageError(
-            f"{REQUIRE_PDF_ENV} is set but the wkhtmltopdf program is not on PATH"
+            f"{REQUIRE_PDF_ENV} is set but the print engine "
+            f"{pdf_engine() or 'wkhtmltopdf'!r} is not available"
         )

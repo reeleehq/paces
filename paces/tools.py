@@ -274,7 +274,9 @@ def _render_card(doc, output, media_from, options):
         strings=_structured(options.get("strings"), what="strings"),
     )
     if output and str(output).lower().endswith(".pdf"):
-        render_card_module.write_card_pdf(page, output, paper=paper)
+        render_card_module.write_card_pdf(
+            page, output, paper=paper, engine=options.get("pdf_engine")
+        )
     elif output:
         Path(output).write_text(page, encoding="utf-8")
     return page
@@ -289,7 +291,7 @@ _MEDIA_OPTIONS = frozenset({"media_from", "media_root", "strings"})
 _RENDERERS = {
     "html": (_render_html_page, False, frozenset()),
     "flow": (_render_flow_folder, True, _MEDIA_OPTIONS | {"voice"}),
-    "card": (_render_card, False, _MEDIA_OPTIONS | {"paper"}),
+    "card": (_render_card, False, _MEDIA_OPTIONS | {"paper", "pdf_engine"}),
 }
 
 
@@ -303,6 +305,7 @@ def render(
     media_root: str | None = None,
     strings=None,
     voice=None,
+    pdf_engine: str | None = None,
 ) -> str:
     """Render a step document into learning material.
 
@@ -314,6 +317,10 @@ def render(
     the ``paces[pdf]`` extra is installed; ``paper`` is ``'a4'`` (default) or
     ``'letter'``. Returns the output path when ``output=`` is given, otherwise
     the rendered text itself.
+
+    ``pdf_engine`` (card, PDF output only) picks the print engine: the default
+    is pdfdol's (wkhtmltopdf, whose upstream is archived); ``'chromium'`` is the
+    maintained one (extra ``pdfdol[chromium]`` and ``playwright install chromium``).
 
     ``strings`` overrides entries of the renderer's strings table (a JSON object
     or a path to one; flow and card): a translation, or "stations" for "steps".
@@ -349,6 +356,7 @@ def render(
         "media_root": media_root,
         "strings": strings,
         "voice": voice,
+        "pdf_engine": pdf_engine,
     }
     for name, value in given.items():
         if value is not None and name not in accepted:
