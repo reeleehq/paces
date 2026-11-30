@@ -508,9 +508,9 @@ def test_the_pdf_draws_each_picture_at_its_natural_ratio(tmp_path):
         for rect in [fitz.Rect(info["bbox"])]
     )
     assert len(ratios) == 2
-    # chromium lays the 16:9 picture ~4% wide (1.86): a known difference from the
-    # wkhtmltopdf layout this card was tuned on, tracked in a follow-up issue.
-    tol = 0.1 if pdf_engine() == "chromium" else 0.03
+    # chromium snaps a picture to whole CSS pixels (80x44 for a 16:9 at this
+    # size, ratio 1.82), a ~2% rounding wobble that is not a layout error.
+    tol = 0.05 if pdf_engine() == "chromium" else 0.03
     assert abs(ratios[0] - 9 / 16) < tol and abs(ratios[1] - 16 / 9) < tol
 
 
