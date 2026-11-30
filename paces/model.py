@@ -122,6 +122,10 @@ class SourceSpan(_Base):
     start: Decimal
     end: Decimal | None = None
     excerpt: tuple[Decimal, Decimal] | None = None  # loopable sub-window
+    # The start of each repetition inside the excerpt, as source seconds (the
+    # caller's analysis; paces never produces them). ``derive`` then cuts the
+    # loop from the first mark to the next: exactly one repetition.
+    marks: list[Decimal] | None = None
     label: str | None = None
     caption: str | None = None  # prose about THIS span, not the step
     confidence: float | None = None
