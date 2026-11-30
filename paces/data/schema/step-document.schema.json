@@ -631,6 +631,21 @@
           ],
           "title": "Excerpt"
         },
+        "marks": {
+          "anyOf": [
+            {
+              "items": {
+                "pattern": "^-?\\d+(\\.\\d+)?$",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Marks"
+        },
         "label": {
           "anyOf": [
             {

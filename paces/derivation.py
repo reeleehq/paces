@@ -407,6 +407,25 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _one_repetition(span, excerpt: tuple[str, str]) -> tuple[str, str] | None:
+    """The loop window a span's ``marks`` declare: the first mark to the next,
+    i.e. one repetition. ``None`` when there are no marks or they cannot be
+    trusted (fewer than two, not strictly ascending, or outside the excerpt):
+    the caller then cuts the excerpt as before and flags ``invalid-marks``."""
+    if not span.marks:
+        return None
+    marks = [Fraction(m) for m in span.marks]
+    lo, hi = Fraction(excerpt[0]), Fraction(excerpt[1])
+    if (
+        len(marks) < 2
+        or any(b <= a for a, b in zip(marks, marks[1:]))
+        or marks[0] < lo
+        or marks[1] > hi
+    ):
+        return None
+    return (str(span.marks[0]), str(span.marks[1]))
+
+
 def _excerpt_spans(step: Step) -> list:
     return [span for span in step.spans if span.excerpt is not None]
 
@@ -724,6 +743,13 @@ def derive_document(
             if end_s <= start_s:
                 flags.append(f"invalid-excerpt:{key}")
                 continue
+            cut = _one_repetition(span, (start_str, end_str))
+            if cut is None and span.marks:
+                flags.append(f"invalid-marks:{key}")
+            elif cut is not None:
+                start_str, end_str = cut
+                start_s, end_s = float(Fraction(start_str)), float(Fraction(end_str))
+                flags.append(f"marks-used:{key}")
             media_path = media_paths[span.source]
             frame_size = frame_sizes[span.source]
 
