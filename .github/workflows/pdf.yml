@@ -1,0 +1,25 @@
+# The card's PDF happy path (issue #89): the wads CI above has no wkhtmltopdf,
+# so the PDF tests skip there. This job installs the converter and sets
+# PACES_REQUIRE_PDF=1, under which tests/conftest.py turns "converter or PDF
+# reader missing" into a failure, so the happy path cannot silently stop running.
+# Engine: wkhtmltopdf, pdfdol's default and the one the tests target. The
+# chromium engine is the maintained alternative, not yet reachable from render().
+name: PDF
+on: [push, pull_request]
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    env:
+      PACES_REQUIRE_PDF: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install wkhtmltopdf and ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y wkhtmltopdf ffmpeg
+      - name: Install paces with the pdf extra
+        # pypdf and pymupdf are test-only readers of the produced PDF.
+        run: pip install -e ".[dev,pdf]" pypdf pymupdf pillow
+      - name: Run the PDF tests
+        run: python -m pytest tests/test_render_card.py -q

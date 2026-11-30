@@ -9,6 +9,7 @@ import sys
 
 import pytest
 
+from conftest import importorskip_pdf, pdf_required
 from paces import render_card as card
 from paces.model import (
     Anchor,
@@ -199,25 +200,26 @@ def test_pdf_without_the_extra_says_what_to_install(monkeypatch, tmp_path):
 
 
 def test_pdf_without_wkhtmltopdf_says_what_to_install(monkeypatch, tmp_path):
-    pytest.importorskip("pdfdol")
+    importorskip_pdf("pdfdol")
     monkeypatch.setattr(shutil, "which", lambda name: None)
     with pytest.raises(RuntimeError, match="wkhtmltopdf"):
         render(_doc(), renderer="card", output=str(tmp_path / "c.pdf"))
 
 
 needs_pdf = pytest.mark.skipif(
-    shutil.which("wkhtmltopdf") is None, reason="wkhtmltopdf is not installed"
+    shutil.which("wkhtmltopdf") is None and not pdf_required(),
+    reason="wkhtmltopdf is not installed",
 )
 
 
 @needs_pdf
 def test_pdf_is_a_real_pdf_on_the_chosen_paper(tmp_path):
-    pytest.importorskip("pdfdol")
+    importorskip_pdf("pdfdol")
     out = tmp_path / "c.pdf"
     assert render(_doc(), renderer="card", output=str(out), paper="letter") == str(out)
     data = out.read_bytes()
     assert data.startswith(b"%PDF")
-    pypdf = pytest.importorskip("pypdf")
+    pypdf = importorskip_pdf("pypdf")
     reader = pypdf.PdfReader(str(out))
     assert 1 <= len(reader.pages) <= 2
     width = float(reader.pages[0].mediabox.width)
@@ -227,7 +229,7 @@ def test_pdf_is_a_real_pdf_on_the_chosen_paper(tmp_path):
 
 @needs_pdf
 def test_cli_renders_a_pdf(tmp_path):
-    pytest.importorskip("pdfdol")
+    importorskip_pdf("pdfdol")
     doc = tmp_path / "d.json"
     doc.write_text(dumps_document(_doc()), encoding="utf-8")
     result = subprocess.run(
@@ -385,8 +387,8 @@ _JPEG = b""
 
 @needs_pdf
 def test_six_steps_with_four_posters_each_fit_on_one_or_two_pages(tmp_path):
-    pytest.importorskip("pdfdol")
-    pypdf = pytest.importorskip("pypdf")
+    importorskip_pdf("pdfdol")
+    pypdf = importorskip_pdf("pypdf")
     global _JPEG
     _JPEG = _jpeg_bytes()
     doc = StepDocument(
@@ -489,8 +491,8 @@ def test_natural_sizes_are_read_from_the_headers(fmt, size):
 
 @needs_pdf
 def test_the_pdf_draws_each_picture_at_its_natural_ratio(tmp_path):
-    pytest.importorskip("pdfdol")
-    fitz = pytest.importorskip("fitz")
+    importorskip_pdf("pdfdol")
+    fitz = importorskip_pdf("fitz")
     doc = _two_ratio_doc(tmp_path)
     path = tmp_path / "d.json"
     path.write_text(dumps_document(doc), encoding="utf-8")
