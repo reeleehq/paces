@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-30T23:14:29Z",
+  "built_at": "2026-12-01T08:07:28Z",
   "package": {
     "name": "paces",
     "version": "0.0.51",
@@ -9,26 +9,24 @@
   },
   "git": {
     "available": true,
-    "commit": "5d2060f98393d4c1392ef290283ec3509e70e47f",
-    "short_commit": "5d2060f",
+    "commit": "fe8a2ba5997526dfd2f69ecde2f3f2c545ba60cf",
+    "short_commit": "fe8a2ba",
     "branch": "main",
-    "tags": [
-      "0.0.51"
-    ],
+    "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/paces",
-    "commit_url": "https://github.com/reeleehq/paces/commit/5d2060f98393d4c1392ef290283ec3509e70e47f",
+    "commit_url": "https://github.com/reeleehq/paces/commit/fe8a2ba5997526dfd2f69ecde2f3f2c545ba60cf",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/paces",
-    "sha": "19e1d7e88ecaefe44378287916d5a4e1e4690e66",
+    "sha": "fe8a2ba5997526dfd2f69ecde2f3f2c545ba60cf",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "46534130617",
-    "run_url": "https://github.com/reeleehq/paces/actions/runs/46534130617",
+    "run_id": "46603634298",
+    "run_url": "https://github.com/reeleehq/paces/actions/runs/46603634298",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -62,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.51",
-    "relation": "same",
+    "latest": "0.0.52",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout 5d2060f98393d4c1392ef290283ec3509e70e47f\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout fe8a2ba5997526dfd2f69ecde2f3f2c545ba60cf\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.51) is behind the latest release on PyPI (0.0.52): `pip install paces` gives newer code than these docs describe."
+    ]
   }
 }

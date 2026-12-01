@@ -5,19 +5,21 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-11-30 23:14 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/5d2060f98393d4c1392ef290283ec3509e70e47f"><code>5d2060f</code></a> on branch <code>main</code>, for **paces 0.0.51** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-01 08:07 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/fe8a2ba5997526dfd2f69ecde2f3f2c545ba60cf"><code>fe8a2ba</code></a> on branch <code>main</code>, for **paces 0.0.51** (from <code>pyproject.toml</code>).
 
-:::{note}
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+:::{warning}
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.51) is behind the latest release on PyPI (0.0.52): `pip install paces` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/paces/commit/5d2060f98393d4c1392ef290283ec3509e70e47f"><code>5d2060f98393d4c1392ef290283ec3509e70e47f</code></a> |
+| Commit | <a href="https://github.com/reeleehq/paces/commit/fe8a2ba5997526dfd2f69ecde2f3f2c545ba60cf"><code>fe8a2ba5997526dfd2f69ecde2f3f2c545ba60cf</code></a> |
 | Branch | <code>main</code> |
-| Tags at this commit | <code>0.0.51</code> |
+| Tags at this commit | none |
 | Working tree | clean |
 | Remote | <code>https://github.com/reeleehq/paces</code> |
 
@@ -26,9 +28,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>reeleehq/paces</code> |
-| Run | <a href="https://github.com/reeleehq/paces/actions/runs/46534130617">46534130617</a> |
+| Run | <a href="https://github.com/reeleehq/paces/actions/runs/46603634298">46603634298</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>19e1d7e88ecaefe44378287916d5a4e1e4690e66</code> (in the history of the built commit) |
+| Event commit | <code>fe8a2ba5997526dfd2f69ecde2f3f2c545ba60cf</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +55,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.51/">0.0.51</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/paces/0.0.52/">0.0.52</a>, newer than the documented version (0.0.51).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 5d2060f98393d4c1392ef290283ec3509e70e47f
+git checkout fe8a2ba5997526dfd2f69ecde2f3f2c545ba60cf
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
