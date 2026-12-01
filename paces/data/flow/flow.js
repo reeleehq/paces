@@ -158,12 +158,12 @@
     var voiceAvail = Object.keys(clips).length > 0;
     /* the viewer's choices, remembered per routine: three voice layers, mute, clip pace */
     var prefsKey = "paces-flow:" + (doc.id || doc.title);
-    var prefs = { counts: true, names: true, cues: true, muted: false, follow: true, followSource: true };
+    var prefs = { counts: true, names: true, cues: true, muted: false, follow: true, followSource: true, previousWindow: C.PREVIOUS_WINDOW_SECONDS };
     try { Object.assign(prefs, JSON.parse(localStorage.getItem(prefsKey) || "{}")); } catch (e) { /* no storage */ }
     function savePrefs() { try { localStorage.setItem(prefsKey, JSON.stringify(prefs)); } catch (e) { /* no storage */ } }
     var wide = window.matchMedia ? window.matchMedia("(min-width: 900px)") : { matches: false };
 
-    var state = { view: "overview", i: 0, mode: "manual", playing: false, waiting: false, countIn: 0,
+    var state = { paused: false, view: "overview", i: 0, mode: "manual", playing: false, waiting: false, countIn: 0,
       progress: 0, waited: 0, said: {}, finished: false, lastBeat: -1, lastWhole: -1, lastRep: -1,
       soundOn: true, clickOn: true, keepAwake: "playing", moreOpen: false, sheet: false,
       mediaIndex: {}, totalSeconds: 0, vt: null, announced: {}, leadTotal: 0,
@@ -204,7 +204,7 @@
     var cellsWide = el("div", { class: "ribbon" });
     var stage = el("main", { class: "stage" });
     var outline = el("nav", { class: "outline", "aria-label": S.allSteps });
-    var prev = el("button", { class: "nav", type: "button", "aria-label": S.previous, onclick: function () { advance(-1, true); } }, [icon(ICONS.prev)]);
+    var prev = el("button", { class: "nav", type: "button", "aria-label": S.previous, onclick: function () { pressPrevious(); } }, [icon(ICONS.prev)]);
     var next = el("button", { class: "nav", type: "button", "aria-label": S.next, onclick: function () {
       if (state.i === stops.length - 1) { if (state.playing) { complete(); } else { state.finished = true; state.view = "done"; render(); } }
       else advance(1, true);
@@ -554,8 +554,9 @@
       var cls = "media" + (small ? " small" : "");
       var ratioStyle = m.ratio && !small ? "aspect-ratio:" + m.ratio : null;
       if (m.kind === "video") {
-        var v = el("video", { class: cls, loop: "", muted: "", playsinline: "", autoplay: "", preload: "metadata" }, [el("source", { src: m.src, type: m.mime })]);
+        var v = el("video", { class: cls, loop: "", muted: "", playsinline: "", preload: "metadata" }, [el("source", { src: m.src, type: m.mime })]);
         if (ratioStyle) v.setAttribute("style", ratioStyle);
+        if (!state.paused) v.setAttribute("autoplay", "");
         v.muted = true; if (m.poster) v.setAttribute("poster", m.poster);
         if (m.cycle) v._cycle = m.cycle;                      /* seconds of one repetition in the clip */
         /* a clip that cannot play falls back to its poster, else to nothing (no hole) */
@@ -572,6 +573,17 @@
 
     /* the clip follows the count: one clip cycle spans one counted unit */
     function mainVideo() { return stage.querySelector("video.media:not(.small)"); }
+    /* a paused run holds the demonstration still; a resume restarts it in step with the count */
+    function applyMotion(resume) {
+      stage.querySelectorAll("video").forEach(function (v) {
+        if (state.paused) { try { v.pause(); } catch (e) { /* ignore */ } return; }
+        if (resume && v === mainVideo() && v._cycle && state.mode === "timed") {
+          var stop = stops[state.i], unit = C.unitSeconds(doc, stop, cfg());
+          try { v.currentTime = C.clipPhase(state.progress * (C.stopSeconds(doc, stop, cfg()) || 0), unit, v._cycle); } catch (e) { /* not seekable yet */ }
+        }
+        if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () { /* autoplay refused: the poster stays */ }); }
+      });
+    }
     function syncClip() {
       var v = mainVideo(); if (!v || !v._cycle) return;
       var unit = state.mode === "timed" && prefs.follow && !state.waiting && state.countIn <= 0 && state.view === "step"
@@ -633,6 +645,15 @@
       }
       return true;
     }
+    /* previous, like a media player: the start of this segment, then the one before */
+    var lastPrevious = -Infinity;
+    function pressPrevious() {
+      var now = performance.now();
+      var total = C.stopSeconds(doc, stops[state.i], cfg()) || 0;
+      var target = C.previousTarget(state.i, state.progress * total, (now - lastPrevious) / 1000, prefs.previousWindow);
+      lastPrevious = now;
+      go(target, true);
+    }
     function advance(by, fromUser) { return go(state.i + (by === undefined ? 1 : by), !!fromUser); }
 
     /* ── sound, wake lock ─────────────────────────────────────── */
@@ -643,6 +664,10 @@
         /* the voice dips the viewer's music, it does not stop it (Safari) */
         try { if (navigator.audioSession) navigator.audioSession.type = "transient"; } catch (e) { /* unsupported */ }
         if (audio.state === "suspended") audio.resume();
+        if (!audio._unlocked) {                    /* iOS: one silent sound inside the press unlocks playback */
+          audio._unlocked = true;
+          var u = audio.createBufferSource(); u.buffer = audio.createBuffer(1, 1, 22050); u.connect(audio.destination); u.start(0);
+        }
       } catch (e) { audio = null; }
     }
     function tone(freq, seconds, volume) {
@@ -678,7 +703,11 @@
       voice.loading = Promise.all(Object.keys(clips).map(function (id) {
         return fetch(clips[id].file).then(function (r) { return r.arrayBuffer(); }).then(decode)
           .then(function (b) { if (b) voice.buffers[id] = b; }).catch(function () { /* that clip stays silent */ });
-      }));
+      })).then(function () {
+        /* a slow connection can finish after the start gave up waiting: the clips that
+           arrived late must still be said, so the running stop is planned again with them */
+        if (state.playing) replanVoice();
+      });
       return voice.loading;
     }
     function withTimeout(promise, ms) { return Promise.race([promise, new Promise(function (r) { setTimeout(r, ms); })]); }
@@ -911,11 +940,12 @@
       if (state.view !== "step") { state.view = "step"; }
       if (state.finished) { state.finished = false; go(0); }
       if (!keepCountIn) state.countIn = 0;
-      state.playing = true; last = performance.now(); syncWakeLock(); render(); emit("play", { running: true }); raf = requestAnimationFrame(tick);
+      state.playing = true; state.paused = false; last = performance.now(); syncWakeLock(); render(); applyMotion(true); emit("play", { running: true }); raf = requestAnimationFrame(tick);
     }
     function stopPlaying() {
       silence();
-      state.playing = false; state.waiting = false; cancelAnimationFrame(raf); state.countIn = 0; syncWakeLock(); render(); emit("play", { running: false });
+      state.playing = false; state.waiting = false; cancelAnimationFrame(raf); state.countIn = 0; syncWakeLock();
+      state.paused = state.mode === "timed" && !state.finished; render(); applyMotion(false); emit("play", { running: false });
     }
     function togglePlay() {
       if (state.playing && state.waiting) {          /* "Ready": move on, keep running */
@@ -929,8 +959,9 @@
     function toggleMode() {
       if (state.playing) stopPlaying();
       state.mode = state.mode === "timed" ? "manual" : "timed";
+      state.paused = false;
       if (state.view === "overview") state.view = "step";
-      render();
+      render(); applyMotion(false);
     }
 
     /* ── keys and swipe ───────────────────────────────────────── */
@@ -939,7 +970,7 @@
       if (e.key === "Escape" && state.sheet) { closeSheet(); return; }
       if (state.view !== "step") return;
       if (e.key === "ArrowRight" || e.key === "ArrowDown") { advance(1, true); e.preventDefault(); }
-      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { advance(-1, true); e.preventDefault(); }
+      else if (e.key === "ArrowLeft" || e.key === "ArrowUp") { pressPrevious(); e.preventDefault(); }
       else if (e.key === " " && state.mode === "timed" && !/^(BUTTON|A|SUMMARY)$/.test((e.target || {}).tagName)) { togglePlay(); e.preventDefault(); }
       else if (e.key === "t") toggleMode();
     });
