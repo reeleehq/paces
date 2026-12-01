@@ -249,3 +249,28 @@ def test_the_clip_runs_at_the_pace_of_the_count(site, page):
     _fast(page, "1")  # a faster pace follows at once, up to the limit
     page.wait_for_timeout(300)
     assert page.evaluate("document.querySelector('video.media').playbackRate") == 2
+
+
+@pytest.mark.skipif(
+    shutil.which("ffmpeg") is None, reason="needs ffmpeg for a test clip"
+)
+def test_pause_holds_the_clip_and_resume_plays_it_again(site, page):
+    page.goto(site + "voiced/")
+    page.wait_for_selector(".card")
+    _fast(page, "4")
+    page.get_by_role("button", name="Start").first.click()
+    page.wait_for_function(
+        "player.state.countIn <= 0 && player.state.playing", timeout=15000
+    )
+    page.wait_for_timeout(400)
+    assert page.evaluate("!document.querySelector('video.media').paused")
+    page.click(".play")  # pause
+    page.wait_for_timeout(200)
+    assert page.evaluate("document.querySelector('video.media').paused")
+    held = page.evaluate("document.querySelector('video.media').currentTime")
+    page.wait_for_timeout(400)
+    assert page.evaluate("document.querySelector('video.media').currentTime") == held
+    page.click(".play")  # resume
+    page.wait_for_timeout(400)
+    assert page.evaluate("!document.querySelector('video.media').paused")
+

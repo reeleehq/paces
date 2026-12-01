@@ -304,6 +304,24 @@
   }
 
 
+  /* ── previous, like a media player ────────────────────────────────────────
+   * Previous goes to the start of the current segment; when the segment has only
+   * just started, or this is a second tap within windowSeconds of the last one,
+   * it goes to the start of the previous segment. Next is always the next. */
+  var PREVIOUS_WINDOW_SECONDS = 3;
+  function previousTarget(index, elapsedSeconds, sinceLastTapSeconds, windowSeconds) {
+    var w = windowSeconds === undefined ? PREVIOUS_WINDOW_SECONDS : windowSeconds;
+    var recent = (elapsedSeconds >= 0 && elapsedSeconds < w) || (sinceLastTapSeconds >= 0 && sinceLastTapSeconds < w);
+    return recent ? Math.max(0, index - 1) : index;
+  }
+
+  /* where in its cycle a clip is, when the count has run elapsed seconds into a
+   * segment whose unit lasts unitSecs: a resume lands the loop in step with it */
+  function clipPhase(elapsedSeconds, unitSecs, cycleSeconds) {
+    if (!(unitSecs > 0) || !(cycleSeconds > 0) || !(elapsedSeconds >= 0)) return 0;
+    return ((elapsedSeconds % unitSecs) / unitSecs) * cycleSeconds;
+  }
+
   /* ── a pace that comes from outside ───────────────────────────────────────
    * A pace source (a tap, a wearable, anything a host script wires up) sends
    * seconds per repetition. These functions are the whole rule for what the
@@ -369,7 +387,7 @@
   var api = { buildStops: buildStops, stopSeconds: stopSeconds, gridApplies: gridApplies,
     formatMeasure: formatMeasure, formatCount: formatCount, isLearnerLed: isLearnerLed,
     listMedia: listMedia, notices: notices, learnerCounts: learnerCounts, choices: choices, dosage: dosage, isRest: isRest, groupCues: groupCues, headCues: headCues, SHOWN_ROLES: SHOWN_ROLES, formatRound: formatRound, deepLink: deepLink,
-    cuesFor: cuesFor, beatsIn: beatsIn, unitSeconds: unitSeconds, clipRate: clipRate, cycleOffset: cycleOffset, needsResync: needsResync, RATE_LIMITS: RATE_LIMITS, pickMedia: pickMedia, groupColour: groupColour,
+    cuesFor: cuesFor, beatsIn: beatsIn, unitSeconds: unitSeconds, clipRate: clipRate, cycleOffset: cycleOffset, needsResync: needsResync, previousTarget: previousTarget, clipPhase: clipPhase, PREVIOUS_WINDOW_SECONDS: PREVIOUS_WINDOW_SECONDS, RATE_LIMITS: RATE_LIMITS, pickMedia: pickMedia, groupColour: groupColour,
     acceptPace: acceptPace, paceDiffers: paceDiffers, effectiveSettings: effectiveSettings, phaseShift: phaseShift, paceApplies: paceApplies, stepKind: stepKind,
     PACE_LIMITS: PACE_LIMITS, PACE_MIN_CONFIDENCE: PACE_MIN_CONFIDENCE, PACE_TOLERANCE: PACE_TOLERANCE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

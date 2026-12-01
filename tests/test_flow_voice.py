@@ -420,3 +420,26 @@ def test_counts_longer_than_their_unit_are_thinned_not_overlapped():
         + "},cueList:[],ahead:[]})"
     )
     assert _overlaps(plan["events"]) == []
+
+
+# ── previous, like a media player ───────────────────────────────────────────
+
+
+@needs_node
+def test_previous_restarts_the_segment_then_goes_back():
+    # well into a segment: back to its start
+    assert _js("C.previousTarget(3, 12, Infinity)") == 3
+    # just started, or a second tap soon after the first: the previous segment
+    assert _js("C.previousTarget(3, 1, Infinity)") == 2
+    assert _js("C.previousTarget(3, 12, 2)") == 2
+    assert _js("C.previousTarget(3, 12, 5)") == 3
+    # the window is a setting; the first segment has nothing before it
+    assert _js("C.previousTarget(3, 12, 5, 6)") == 2
+    assert _js("C.previousTarget(0, 1, Infinity)") == 0
+
+
+@needs_node
+def test_a_resumed_clip_lands_in_step_with_the_count():
+    assert _js("C.clipPhase(5, 4, 2)") == 0.5  # a quarter of the way through the 2nd rep
+    assert _js("C.clipPhase(8, 4, 2)") == 0
+    assert _js("C.clipPhase(-1, 4, 2)") == 0 and _js("C.clipPhase(3, 0, 2)") == 0

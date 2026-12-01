@@ -182,3 +182,21 @@ def test_a_portrait_clip_is_big_enough_to_read_on_a_phone(tmp_path_factory, brow
         assert clip_width() >= 320  # a 4:5 clip fills the card's width
     finally:
         server.shutdown()
+
+
+def test_previous_goes_to_the_segment_start_then_the_one_before(page_url, browser_page):
+    page, _ = browser_page
+    page.goto(page_url)
+    page.wait_for_selector(".overview")
+    page.evaluate("player.state.settings.secondsPerRep = 5; player.state.settings.secondsPerStep = 5")
+    page.click(".bigbtn.primary")  # Start: timed
+    page.wait_for_selector(".bigcount.getready")
+    page.evaluate("player.state.countIn = 0.01; player.go(2, true, true)")
+    page.evaluate("player.prefs.previousWindow = 1")  # the named setting
+    page.evaluate("player.state.progress = 0.5")  # well into the step (~25 s)
+    page.keyboard.press("ArrowLeft")
+    assert page.evaluate("player.state.i") == 2 and page.evaluate("player.state.progress") == 0
+    page.keyboard.press("ArrowLeft")  # a second tap soon after
+    assert page.evaluate("player.state.i") == 1
+    page.keyboard.press("ArrowRight")
+    assert page.evaluate("player.state.i") == 2
