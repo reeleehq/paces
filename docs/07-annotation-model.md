@@ -426,11 +426,14 @@ class SourceSpan(_Base):
     excerpt: tuple[Decimal, Decimal] | None = (
         None  # loopable sub-window, chosen for looks
     )
+    marks: list[Decimal] | None = None  # start of each repetition inside `excerpt`, source seconds
     label: str | None = None  # POC `tab`: "hanches + regard"
     caption: str | None = None  # POC `cap`: prose about THIS span
     confidence: float | None = None
     attrs: dict[str, Any] = {}
 
+
+`marks` is optional and additive (schema 0.2.x documents without it stay valid). It is the caller's analysis; paces never produces it. When present, `derive` cuts the loop from the first mark to the next (exactly one repetition) and records that window in the recipe. Marks must be strictly ascending and lie inside the `excerpt` window; `derive` does not trust marks that are not, cuts the whole excerpt as before and flags `invalid-marks:<span address>` rather than failing the document.
 
 # ── derived artifacts ───────────────────────────────────────────────────────────
 class ArtifactRef(_Base):
