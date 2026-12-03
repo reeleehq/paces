@@ -32,6 +32,34 @@ def test_marks_are_a_declared_wire_field():
     assert span.model_dump(by_alias=True, mode="json", exclude_none=True)["marks"] == ["1", "2"]
 
 
+def test_marks_round_trip_through_a_document_and_the_committed_schema():
+    import json
+    from importlib import resources
+
+    import jsonschema
+
+    doc = StepDocument(
+        id="routine",
+        title="Routine",
+        sources=[Source(id="perf", kind="video", uri="https://example.com/v")],
+        steps=[
+            Step(
+                id="b4",
+                name="Step",
+                duration=Measure(value="4", unit="eight"),
+                spans=[_span(marks=["0.4", "1.0", "1.6"])],
+            )
+        ],
+    )
+    wire = json.loads(doc.model_dump_json(by_alias=True, exclude_none=True))
+    assert wire["steps"][0]["spans"][0]["marks"] == ["0.4", "1.0", "1.6"]
+    schema = json.loads(
+        resources.files("paces").joinpath("data/schema/step-document.schema.json").read_text()
+    )
+    jsonschema.validate(wire, schema)
+    assert StepDocument.model_validate(wire) == doc
+
+
 @pytest.fixture(scope="module")
 def video(tmp_path_factory):
     return practice_video(tmp_path_factory.mktemp("mk") / "practice.mp4")
