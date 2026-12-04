@@ -195,7 +195,7 @@ def test_previous_goes_to_the_segment_start_then_the_one_before(page_url, browse
     page.evaluate("player.prefs.previousWindow = 1")  # the named setting
     page.evaluate("player.state.progress = 0.5")  # well into the step (~25 s)
     page.keyboard.press("ArrowLeft")
-    assert page.evaluate("player.state.i") == 2 and page.evaluate("player.state.progress") == 0
+    assert page.evaluate("player.state.i") == 2 and page.evaluate("player.state.progress") < 0.05  # clock may tick
     page.keyboard.press("ArrowLeft")  # a second tap soon after
     assert page.evaluate("player.state.i") == 1
     page.keyboard.press("ArrowRight")
