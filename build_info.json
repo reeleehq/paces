@@ -1,34 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-04T14:13:01Z",
+  "built_at": "2026-12-04T14:49:32Z",
   "package": {
     "name": "paces",
-    "version": "0.0.54",
+    "version": "0.0.55",
     "display_name": "paces",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62",
-    "short_commit": "8f4209e",
+    "commit": "e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2",
+    "short_commit": "e2ca6c6",
     "branch": "main",
-    "tags": [
-      "0.0.54"
-    ],
+    "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/paces",
-    "commit_url": "https://github.com/reeleehq/paces/commit/8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62",
+    "commit_url": "https://github.com/reeleehq/paces/commit/e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/paces",
-    "sha": "818cecfbd2655058513ba1b1e27fe240571c9127",
+    "sha": "c2e5a40b7782c4546bedf7e6ed85b8ffb37c72ac",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47350822296",
-    "run_url": "https://github.com/reeleehq/paces/actions/runs/47350822296",
+    "run_id": "47357417502",
+    "run_url": "https://github.com/reeleehq/paces/actions/runs/47357417502",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -62,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.54",
+    "latest": "0.0.55",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout 8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

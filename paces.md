@@ -1,4 +1,4 @@
-> built 2026-12-04 14:13 UTC from 8f4209e (main) · paces 0.0.54. Details: build_info.json
+> built 2026-12-04 14:49 UTC from e2ca6c6 (main) · paces 0.0.55. Details: build_info.json
 
 # index.html.md
 
@@ -3846,7 +3846,7 @@ every cue anchored to a step (the player decides which are spoken, and when).
 
 # About this build
 
-This documentation was built on **2026-12-04 14:13 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62"><code>8f4209e</code></a> on branch <code>main</code>, for **paces 0.0.54** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 14:49 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2"><code>e2ca6c6</code></a> on branch <code>main</code>, for **paces 0.0.55** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -3855,9 +3855,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62"><code>8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2"><code>e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.54</code>                                                                                                                                   |
+| Tags at this commit | none                                                                                                                                                  |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -3866,9 +3866,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/47350822296">47350822296</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/47357417502">47357417502</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>818cecfbd2655058513ba1b1e27fe240571c9127</code> (in the history of the built commit) |
+| Event commit | <code>c2e5a40b7782c4546bedf7e6ed85b8ffb37c72ac</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -3893,13 +3893,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.54/">0.0.54</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/paces/0.0.55/">0.0.55</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62
+git checkout e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
