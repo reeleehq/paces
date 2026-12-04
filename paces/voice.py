@@ -338,7 +338,8 @@ def synthesize(
             # the take decides the file: a new take or a pin changes the clip
             raw = out / f"{utt.layer}.raw"
             take_ref = write(utt.text, raw)
-            stem = _clip_name(utt, used_backend, f"{used_voice}|{take_ref}", speed)
+            # speed is a kokoro option: a take is spoken at its own pace
+            stem = _clip_name(utt, used_backend, f"{used_voice}|{take_ref}", 1.0)
         else:
             stem = _clip_name(utt, used_backend, used_voice, speed)
             raw = out / (stem + ".raw.wav")
