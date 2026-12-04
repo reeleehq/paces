@@ -440,6 +440,46 @@ def test_previous_restarts_the_segment_then_goes_back():
 
 @needs_node
 def test_a_resumed_clip_lands_in_step_with_the_count():
-    assert _js("C.clipPhase(5, 4, 2)") == 0.5  # a quarter of the way through the 2nd rep
+    assert (
+        _js("C.clipPhase(5, 4, 2)") == 0.5
+    )  # a quarter of the way through the 2nd rep
     assert _js("C.clipPhase(8, 4, 2)") == 0
     assert _js("C.clipPhase(-1, 4, 2)") == 0 and _js("C.clipPhase(3, 0, 2)") == 0
+
+
+# ── the premium tier: paid lines are prepared once, as voxy takes ───────────
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg is not installed")
+def test_a_paid_voice_renders_each_line_once_across_documents(tmp_path):
+    voxy = pytest.importorskip("voxy")
+    from voxy.base import Speech
+
+    from paces.voice import pending_characters
+
+    calls = []
+
+    def fake_engine(text, voice, **options):
+        calls.append((text, voice, options))
+        wav = tmp_path / "engine.wav"
+        _fake_tts(text, wav)
+        return Speech(wav.read_bytes(), format="wav", voice=voice)
+
+    takes = voxy.Takes({}, synthesize=fake_engine)
+    plan = voice_plan(_doc())
+    chars = sum(len(u.text) for u in plan)
+    assert pending_characters(plan, backend="elevenlabs", takes=takes) == chars
+    assert pending_characters(plan, backend="kokoro", takes=takes) == 0
+
+    manifest = synthesize(plan, tmp_path / "a", backend="elevenlabs", takes=takes)
+    assert len(calls) == len(plan)
+    assert calls[0][2] == {"backend": "elevenlabs", "model": "eleven_multilingual_v2"}
+    assert manifest["backend"] == "elevenlabs" and manifest["model"]
+    clip = manifest["clips"]["cue:s1"]
+    assert clip["take"] and (tmp_path / "a" / clip["file"]).is_file()
+    assert not list((tmp_path / "a" / "voice").glob("*.raw"))
+
+    # another routine saying the same lines pays nothing
+    synthesize(plan, tmp_path / "b", backend="elevenlabs", takes=takes)
+    assert len(calls) == len(plan)
+    assert pending_characters(plan, backend="elevenlabs", takes=takes) == 0

@@ -16,7 +16,11 @@ Two halves, so each can be used alone:
 
 Text to speech costs nothing by default: the fleet's speech facade ``voxy`` with
 its local ``kokoro`` voices, or the operating system's own voice (``say``). A
-paid service is reachable only by naming it in ``backend=``. ``voxy`` is an
+paid service is reachable only by naming it in ``backend=`` (the premium tier,
+``backend="elevenlabs"``): its audio is prepared once and kept as voxy *takes*
+(``voxy.Takes``, a store shared by every document), so a line any routine has
+already said in that voice is reused, never paid for twice, and
+:func:`pending_characters` says what a render would bill before it runs. ``voxy`` is an
 optional extra (``paces[voice]``) and imported only when audio is made;
 ``tts=`` injects any ``(text, path) -> None`` writer, which is how the tests run
 with no speech engine.
@@ -45,7 +49,15 @@ LAYERS = ("counts", "names", "cues")
 #: Backends tried in order when ``backend="auto"``: both are free and local.
 AUTO_BACKENDS = ("kokoro", "say")
 #: Default voice per backend, for English documents; pass ``voice=`` for another language.
-DEFAULT_VOICES = {"kokoro": "af_heart", "say": "Samantha"}
+#: ElevenLabs: "Sarah" (warm, reassuring, American; a stock voice on every account).
+DEFAULT_VOICES = {
+    "kokoro": "af_heart",
+    "say": "Samantha",
+    "elevenlabs": "EXAVITQu4vr4xnSDxMaL",
+}
+#: Paid backends: never on the fly, always through a takes store, so each line is
+#: rendered once and reused across documents. Value: the default model.
+PREPARED_BACKENDS = {"elevenlabs": "eleven_multilingual_v2"}
 #: The longest count a document asks for is bounded; the count-in and a timed
 #: step's last seconds always need the first few numbers.
 MIN_COUNT = 3
@@ -203,6 +215,52 @@ def _voxy_writer(
     return write
 
 
+def _takes_writer(
+    backend: str, voice: str | None, model: str | None, takes
+) -> Callable[[str, Path], str]:
+    """A ``(text, path) -> take ref`` (``key/take_id.format``) writer: the segment's chosen take, rendered
+    into ``takes`` only if it has none (``takes=None``: voxy's default store)."""
+    try:
+        import voxy
+    except ImportError as e:
+        raise RuntimeError(
+            "premium voices go through the speech facade voxy: install the extras "
+            "paces[voice] and voxy[elevenlabs]"
+        ) from e
+    store = takes if takes is not None else voxy.Takes()
+
+    def write(text: str, path: Path) -> str:
+        take = store.speak(text, backend=backend, voice=voice, model=model)
+        path.write_bytes(store.audio(take))
+        return f"{take.key}/{take.take_id}.{take.format}"
+
+    return write
+
+
+def pending_characters(
+    plan: list[Utterance],
+    *,
+    backend: str,
+    voice: str | None = None,
+    model: str | None = None,
+    takes=None,
+) -> int:
+    """Characters a render with a paid ``backend`` would bill: the plan's texts
+    with no take yet in ``takes`` (default voxy's store). Zero for free backends."""
+    if backend not in PREPARED_BACKENDS:
+        return 0
+    import voxy
+
+    store = takes if takes is not None else voxy.Takes()
+    texts = store.missing(
+        [u.text for u in plan],
+        backend=backend,
+        voice=voice or DEFAULT_VOICES.get(backend),
+        model=model or PREPARED_BACKENDS[backend],
+    )
+    return sum(len(t) for t in dict.fromkeys(texts))
+
+
 def _auto_writer(voice: str | None, speed: float) -> tuple[str, str, Callable]:
     """The first of :data:`AUTO_BACKENDS` that speaks a test sentence."""
     errors = []
@@ -230,6 +288,8 @@ def synthesize(
     speed: float = 1.0,
     tts: Callable[[str, Path], None] | None = None,
     lang: str = "en",
+    model: str | None = None,
+    takes=None,
 ) -> dict:
     """Write one audio file per utterance into ``folder/voice/`` and the manifest.
 
@@ -241,6 +301,12 @@ def synthesize(
 
     ``backend="auto"`` takes the first free local backend that works (``kokoro``,
     then the system voice). ``tts=`` replaces the speech engine entirely.
+
+    A paid backend (``"elevenlabs"``, see :data:`PREPARED_BACKENDS`) reads and
+    writes a takes store (``takes=``, default ``voxy.Takes()``): a line with a
+    take is copied from it, only a new line is rendered (and billed), and each
+    clip's manifest entry names its take (``take``). ``model=`` picks the
+    backend's model (default the one in :data:`PREPARED_BACKENDS`).
     """
     if lang.split("-")[0].lower() != "en" and voice is None and tts is None:
         raise ValueError(
@@ -252,17 +318,37 @@ def synthesize(
         used_backend, used_voice, write = "custom", voice or "", tts
     elif backend == "auto":
         used_backend, used_voice, write = _auto_writer(voice, speed)
+    elif backend in PREPARED_BACKENDS:
+        used_voice = voice or DEFAULT_VOICES[backend]
+        model = model or PREPARED_BACKENDS[backend]
+        used_backend = backend
+        write = _takes_writer(backend, used_voice, model, takes)
+        if not shutil.which("ffmpeg"):
+            raise RuntimeError(
+                f"the {backend} voice needs ffmpeg to trim and measure its clips"
+            )
     else:
         used_voice = voice or DEFAULT_VOICES.get(backend, "")
         used_backend, write = backend, _voxy_writer(backend, used_voice or None, speed)
     ffmpeg = shutil.which("ffmpeg")
     clips: dict[str, dict] = {}
     for utt in plan:
-        stem = _clip_name(utt, used_backend, used_voice, speed)
-        final = out / (stem + (".mp3" if ffmpeg else ".wav"))
-        if not final.is_file():
+        take_ref = None
+        if used_backend in PREPARED_BACKENDS:
+            # the take decides the file: a new take or a pin changes the clip
+            raw = out / f"{utt.layer}.raw"
+            take_ref = write(utt.text, raw)
+            # speed is a kokoro option: a take is spoken at its own pace
+            stem = _clip_name(utt, used_backend, f"{used_voice}|{take_ref}", 1.0)
+        else:
+            stem = _clip_name(utt, used_backend, used_voice, speed)
             raw = out / (stem + ".raw.wav")
-            write(utt.text, raw)
+        final = out / (stem + (".mp3" if ffmpeg else ".wav"))
+        if final.is_file():
+            raw.unlink(missing_ok=True)
+        else:
+            if take_ref is None:
+                write(utt.text, raw)
             if ffmpeg:
                 subprocess.run(
                     [
@@ -294,10 +380,12 @@ def synthesize(
             "dur": round(seconds, 3),
             "layer": utt.layer,
             "text": utt.text,
+            **({"take": take_ref} if take_ref else {}),
         }
     manifest = {
         "backend": used_backend,
         "voice": used_voice,
+        **({"model": model} if used_backend in PREPARED_BACKENDS else {}),
         "lang": lang,
         "clips": clips,
     }
