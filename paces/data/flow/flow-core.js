@@ -147,8 +147,22 @@
 
   function stemOf(uri) { return uri.replace(/\.[^./]+$/, ""); }
 
+  /* The poster of a clip: same file name, else same variant (start position
+   * first, then document order), else none. */
+  function posterFor(clip, posters) {
+    var byName = posters.filter(function (q) { return stemOf(q.uri) === stemOf(clip.uri); })[0];
+    if (byName) return byName;
+    var variant = clip.attrs && clip.attrs.variant;
+    if (!variant) return null;
+    var same = posters.filter(function (q) { return q.attrs && q.attrs.variant === variant; });
+    return same.filter(function (q) { return q.attrs.position === "start"; })[0] || same[0] || null;
+  }
+
   /* Everything a step can show, main first. Each option is a looping clip with
-   * its poster (paired by file name), or a gif, or a still. Order: options
+   * its poster, or a gif, or a still. A clip's poster is the one with its file
+   * name (a.mp4, a.jpg); else the poster of its attrs.variant, the start position
+   * first (loop_video.mp4 and poster_start_video.jpg share only the variant).
+   * Order: options
    * marked attrs.main, then document order. `label` is attrs.label, else the
    * source role the artifact came from, else null (the caller names it). */
   function listMedia(step) {
@@ -159,7 +173,7 @@
     function label(a) { return (a.attrs && a.attrs.label) || a.derivedFrom || null; }
     arts.forEach(function (a) {
       if (a.role !== "clip") return;
-      var p = posters.filter(function (q) { return stemOf(q.uri) === stemOf(a.uri); })[0];
+      var p = posterFor(a, posters);
       if (p) used[p.uri] = true;
       /* one loop = one repetition unless attrs.cycles says the clip holds more */
       var cyc = Number(a.durationS) / (Number(a.attrs && a.attrs.cycles) || 1);

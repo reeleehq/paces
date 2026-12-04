@@ -562,7 +562,12 @@
         /* a clip that cannot play falls back to its poster, else to nothing (no hole) */
         v.addEventListener("error", function () {
           if (m.poster) { var img = el("img", { class: cls, src: m.poster, alt: "" }); if (v.parentNode) v.parentNode.replaceChild(img, v); }
-          else v.remove();
+          else {
+            /* nothing left to show: its version chips would switch between holes */
+            var alts = v.parentNode && v.parentNode.querySelector(".alts");
+            if (alts && !small) alts.remove();
+            v.remove();
+          }
         }, true);
         return v;
       }

@@ -605,3 +605,27 @@ def test_strings_flag_reaches_the_flow_and_card_renderers(tmp_path):
     card = run("--renderer", "card", "--output", str(tmp_path / "c.html"), "--strings", '{"structure": "Plan"}')
     assert card.returncode == 0, card.stderr
     assert ">Plan<" in (tmp_path / "c.html").read_text(encoding="utf-8")
+
+
+@needs_node
+def test_a_clip_gets_the_poster_of_its_variant_when_no_file_name_matches():
+    # how `paces derive` names them: loop_video.mp4 beside poster_start_video.jpg
+    arts = [
+        {"role": "clip", "uri": "m/loop_video.mp4", "attrs": {"variant": "video", "main": True}},
+        {"role": "poster", "uri": "m/poster_end_video.jpg", "attrs": {"variant": "video", "position": "end"}},
+        {"role": "poster", "uri": "m/poster_start_video.jpg", "attrs": {"variant": "video", "position": "start"}},
+        {"role": "clip", "uri": "m/loop_pose.mp4", "attrs": {"variant": "pose"}},
+        {"role": "poster", "uri": "m/poster_end_pose.jpg", "attrs": {"variant": "pose", "position": "end"}},
+    ]
+    chosen = _js("C.choices(C.listMedia(doc))", {"artifacts": arts})
+    assert [(o["src"], o["poster"]) for o in chosen] == [
+        ("m/loop_video.mp4", "m/poster_start_video.jpg"),  # the start position first
+        ("m/loop_pose.mp4", "m/poster_end_pose.jpg"),  # else the variant's first
+    ]
+    # the file name still wins, and a clip with no variant and no namesake has none
+    named = [{"role": "clip", "uri": "m/a.mp4", "attrs": {"variant": "v"}},
+             {"role": "poster", "uri": "m/b.jpg", "attrs": {"variant": "v", "position": "start"}},
+             {"role": "poster", "uri": "m/a.jpg"}]
+    assert _js("C.listMedia(doc)", {"artifacts": named})[0]["poster"] == "m/a.jpg"
+    bare = [{"role": "clip", "uri": "m/a.mp4"}, {"role": "poster", "uri": "m/b.jpg"}]
+    assert _js("C.listMedia(doc)", {"artifacts": bare})[0].get("poster") is None
