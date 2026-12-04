@@ -1,0 +1,82 @@
+/* paces flow player: design tokens, the "cast iron" look (docs/flow-player/DESIGN.md, v5).
+ *
+ * The single source of truth for colour, shape, type and motion: flow.css reads only these
+ * custom properties, and a host page that wants to look like the player (the routines index)
+ * copies this file whole. The roles are somaphone's (bg, surface, surface-hi, line, text,
+ * muted, faint, one mark colour), the values are this player's own.
+ *
+ * Rules the tokens carry, so no component has to remember them: one colour (the routine's mark), no
+ * gradient, no shadow or glow, no border around a card, one radius, sentence case, no
+ * monospace (figures are Barlow Condensed's own, tabular).
+ *
+ * The typefaces ship in fonts/ (SIL Open Font License, texts beside them): nothing is
+ * fetched from outside the folder. */
+@font-face { font-family: "Barlow"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/barlow-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/barlow-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/barlow-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+
+:root {
+  color-scheme: dark;
+  /* ground and surfaces: cast iron. Surfaces rise by lightness, never by a border or a shadow */
+  --bg: #161718;
+  --surface: #1f2123;
+  --surface-hi: #2b2e31;
+  --line: #383c40;
+  /* text: chalk */
+  --text: #ecebe6;          /* 15.0:1 on --bg */
+  --muted: #aeafa9;         /* 8.1:1 */
+  --faint: #8f908b;         /* 5.6:1 */
+  /* a caution is said in words and weight, and marked with the text colour, never a second hue */
+  --caution: var(--text);
+  /* the one colour, --mark: a fact of the routine, not a mood. The player sets it from the
+     strings' loadColours table for the load the steps carry (a coded weight colour, say); with
+     none it is the text colour. Live things only: the current and done rep bars, the progress
+     fill, the current strip cell, the load tag, Start */
+  --mark: #ecebe6;
+  --on-mark: #161718;
+  --mark-edge: transparent; /* light mode gives marks an ink edge (bright fills sit under 3:1 on chalk) */
+  /* the clips are posterised: take the colour out and let the figure read */
+  --clip-filter: grayscale(1) contrast(1.15) brightness(.85);
+
+  --r: 2px;
+  --font: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-cond: "Barlow Condensed", "Barlow", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+
+  /* type scale: six sizes per layout */
+  --t-meta: 14px;
+  --t-body: 17px;
+  --t-cue: 21px;
+  --t-title: 28px;
+  --t-name: clamp(40px, 13vw, 64px);
+  --t-count: clamp(104px, 32vw, 200px);
+
+  --rep-attack: 180ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --bar-h: 5.5rem;
+  --layout-w: 1240px;
+
+}
+@media (min-width: 900px) {
+  :root { --t-cue: 24px; --t-name: 88px; --t-count: 260px; }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #ecebe6;
+    --surface: #f7f6f2;
+    --surface-hi: #dcdad3;
+    --line: #c9c7bf;
+    --text: #161718;        /* 15.0:1 */
+    --muted: #4e4f4c;       /* 6.9:1 */
+    --faint: #5d5e5a;       /* 5.5:1 */
+    --mark: #161718; --on-mark: #ecebe6;
+    --mark-edge: #161718;
+    --clip-filter: grayscale(1) contrast(1.1) brightness(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --rep-attack: 0ms; }
+}

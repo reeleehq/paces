@@ -208,6 +208,46 @@
     return out;
   }
 
+  /* The routine's one colour (its mark), from a table of load colours: the load the steps
+   * carry most often (attrs.load "16 kg") is snapped to the nearest load the table names in
+   * the same unit, and its [fill, text-on-fill] pair returned; null when no step carries a
+   * load the table can colour. The table is data (strings.loadColours), never the player's. */
+  function parseLoad(text) {
+    var m = /(\d+(?:\.\d+)?)\s*([a-z]+)\b/i.exec(String(text || ""));
+    return m ? { n: Number(m[1]), unit: m[2].toLowerCase() } : null;
+  }
+  function markOf(doc, table) {
+    var tally = {}, best = null;
+    (function walk(steps) {
+      (steps || []).forEach(function (st) {
+        var l = parseLoad((st.attrs || {}).load);
+        if (l) { var k = l.n + " " + l.unit; tally[k] = (tally[k] || 0) + 1; }
+        walk(st.steps);
+      });
+    })(doc.steps);
+    Object.keys(tally).forEach(function (k) { if (best === null || tally[k] > tally[best]) best = k; });
+    if (best === null || !table) return null;
+    var load = parseLoad(best), pick = null, gap = Infinity;
+    Object.keys(table).forEach(function (key) {
+      var l = parseLoad(key);
+      if (!l || l.unit !== load.unit || !Array.isArray(table[key])) return;
+      var d = Math.abs(l.n - load.n);
+      if (d < gap) { gap = d; pick = table[key]; }
+    });
+    return pick;
+  }
+
+  /* A step's name as the step shows it, at glance size: without the first word of the
+   * routine's title when the name repeats it ("Barbell squat" in "Barbell day" reads
+   * "Squat"); unchanged otherwise. The outline and the voice keep the full name. */
+  function shortName(name, title) {
+    var lead = String(title || "").split(/\s+/)[0];
+    var words = String(name || "").split(/\s+/);
+    if (!lead || words.length < 2 || words[0].toLowerCase() !== lead.toLowerCase()) return name;
+    var rest = words.slice(1).join(" ");
+    return rest.charAt(0).toUpperCase() + rest.slice(1);
+  }
+
   /* The dosage a step carries (attrs.load, attrs.effort), as one short line. */
   function dosage(step) {
     var a = step.attrs || {};
@@ -400,7 +440,7 @@
 
   var api = { buildStops: buildStops, stopSeconds: stopSeconds, gridApplies: gridApplies,
     formatMeasure: formatMeasure, formatCount: formatCount, isLearnerLed: isLearnerLed,
-    listMedia: listMedia, notices: notices, learnerCounts: learnerCounts, choices: choices, dosage: dosage, isRest: isRest, groupCues: groupCues, headCues: headCues, SHOWN_ROLES: SHOWN_ROLES, formatRound: formatRound, deepLink: deepLink,
+    listMedia: listMedia, markOf: markOf, shortName: shortName, notices: notices, learnerCounts: learnerCounts, choices: choices, dosage: dosage, isRest: isRest, groupCues: groupCues, headCues: headCues, SHOWN_ROLES: SHOWN_ROLES, formatRound: formatRound, deepLink: deepLink,
     cuesFor: cuesFor, beatsIn: beatsIn, unitSeconds: unitSeconds, clipRate: clipRate, cycleOffset: cycleOffset, needsResync: needsResync, previousTarget: previousTarget, clipPhase: clipPhase, PREVIOUS_WINDOW_SECONDS: PREVIOUS_WINDOW_SECONDS, RATE_LIMITS: RATE_LIMITS, pickMedia: pickMedia, groupColour: groupColour,
     acceptPace: acceptPace, paceDiffers: paceDiffers, effectiveSettings: effectiveSettings, phaseShift: phaseShift, paceApplies: paceApplies, stepKind: stepKind,
     PACE_LIMITS: PACE_LIMITS, PACE_MIN_CONFIDENCE: PACE_MIN_CONFIDENCE, PACE_TOLERANCE: PACE_TOLERANCE };

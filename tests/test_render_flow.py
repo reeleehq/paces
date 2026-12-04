@@ -537,14 +537,14 @@ def test_flow_ships_the_resources_notes_and_cue_labels_with_the_document(tmp_pat
 
 def test_the_typefaces_ship_with_their_licences_and_the_page_fetches_nothing_outside(tmp_path):
     out = render_flow(_circuit(), tmp_path)
-    css = (out / "flow.css").read_text(encoding="utf-8")
+    css = (out / "tokens.css").read_text(encoding="utf-8")
     files = re.findall(r'url\("(fonts/[^"]+)"\)', css)
     assert len(files) >= 5
     for name in files:
         assert (out / name).is_file() and (out / name).stat().st_size > 1000, name
     assert sorted(p.name for p in (out / "fonts").glob("OFL-*.txt")) == [
-        "OFL-Anton.txt", "OFL-DM-Mono.txt", "OFL-Karla.txt"]
-    for name in ("index.html", "flow.css", "flow.js", "flow-core.js"):
+        "OFL-Barlow-Condensed.txt", "OFL-Barlow.txt"]
+    for name in ("index.html", "tokens.css", "flow.css", "flow.js", "flow-core.js"):
         text = (out / name).read_text(encoding="utf-8")
         text = text.replace("http://www.w3.org/2000/svg", "")  # an XML namespace, not a request
         assert not re.search(r"(https?:)?//(fonts|cdn|www)\.", text), name  # no third-party host
@@ -629,3 +629,28 @@ def test_a_clip_gets_the_poster_of_its_variant_when_no_file_name_matches():
     assert _js("C.listMedia(doc)", {"artifacts": named})[0]["poster"] == "m/a.jpg"
     bare = [{"role": "clip", "uri": "m/a.mp4"}, {"role": "poster", "uri": "m/b.jpg"}]
     assert _js("C.listMedia(doc)", {"artifacts": bare})[0].get("poster") is None
+
+
+@needs_node
+def test_the_mark_colour_is_the_tables_colour_for_the_load_the_steps_carry_most():
+    table = {"12 kg": ["#12", "#on12"], "16 kg": ["#16", "#on16"], "50 lb": ["#lb", "#onlb"]}
+    doc = {"steps": [{"id": "r", "steps": [
+        {"id": "a", "attrs": {"load": "16 kg"}}, {"id": "b", "attrs": {"load": "16 kg"}},
+        {"id": "c", "attrs": {"load": "12 kg"}}, {"id": "d"}]}]}
+    mark = lambda d, t=table: _js(f"C.markOf(doc, {json.dumps(t)})", d)
+    assert mark(doc) == ["#16", "#on16"]
+    assert mark({"steps": [{"id": "a", "attrs": {"load": "13 kg"}}]}) == ["#12", "#on12"]  # nearest, same unit
+    assert mark({"steps": [{"id": "a", "attrs": {"load": "bodyweight"}}]}) is None
+    assert mark({"steps": [{"id": "a", "attrs": {"load": "3 m"}}]}) is None  # no load in that unit
+    assert mark(doc, None) is None
+    # the default strings carry the table, so a routine in kg gets its colour with no setting
+    assert "16 kg" in default_strings()["loadColours"]
+
+
+@needs_node
+def test_a_step_name_drops_the_word_the_title_already_says():
+    short = lambda name, title: _js(f"C.shortName({json.dumps(name)}, {json.dumps(title)})", {})
+    assert short("Kettlebell thruster", "Kettlebell circuit: six movements") == "Thruster"
+    assert short("Push-up", "Kettlebell circuit") == "Push-up"
+    assert short("Kettlebell", "Kettlebell circuit") == "Kettlebell"  # never to nothing
+    assert short("Squat", "") == "Squat"

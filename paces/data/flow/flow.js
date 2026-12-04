@@ -13,7 +13,6 @@
   "use strict";
   var C = window.PacesFlowCore;
   var app = document.getElementById("app");
-  var RAMP_FROM = [255, 138, 76], RAMP_TO = [255, 61, 127];
   var COUNT_IN_SECONDS = 5;
 
   function el(tag, attrs, children) {
@@ -43,7 +42,8 @@
     pause: ["M8 5v14", "M16 5v14"], check: "M5 12l5 5 9-10", list: ["M8 6h12", "M8 12h12", "M8 18h12", "M4 6h.01", "M4 12h.01", "M4 18h.01"],
     close: ["M6 6l12 12", "M18 6L6 18"],
     speaker: ["M4 9v6h4l5 4V5L8 9z", "M16.5 8.5a5 5 0 010 7", "M19 6a8.5 8.5 0 010 12"],
-    speakerOff: ["M4 9v6h4l5 4V5L8 9z", "M17 9l5 6", "M22 9l-5 6"]
+    speakerOff: ["M4 9v6h4l5 4V5L8 9z", "M17 9l5 6", "M22 9l-5 6"],
+    sliders: ["M4 7h9", "M17 7h3", "M4 17h3", "M11 17h9", "M15 5v4", "M9 15v4"]
   };
 
   /* ── the public hook: window.pacesFlow ──────────────────────────────────
@@ -51,7 +51,7 @@
    * as a pace source (see docs/flow-player/HOSTS.md). It exists before the
    * player starts, so a script that loads early can register; calls made before
    * the player is ready are kept and applied when it is. */
-  var listeners = {}, registered = [], impl = null, sourceCount = 0;
+  var listeners = {}, registered = [], impl = null, sourceCount = 0, homeSpec = null;
   function emit(name, data) {
     (listeners[name] || []).slice().forEach(function (cb) { try { cb(data); } catch (e) { if (window.console) console.error(e); } });
   }
@@ -65,6 +65,9 @@
       return function () { off(name, cb); };
     },
     off: off,
+    /* where "back" goes: a host that frames the player (a list of routines) names it,
+     * { href, label }; the link opens in the top window. Without it the player shows none. */
+    home: function (spec) { homeSpec = spec && spec.href ? { href: String(spec.href), label: String(spec.label || "") } : null; if (impl) impl.home(homeSpec); },
     /* register a pace source: { id, label } -> handle { pace(sample), addSwitch(spec), slot(group), unregister() } */
     registerSource: function (opts) {
       var o = opts || {};
@@ -176,14 +179,17 @@
       return template.replace(/\{(\w+)\}/g, function (_, k) { return values[k] === undefined ? "" : values[k]; });
     }
     function mmss(t) { var n = Math.max(0, Math.ceil(t)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); }
-    function colourOf(group) { return C.groupColour(group, groups, RAMP_FROM, RAMP_TO); }
+    /* the one colour is a fact of the routine: the colour the strings' table gives the load
+     * its steps carry (tokens.css --mark); with none, the text colour */
+    var mark = C.markOf(doc, S.loadColours);
+    if (mark) { document.documentElement.style.setProperty("--mark", mark[0]); document.documentElement.style.setProperty("--on-mark", mark[1]); }
 
     /* ── skeleton ─────────────────────────────────────────────── */
     var status = el("p", { class: "sr", "aria-live": "polite" });
     var titleEl = el("h1", { text: doc.title });
     var posEl = el("span", { class: "pos" });
     var modeBtn = el("button", { class: "chip modechip", type: "button", onclick: function () { toggleMode(); } });
-    var paceBtn = el("button", { class: "chip", type: "button", "aria-expanded": "false", text: S.settings, onclick: function () {
+    var paceBtn = el("button", { class: "chip pacechip", type: "button", "aria-expanded": "false", "aria-label": S.settings, title: S.settings, onclick: function () {
       var open = pace.hasAttribute("hidden"); if (open) pace.removeAttribute("hidden"); else pace.setAttribute("hidden", "");
       paceBtn.setAttribute("aria-expanded", String(open)); } });
     /* pressed = muted: the neutral chip is the normal state, the accent one says "sound is off" */
@@ -197,7 +203,15 @@
       voiceBtn.textContent = ""; voiceBtn.appendChild(icon(prefs.muted ? ICONS.speakerOff : ICONS.speaker));
       layerBoxes.forEach(function (b) { b.disabled = prefs.muted; });      /* muted: the switches wait, as they were */
     }
+    paceBtn.appendChild(icon(ICONS.sliders));
     var pace = el("div", { class: "pace", hidden: "" });
+    var homeSlot = el("span", { class: "homeslot" });
+    function setHome(spec) {
+      homeSlot.textContent = "";
+      if (!spec) return;
+      homeSlot.appendChild(el("a", { class: "home", href: spec.href, target: "_top", "aria-label": spec.label || S.home, title: spec.label || S.home },
+        [icon(ICONS.prev), el("span", { class: "homelabel", text: spec.label || S.home })]));
+    }
     syncVoiceChip();
     var strip = el("div", { class: "strip", "aria-hidden": "true" });
     var stripBtn = el("button", { class: "stripbtn", type: "button", onclick: function () { openSheet(); } }, [strip]);
@@ -218,7 +232,7 @@
 
     app.textContent = "";
     app.appendChild(el("div", { class: "shell" }, [status,
-      el("header", { class: "top" }, [el("div", { class: "titles" }, [titleEl, posEl]), el("div", { class: "modes" }, [voiceAvail ? voiceBtn : null, modeBtn, paceBtn])]),
+      el("header", { class: "top" }, [homeSlot, el("div", { class: "titles" }, [titleEl, posEl]), el("div", { class: "modes" }, [voiceAvail ? voiceBtn : null, modeBtn, paceBtn])]),
       pace,
       el("div", { class: "ribwrap" }, [stripBtn, cellsWide]),
       el("div", { class: "layout" }, [stage, el("aside", { class: "side" }, [el("h2", { text: S.allSteps }), outline])]),
@@ -230,10 +244,10 @@
       var roundKey = s.rounds.map(function (r) { return r.step.id + r.round; }).join("/");
       var cls = (s.group !== lastGroup ? " newgroup" : roundKey !== lastRound ? " newround" : "");
       lastGroup = s.group; lastRound = roundKey;
-      var cell = el("button", { class: "cell" + cls, type: "button", style: "--c:" + colourOf(s.group),
+      var cell = el("button", { class: "cell" + cls, type: "button",
         "aria-label": (s.index + 1) + ". " + s.step.name, onclick: function () { go(s.index, true); } });
       cells[s.index] = cell; cellsWide.appendChild(cell);
-      var tick = el("i", { class: cls, style: "--c:" + colourOf(s.group) });
+      var tick = el("i", { class: cls });
       stripCells[s.index] = tick; strip.appendChild(tick);
     });
     stripBtn.appendChild(el("span", { class: "striplabel" }));
@@ -365,7 +379,6 @@
       stripCells.forEach(function (c, i) { c.className = c.className.replace(/ ?(on|done)\b/g, "") + (state.view === "step" && i === state.i ? " on" : i < seen ? " done" : ""); });
       outlineItems.forEach(function (o, i) { o.className = o.className.replace(/ ?on\b/, "") + (state.view === "step" && i === state.i ? " on" : ""); });
       if (state.view === "step" && outlineItems[state.i] && outlineItems[state.i].scrollIntoView && wide.matches) outlineItems[state.i].scrollIntoView({ block: "nearest" });
-      stage.style.setProperty("--c", colourOf(state.view === "step" ? s.group : 0));
       stage.textContent = "";
       if (state.view === "overview") renderOverview();
       else if (state.view === "done") renderDone();
@@ -460,26 +473,28 @@
       var counting = state.countIn > 0;
       var dose = C.dosage(step);
       card.appendChild(el("div", { class: "head" }, [
-        el("div", { class: "namecol" }, [el("h2", { text: step.name }), dose ? el("p", { class: "dose", text: dose }) : null]),
+        el("div", { class: "namecol" }, [el("h2", { text: C.shortName(step.name, doc.title), title: step.name }), dose ? el("p", { class: "dose", text: dose }) : null]),
         el("div", { class: "bigcount" + (big.text.length > 2 && !big.small ? " long" : "") + (counting ? " getready" : "") + (big.small && !counting ? " small" : ""), "data-big": "1", "aria-hidden": counting || state.playing ? "true" : "false" }, [
           el("span", { class: "bignum", text: counting ? String(Math.ceil(state.countIn)) : big.text }),
-          el("span", { class: "bigsub", text: counting ? S.getReady : big.sub })])]));
+          el("span", { class: "bigsub", text: counting ? S.getReady : big.sub })]), repBars(step)]));
+      if (card.querySelector(".reps")) card.classList.add("reps-shown");
       card.appendChild(el("div", { class: "fillbar" + (C.isLearnerLed(step) ? " none" : ""), "aria-hidden": "true" }, [el("i", {})]));
 
       var options = C.choices(C.listMedia(step));
       var shown = state.mediaIndex[step.id] || 0;
       if (shown >= options.length) shown = 0;
       if (options.length) {
-        card.appendChild(mediaNode(options[shown]));
+        var clip = el("div", { class: "clip" }, [mediaNode(options[shown])]);
+        card.appendChild(clip);
         if (options.length > 1) {
-          card.appendChild(el("div", { class: "alts", role: "group", "aria-label": S.versions }, options.map(function (o, i) {
+          clip.appendChild(el("div", { class: "alts", role: "group", "aria-label": S.versions }, options.map(function (o, i) {
             var name = o.label || (i === 0 ? S.main : fmt(S.alternative, { n: i }));
             return el("button", { class: "alt" + (i === shown ? " on" : ""), type: "button", "aria-pressed": String(i === shown), text: name,
               onclick: function () { state.mediaIndex[step.id] = i; render(); } });
           })));
         }
       }
-      (s.heads || []).forEach(function (p) { if (!options.length) { var m = C.listMedia(p)[0]; if (m) card.appendChild(mediaNode(m)); } });
+      (s.heads || []).forEach(function (p) { if (!options.length) { var m = C.listMedia(p)[0]; if (m) card.appendChild(el("div", { class: "clip" }, [mediaNode(m)])); } });
 
       var badges = [];
       if (step.optional && !C.isRest(step)) badges.push(S.optional);
@@ -495,14 +510,14 @@
 
       /* cues: a short list up front, everything else behind one disclosure */
       var cueGroups = C.groupCues(allCues, S);
-      var max = wide.matches ? 5 : 3;
+      var max = wide.matches ? 2 : 3;          /* glance size: the clip has the left half on a wide screen */
       var head = C.headCues(cueGroups, max);
       var cueBox = el("div", { class: "cues" });
       lastLabel = null;
       cueGroups.forEach(function (g) {
         var inHead = g.cues.filter(function (c) { return head.shown.indexOf(c) >= 0; });
         if (!inHead.length) return;
-        var block = el("div", { class: "cuegroup" }, [el("span", { class: "cuekind", text: g.label })]);
+        var block = el("div", { class: "cuegroup" + (g.caution ? " caution" : "") }, [el("span", { class: "cuekind", text: g.label })]);
         lastLabel = null;
         inHead.forEach(function (c) { block.appendChild(cueLine(c, g.caution)); });
         cueBox.appendChild(block);
@@ -521,7 +536,7 @@
         cueGroups.forEach(function (g) {
           var rest = g.cues.filter(function (c) { return head.shown.indexOf(c) < 0; });
           if (!rest.length) return;
-          var block = el("div", { class: "cuegroup" }, [el("span", { class: "cuekind", text: g.label })]);
+          var block = el("div", { class: "cuegroup" + (g.caution ? " caution" : "") }, [el("span", { class: "cuekind", text: g.label })]);
           rest.forEach(function (c) { block.appendChild(cueLine(c, g.caution)); });
           more.appendChild(block);
         });
@@ -540,6 +555,26 @@
       } else if (nxt) {
         card.appendChild(el("p", { class: "nextline", text: S.next2 + ": " + nxt.step.name }));
       }
+      paintReps();
+    }
+
+    /* one bar per repetition, beside the count: filled as they are counted (paint). Only for a
+     * step counted in repetitions, and only while there are few enough to see at a glance */
+    var MAX_REP_BARS = 20;
+    function repBars(step) {
+      var m = step.duration || {}, n = Number(m.value);
+      if (C.isLearnerLed(step) || m.unit !== "rep" || !(n > 1) || n > MAX_REP_BARS) return null;
+      var bars = [];
+      for (var k = 0; k < n; k++) bars.push(el("i", {}));
+      return el("div", { class: "reps", "aria-hidden": "true" }, bars);
+    }
+
+    function paintReps() {
+      var reps = stage.querySelector(".reps");
+      if (!reps) return;
+      var live = state.mode === "timed" && (state.playing || state.progress > 0) && state.countIn <= 0;
+      var n = reps.children.length, at = live ? Math.min(n - 1, Math.floor(state.progress * n)) : -1;
+      for (var k = 0; k < n; k++) reps.children[k].className = k < at ? "done" : k === at ? "on" : "";
     }
 
     var lastLabel = null;      /* a label shared by consecutive cues is printed once */
@@ -863,6 +898,7 @@
         bigNode.classList.toggle("long", numNode.textContent.length > 2);
       }
       var fill = stage.querySelector(".fillbar i"); if (fill) fill.style.transform = "scaleX(" + state.progress + ")";
+      paintReps();
       var cell = cells[state.i]; if (cell) cell.style.setProperty("--p", String(state.waiting ? 1 : state.progress));
     }
     function tick(now) {
@@ -1024,6 +1060,7 @@
     function setFollow(on) { prefs.followSource = on; savePrefs(); if (followRow) followRow.box.checked = on; repaceNow(); emit("follow", { follow: followOn() }); }
     impl = {
       state: snapshot,
+      home: setHome,
       slot: function (group) { return group === "pace" ? paceSlot : soundSlot; },
       mount: function (h) {
         if (!followRow) {
@@ -1068,6 +1105,7 @@
       }
     };
     registered.slice().forEach(function (h) { impl.mount(h); });
+    setHome(homeSpec);
 
     window.player = { advance: advance, go: go, state: state, stops: stops, spoken: spoken, prefs: prefs };
     render();

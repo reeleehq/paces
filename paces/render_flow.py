@@ -28,7 +28,7 @@ from paces.model import Step, StepDocument, dumps_document
 
 #: The player's own files, copied verbatim from package data.
 COMPANIONS_FILE = "companions.json"
-PLAYER_FILES = ("index.html", "flow.css", "flow-core.js", "flow-voice.js", "flow.js")
+PLAYER_FILES = ("index.html", "tokens.css", "flow.css", "flow-core.js", "flow-voice.js", "flow.js")
 STRINGS_FILE = "strings.json"
 
 

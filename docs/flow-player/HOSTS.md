@@ -32,6 +32,8 @@ A registered source adds one switch, **Follow me**, to the Pace group, on by def
 
 ## Extra switches
 
+`pacesFlow.home({href, label})` names where "back" goes (the list a host shows its routines in): the player puts a back link at the left of its top row, opened in the top window. Without it there is none. Call it any time; before the player is ready it is kept.
+
 `handle.addSwitch({id, label, checked, group, onchange})` adds a row to the Sound group (`group: "pace"` for the Pace group), with the player's own switch and row height. The value is remembered for the viewer, per routine, when `id` is given. It returns `{set(v), get(), remove()}`. `handle.slot("sound" | "pace")` returns the container, for a control that is not a switch (null before `ready`: use `on("ready")`). `handle.unregister()` removes the source's switches and, when no source is left, the pace: the viewer's own tempo returns.
 
 ## Limits of the contract
