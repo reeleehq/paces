@@ -14,7 +14,12 @@
   "manual": "Manual",
   "timed": "Timed",
   "mode": "Mode",
-  "settings": "Pace",
+  "settings": "Sound and pace",
+  "home": "Back",
+  "loadColours": {
+    "8 kg": ["#e872a8", "#161718"], "12 kg": ["#2f6fd0", "#ffffff"], "16 kg": ["#f2c230", "#161718"], "20 kg": ["#7a4bc2", "#ffffff"],
+    "24 kg": ["#2e9e5b", "#161718"], "28 kg": ["#ef7d22", "#161718"], "32 kg": ["#d8332c", "#ffffff"]
+  },
   "tempo": "Tempo",
   "bpm": "bpm",
   "secondsPerRep": "Seconds per repetition",
