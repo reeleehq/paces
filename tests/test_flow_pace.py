@@ -235,3 +235,40 @@ def test_a_source_that_leaves_restores_the_viewers_tempo_and_takes_its_switches(
     assert page.evaluate("pacesFlow.state().unitSeconds") == 3
     page.evaluate("h.pace({secondsPerRep: 1})")  # a removed handle is inert
     assert page.evaluate("pacesFlow.state().pace") is None
+
+
+def test_still_holds_the_count_and_movement_resumes_it(site, page):
+    page.goto(site + "plain/")
+    page.wait_for_selector(".card, .overview")
+    page.evaluate("window.h = pacesFlow.registerSource({id: 'x'}); ")
+    assert page.evaluate("typeof h.still") == "function"
+    page.get_by_role("button", name="Start").first.click()
+    page.wait_for_function("player.state.countIn <= 0 && player.state.playing", timeout=15000)
+    page.evaluate("window.stills = []; pacesFlow.on('still', function (e) { stills.push(e.still); }); h.still(true)")
+    assert page.evaluate("pacesFlow.state().still") is True and page.evaluate("player.state.playing") is False
+    before = page.evaluate("player.state.progress")
+    page.wait_for_timeout(400)
+    assert page.evaluate("player.state.progress") == before  # the count waits
+    page.evaluate("h.still(false)")
+    assert page.evaluate("player.state.playing") is True and page.evaluate("pacesFlow.state().still") is False
+    page.wait_for_function(f"player.state.progress > {before}", timeout=5000)
+    # a pause the viewer pressed is not undone by movement
+    page.keyboard.press(" ")
+    assert page.evaluate("player.state.playing") is False
+    page.evaluate("h.still(true); h.still(false)")
+    assert page.evaluate("player.state.playing") is False
+    assert page.evaluate("stills") == [True, False]
+
+
+def test_still_is_ignored_when_follow_is_off_and_released_when_a_source_leaves(site, page):
+    page.goto(site + "plain/")
+    page.wait_for_selector(".card, .overview")
+    page.evaluate("window.h = pacesFlow.registerSource({id: 'x'})")
+    page.get_by_role("button", name="Start").first.click()
+    page.wait_for_function("player.state.countIn <= 0 && player.state.playing", timeout=15000)
+    page.evaluate("player.prefs.followSource = false; h.still(true)")
+    assert page.evaluate("player.state.playing") is True  # follow is off: no hold
+    page.evaluate("h.still(false); player.prefs.followSource = true; h.still(true)")
+    assert page.evaluate("player.state.playing") is False
+    page.evaluate("h.unregister()")
+    assert page.evaluate("player.state.playing") is True  # a source that leaves lets go

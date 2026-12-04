@@ -30,6 +30,10 @@ The player runs the count, the voice plan and the clip at that pace, inside the 
 
 A registered source adds one switch, **Follow me**, to the Pace group, on by default and remembered for the viewer, per routine. Turning it off returns the viewer's own tempo at once.
 
+## Standing still
+
+`handle.still(true)` tells the player the followed person has stopped; `handle.still(false)`, that they move again. While still, the count, the voice and the clip wait exactly as for a pause, and on `still(false)` they resume in step. It acts only while **Follow me** is on and a timed run is counting (not the count-in, not a learner-led wait), and a pause or play the viewer presses wins: it clears the hold. Several sources hold while any of them is still; a source that unregisters lets go. `pacesFlow.state().still` and the `still` event (`{still}`) report it. A host that wants to know whether the page offers it checks `typeof handle.still === "function"`. The interface `version` stays 1: this only adds a method.
+
 ## Extra switches
 
 `pacesFlow.home({href, label})` names where "back" goes (the list a host shows its routines in): the player puts a back link at the left of its top row, opened in the top window. Without it there is none. Call it any time; before the player is ready it is kept.

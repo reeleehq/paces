@@ -84,6 +84,9 @@
             remove: function () { if (proxy.real) proxy.real.remove(); else proxy.gone = true; } };
           handle.queue.push({ spec: spec, proxy: proxy }); return proxy;
         },
+        /* still(true): the followed person stands still, the count, voice and clip wait; still(false): they move, all go on.
+         * Held only while "Follow me" is on and a timed run is counting; a pause the viewer pressed is never undone by it. */
+        still: function (on) { if (!handle.active) return; if (impl) impl.still(handle, !!on); else handle.pendingStill = !!on; },
         /* the container for a control that is not a switch; null until the player is ready (use on("ready")) */
         slot: function (group) { return impl ? impl.slot(group) : null; },
         unregister: function () {
@@ -989,6 +992,7 @@
       state.paused = state.mode === "timed" && !state.finished; render(); applyMotion(false); emit("play", { running: false });
     }
     function togglePlay() {
+      state.stillHeld = false;                       /* the viewer's own press wins over a held stillness */
       if (state.playing && state.waiting) {          /* "Ready": move on, keep running */
         state.waiting = false; state.waited = 0;
         if (!go(state.i + 1, false, true)) { complete(); return; }
@@ -1051,13 +1055,22 @@
       var s = stops[state.i], v = mainVideo();
       var media = s ? C.listMedia(s.step)[0] : null;
       var kind = s ? C.stepKind(s) : null;
-      return { ready: true, view: state.view, mode: state.mode, running: state.playing && state.countIn <= 0 && !state.waiting, playing: state.playing,
+      return { ready: true, view: state.view, mode: state.mode, running: state.playing && state.countIn <= 0 && !state.waiting, playing: state.playing, still: !!state.stillHeld,
         step: s ? { id: s.step.id, title: s.step.name, kind: kind, reps: kind === "reps" ? Number(s.step.duration.value) : null, index: state.i, of: stops.length } : null,
         demoSecondsPerRep: (v && v._cycle) || (media && media.cycle) || null,
         unitSeconds: s ? C.unitSeconds(doc, s, cfg()) : null,
         sources: registered.length, follow: followOn(), pace: paceHeld ? { secondsPerRep: paceHeld.secondsPerRep, confidence: paceHeld.confidence } : null };
     }
-    function setFollow(on) { prefs.followSource = on; savePrefs(); if (followRow) followRow.box.checked = on; repaceNow(); emit("follow", { follow: followOn() }); }
+    var stillBy = {};
+    function applyStill() {
+      var want = followOn() && Object.keys(stillBy).length > 0;
+      if (want && !state.stillHeld && state.mode === "timed" && state.playing && !state.waiting && state.countIn <= 0) {
+        state.stillHeld = true; stopPlaying(); emit("still", { still: true });
+      } else if (!want && state.stillHeld) {
+        state.stillHeld = false; startPlaying(); emit("still", { still: false });
+      }
+    }
+    function setFollow(on) { prefs.followSource = on; savePrefs(); if (followRow) followRow.box.checked = on; applyStill(); repaceNow(); emit("follow", { follow: followOn() }); }
     impl = {
       state: snapshot,
       home: setHome,
@@ -1072,11 +1085,14 @@
           q.proxy.real = impl.addSwitch(h, q.spec); q.proxy.real.set(q.proxy.want);
         });
         if (h.pending) { var p = h.pending; h.pending = null; impl.pace(h, p); }
+        if (h.pendingStill !== undefined) { var st = h.pendingStill; h.pendingStill = undefined; impl.still(h, st); }
         repaceNow();
         emit("source", { id: h.id, registered: true });
       },
+      still: function (h, on) { if (on) stillBy[h.id] = true; else delete stillBy[h.id]; applyStill(); },
       unmount: function (h) {
         h.rows.splice(0).forEach(function (r) { r.remove(); });
+        delete stillBy[h.id]; applyStill();
         if (!registered.length) {
           if (followRow) { followRow.row.remove(); followRow = null; }
           paceHeld = paceLatest = null; phaseAt = null;       /* no source left: the viewer's own tempo */
