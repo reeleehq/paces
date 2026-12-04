@@ -2,7 +2,7 @@
 
 # About this build
 
-This documentation was built on **2026-12-03 09:59 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/e48001d9767b1216c6b09deee4a48b774aab1f93"><code>e48001d</code></a> on branch <code>main</code>, for **paces 0.0.53** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 14:13 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62"><code>8f4209e</code></a> on branch <code>main</code>, for **paces 0.0.54** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -11,9 +11,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/e48001d9767b1216c6b09deee4a48b774aab1f93"><code>e48001d9767b1216c6b09deee4a48b774aab1f93</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62"><code>8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.53</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.54</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -22,15 +22,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/47080917733">47080917733</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/47350822296">47350822296</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>5a2df14cd39b087830e55d7776c57face5459516</code> (in the history of the built commit) |
+| Event commit | <code>818cecfbd2655058513ba1b1e27fe240571c9127</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -49,14 +49,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.53/">0.0.53</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/paces/0.0.54/">0.0.54</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout e48001d9767b1216c6b09deee4a48b774aab1f93
-pip install "epythet==0.2.25"
+git checkout 8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

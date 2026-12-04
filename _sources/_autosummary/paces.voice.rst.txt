@@ -10,6 +10,7 @@ paces.voice
    
       AUTO_BACKENDS
       DEFAULT_VOICES
+      PREPARED_BACKENDS
       MIN_COUNT
    
    .. rubric:: Functions
@@ -19,6 +20,7 @@ paces.voice
       count_id
       cue_id
       name_id
+      pending_characters
       round_id
       synthesize
       voice_plan

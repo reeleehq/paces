@@ -109,7 +109,9 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#paces.voice.AUTO_BACKENDS"><code class="docutils literal notranslate"><span class="pre">AUTO_BACKENDS</span></code></a></li>
 <li><a class="reference internal" href="#paces.voice.DEFAULT_VOICES"><code class="docutils literal notranslate"><span class="pre">DEFAULT_VOICES</span></code></a></li>
 <li><a class="reference internal" href="#paces.voice.MIN_COUNT"><code class="docutils literal notranslate"><span class="pre">MIN_COUNT</span></code></a></li>
+<li><a class="reference internal" href="#paces.voice.PREPARED_BACKENDS"><code class="docutils literal notranslate"><span class="pre">PREPARED_BACKENDS</span></code></a></li>
 <li><a class="reference internal" href="#paces.voice.Utterance"><code class="docutils literal notranslate"><span class="pre">Utterance</span></code></a></li>
+<li><a class="reference internal" href="#paces.voice.pending_characters"><code class="docutils literal notranslate"><span class="pre">pending_characters()</span></code></a></li>
 <li><a class="reference internal" href="#paces.voice.synthesize"><code class="docutils literal notranslate"><span class="pre">synthesize()</span></code></a></li>
 <li><a class="reference internal" href="#paces.voice.voice_plan"><code class="docutils literal notranslate"><span class="pre">voice_plan()</span></code></a></li>
 </ul>
@@ -168,7 +170,11 @@ lengths so voices never overlap).</p></li>
 </ul>
 <p>Text to speech costs nothing by default: the fleet’s speech facade <code class="docutils literal notranslate"><span class="pre">voxy</span></code> with
 its local <code class="docutils literal notranslate"><span class="pre">kokoro</span></code> voices, or the operating system’s own voice (<code class="docutils literal notranslate"><span class="pre">say</span></code>). A
-paid service is reachable only by naming it in <code class="docutils literal notranslate"><span class="pre">backend=</span></code>. <code class="docutils literal notranslate"><span class="pre">voxy</span></code> is an
+paid service is reachable only by naming it in <code class="docutils literal notranslate"><span class="pre">backend=</span></code> (the premium tier,
+<code class="docutils literal notranslate"><span class="pre">backend=&quot;elevenlabs&quot;</span></code>): its audio is prepared once and kept as voxy <em>takes</em>
+(<code class="docutils literal notranslate"><span class="pre">voxy.Takes</span></code>, a store shared by every document), so a line any routine has
+already said in that voice is reused, never paid for twice, and
+<a class="reference internal" href="#paces.voice.pending_characters" title="paces.voice.pending_characters"><code class="xref py py-func docutils literal notranslate"><span class="pre">pending_characters()</span></code></a> says what a render would bill before it runs. <code class="docutils literal notranslate"><span class="pre">voxy</span></code> is an
 optional extra (<code class="docutils literal notranslate"><span class="pre">paces[voice]</span></code>) and imported only when audio is made;
 <code class="docutils literal notranslate"><span class="pre">tts=</span></code> injects any <code class="docutils literal notranslate"><span class="pre">(text,</span> <span class="pre">path)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code> writer, which is how the tests run
 with no speech engine.</p>
@@ -182,7 +188,10 @@ with no speech engine.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#paces.voice.DEFAULT_VOICES" title="paces.voice.DEFAULT_VOICES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DEFAULT_VOICES</span></code></a></p></td>
 <td><p>Default voice per backend, for English documents; pass <code class="docutils literal notranslate"><span class="pre">voice=</span></code> for another language.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#paces.voice.MIN_COUNT" title="paces.voice.MIN_COUNT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MIN_COUNT</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#paces.voice.PREPARED_BACKENDS" title="paces.voice.PREPARED_BACKENDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PREPARED_BACKENDS</span></code></a></p></td>
+<td><p>never on the fly, always through a takes store, so each line is rendered once and reused across documents.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#paces.voice.MIN_COUNT" title="paces.voice.MIN_COUNT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MIN_COUNT</span></code></a></p></td>
 <td><p>The longest count a document asks for is bounded; the count-in and a timed step's last seconds always need the first few numbers.</p></td>
 </tr>
 </tbody>
@@ -201,13 +210,16 @@ with no speech engine.</p>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">name_id</span></code>(step)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">round_id</span></code>(r, of)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#paces.voice.pending_characters" title="paces.voice.pending_characters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pending_characters</span></code></a>(plan, *, backend[, ...])</p></td>
+<td><p>Characters a render with a paid <code class="docutils literal notranslate"><span class="pre">backend</span></code> would bill: the plan's texts with no take yet in <code class="docutils literal notranslate"><span class="pre">takes</span></code> (default voxy's store).</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">round_id</span></code>(r, of)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#paces.voice.synthesize" title="paces.voice.synthesize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">synthesize</span></code></a>(plan, folder, *[, backend, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#paces.voice.synthesize" title="paces.voice.synthesize"><code class="xref py py-obj docutils literal notranslate"><span class="pre">synthesize</span></code></a>(plan, folder, *[, backend, ...])</p></td>
 <td><p>Write one audio file per utterance into <code class="docutils literal notranslate"><span class="pre">folder/voice/</span></code> and the manifest.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#paces.voice.voice_plan" title="paces.voice.voice_plan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">voice_plan</span></code></a>(doc, *[, strings])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#paces.voice.voice_plan" title="paces.voice.voice_plan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">voice_plan</span></code></a>(doc, *[, strings])</p></td>
 <td><p>The utterances <code class="docutils literal notranslate"><span class="pre">doc</span></code> needs, in speaking order and without duplicates.</p></td>
 </tr>
 </tbody>
@@ -236,8 +248,9 @@ with no speech engine.</p>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="paces.voice.DEFAULT_VOICES">
-<span class="sig-prename descclassname"><span class="pre">paces.voice.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_VOICES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'kokoro':</span> <span class="pre">'af_heart',</span> <span class="pre">'say':</span> <span class="pre">'Samantha'}</span></span><a class="headerlink" href="#paces.voice.DEFAULT_VOICES" title="Link to this definition">#</a></dt>
-<dd><p>Default voice per backend, for English documents; pass <code class="docutils literal notranslate"><span class="pre">voice=</span></code> for another language.</p>
+<span class="sig-prename descclassname"><span class="pre">paces.voice.</span></span><span class="sig-name descname"><span class="pre">DEFAULT_VOICES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'elevenlabs':</span> <span class="pre">'EXAVITQu4vr4xnSDxMaL',</span> <span class="pre">'kokoro':</span> <span class="pre">'af_heart',</span> <span class="pre">'say':</span> <span class="pre">'Samantha'}</span></span><a class="headerlink" href="#paces.voice.DEFAULT_VOICES" title="Link to this definition">#</a></dt>
+<dd><p>Default voice per backend, for English documents; pass <code class="docutils literal notranslate"><span class="pre">voice=</span></code> for another language.
+ElevenLabs: “Sarah” (warm, reassuring, American; a stock voice on every account).</p>
 </dd></dl>
 
 <dl class="py data">
@@ -245,6 +258,18 @@ with no speech engine.</p>
 <span class="sig-prename descclassname"><span class="pre">paces.voice.</span></span><span class="sig-name descname"><span class="pre">MIN_COUNT</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#paces.voice.MIN_COUNT" title="Link to this definition">#</a></dt>
 <dd><p>The longest count a document asks for is bounded; the count-in and a timed
 step’s last seconds always need the first few numbers.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="paces.voice.PREPARED_BACKENDS">
+<span class="sig-prename descclassname"><span class="pre">paces.voice.</span></span><span class="sig-name descname"><span class="pre">PREPARED_BACKENDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'elevenlabs':</span> <span class="pre">'eleven_multilingual_v2'}</span></span><a class="headerlink" href="#paces.voice.PREPARED_BACKENDS" title="Link to this definition">#</a></dt>
+<dd><p>never on the fly, always through a takes store, so each line is
+rendered once and reused across documents. Value: the default model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Paid backends</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py class">
@@ -257,8 +282,20 @@ step’s last seconds always need the first few numbers.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="paces.voice.pending_characters">
+<span class="sig-prename descclassname"><span class="pre">paces.voice.</span></span><span class="sig-name descname"><span class="pre">pending_characters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plan</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">voice</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">takes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/paces/voice.html#pending_characters"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#paces.voice.pending_characters" title="Link to this definition">#</a></dt>
+<dd><p>Characters a render with a paid <code class="docutils literal notranslate"><span class="pre">backend</span></code> would bill: the plan’s texts
+with no take yet in <code class="docutils literal notranslate"><span class="pre">takes</span></code> (default voxy’s store). Zero for free backends.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="paces.voice.synthesize">
-<span class="sig-prename descclassname"><span class="pre">paces.voice.</span></span><span class="sig-name descname"><span class="pre">synthesize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">voice</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">speed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lang</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'en'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/paces/voice.html#synthesize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#paces.voice.synthesize" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">paces.voice.</span></span><span class="sig-name descname"><span class="pre">synthesize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">voice</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">speed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lang</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'en'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">takes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/paces/voice.html#synthesize"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#paces.voice.synthesize" title="Link to this definition">#</a></dt>
 <dd><p>Write one audio file per utterance into <code class="docutils literal notranslate"><span class="pre">folder/voice/</span></code> and the manifest.</p>
 <p>Returns the manifest: <code class="docutils literal notranslate"><span class="pre">{&quot;backend&quot;,</span> <span class="pre">&quot;voice&quot;,</span> <span class="pre">&quot;lang&quot;,</span> <span class="pre">&quot;clips&quot;:</span> <span class="pre">{id:</span> <span class="pre">{file,</span>
 <span class="pre">dur,</span> <span class="pre">layer,</span> <span class="pre">text}}}</span></code> with <code class="docutils literal notranslate"><span class="pre">file</span></code> relative to <code class="docutils literal notranslate"><span class="pre">folder</span></code> and <code class="docutils literal notranslate"><span class="pre">dur</span></code> the
@@ -267,6 +304,11 @@ silence and encoded as mp3 when <code class="docutils literal notranslate"><span
 A clip already there for the same text, voice and backend is reused.</p>
 <p><code class="docutils literal notranslate"><span class="pre">backend=&quot;auto&quot;</span></code> takes the first free local backend that works (<code class="docutils literal notranslate"><span class="pre">kokoro</span></code>,
 then the system voice). <code class="docutils literal notranslate"><span class="pre">tts=</span></code> replaces the speech engine entirely.</p>
+<p>A paid backend (<code class="docutils literal notranslate"><span class="pre">&quot;elevenlabs&quot;</span></code>, see <a class="reference internal" href="#paces.voice.PREPARED_BACKENDS" title="paces.voice.PREPARED_BACKENDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">PREPARED_BACKENDS</span></code></a>) reads and
+writes a takes store (<code class="docutils literal notranslate"><span class="pre">takes=</span></code>, default <code class="docutils literal notranslate"><span class="pre">voxy.Takes()</span></code>): a line with a
+take is copied from it, only a new line is rendered (and billed), and each
+clip’s manifest entry names its take (<code class="docutils literal notranslate"><span class="pre">take</span></code>). <code class="docutils literal notranslate"><span class="pre">model=</span></code> picks the
+backend’s model (default the one in <a class="reference internal" href="#paces.voice.PREPARED_BACKENDS" title="paces.voice.PREPARED_BACKENDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">PREPARED_BACKENDS</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
@@ -331,7 +373,7 @@ every cue anchored to a step (the player decides which are spoken, and when).</p
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=d78a2f11"></script>
+      <script src="../_static/documentation_options.js?v=1c03bfdc"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -1,38 +1,38 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-03T09:59:27Z",
+  "built_at": "2026-12-04T14:13:01Z",
   "package": {
     "name": "paces",
-    "version": "0.0.53",
+    "version": "0.0.54",
     "display_name": "paces",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "e48001d9767b1216c6b09deee4a48b774aab1f93",
-    "short_commit": "e48001d",
+    "commit": "8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62",
+    "short_commit": "8f4209e",
     "branch": "main",
     "tags": [
-      "0.0.53"
+      "0.0.54"
     ],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/paces",
-    "commit_url": "https://github.com/reeleehq/paces/commit/e48001d9767b1216c6b09deee4a48b774aab1f93",
+    "commit_url": "https://github.com/reeleehq/paces/commit/8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/paces",
-    "sha": "5a2df14cd39b087830e55d7776c57face5459516",
+    "sha": "818cecfbd2655058513ba1b1e27fe240571c9127",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47080917733",
-    "run_url": "https://github.com/reeleehq/paces/actions/runs/47080917733",
+    "run_id": "47350822296",
+    "run_url": "https://github.com/reeleehq/paces/actions/runs/47350822296",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.25",
+    "epythet": "0.2.26",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -58,15 +58,15 @@
   },
   "site": {
     "modules_documented": 24,
-    "objects_documented": 239
+    "objects_documented": 241
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.53",
+    "latest": "0.0.54",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout e48001d9767b1216c6b09deee4a48b774aab1f93\npip install \"epythet==0.2.25\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout 8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

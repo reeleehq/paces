@@ -1,4 +1,4 @@
-> built 2026-12-03 09:59 UTC from e48001d (main) · paces 0.0.53. Details: build_info.json
+> built 2026-12-04 14:13 UTC from 8f4209e (main) · paces 0.0.54. Details: build_info.json
 
 # index.html.md
 
@@ -3733,27 +3733,33 @@ Two halves, so each can be used alone:
 
 Text to speech costs nothing by default: the fleet’s speech facade `voxy` with
 its local `kokoro` voices, or the operating system’s own voice (`say`). A
-paid service is reachable only by naming it in `backend=`. `voxy` is an
+paid service is reachable only by naming it in `backend=` (the premium tier,
+`backend="elevenlabs"`): its audio is prepared once and kept as voxy *takes*
+(`voxy.Takes`, a store shared by every document), so a line any routine has
+already said in that voice is reused, never paid for twice, and
+[`pending_characters()`](_autosummary/paces.voice.html.md#paces.voice.pending_characters) says what a render would bill before it runs. `voxy` is an
 optional extra (`paces[voice]`) and imported only when audio is made;
 `tts=` injects any `(text, path) -> None` writer, which is how the tests run
 with no speech engine.
 
 ### Module Attributes
 
-| [`AUTO_BACKENDS`](_autosummary/paces.voice.html.md#paces.voice.AUTO_BACKENDS)   | both are free and local.                                                                                                          |
-|------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| [`DEFAULT_VOICES`](_autosummary/paces.voice.html.md#paces.voice.DEFAULT_VOICES)  | Default voice per backend, for English documents; pass `voice=` for another language.                                             |
-| [`MIN_COUNT`](_autosummary/paces.voice.html.md#paces.voice.MIN_COUNT)       | The longest count a document asks for is bounded; the count-in and a timed step's last seconds always need the first few numbers. |
+| [`AUTO_BACKENDS`](_autosummary/paces.voice.html.md#paces.voice.AUTO_BACKENDS)     | both are free and local.                                                                                                          |
+|--------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| [`DEFAULT_VOICES`](_autosummary/paces.voice.html.md#paces.voice.DEFAULT_VOICES)    | Default voice per backend, for English documents; pass `voice=` for another language.                                             |
+| [`PREPARED_BACKENDS`](_autosummary/paces.voice.html.md#paces.voice.PREPARED_BACKENDS) | never on the fly, always through a takes store, so each line is rendered once and reused across documents.                        |
+| [`MIN_COUNT`](_autosummary/paces.voice.html.md#paces.voice.MIN_COUNT)         | The longest count a document asks for is bounded; the count-in and a timed step's last seconds always need the first few numbers. |
 
 ### Functions
 
-| `count_id`(k)                                                                                 |                                                                           |
-|-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
-| `cue_id`(cue)                                                                                 |                                                                           |
-| `name_id`(step)                                                                               |                                                                           |
-| `round_id`(r, of)                                                                             |                                                                           |
-| [`synthesize`](_autosummary/paces.voice.html.md#paces.voice.synthesize)(plan, folder, \*[, backend, ...]) | Write one audio file per utterance into `folder/voice/` and the manifest. |
-| [`voice_plan`](_autosummary/paces.voice.html.md#paces.voice.voice_plan)(doc, \*[, strings])               | The utterances `doc` needs, in speaking order and without duplicates.     |
+| `count_id`(k)                                                                                 |                                                                                                                            |
+|-----------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
+| `cue_id`(cue)                                                                                 |                                                                                                                            |
+| `name_id`(step)                                                                               |                                                                                                                            |
+| [`pending_characters`](_autosummary/paces.voice.html.md#paces.voice.pending_characters)(plan, \*, backend[, ...]) | Characters a render with a paid `backend` would bill: the plan's texts with no take yet in `takes` (default voxy's store). |
+| `round_id`(r, of)                                                                             |                                                                                                                            |
+| [`synthesize`](_autosummary/paces.voice.html.md#paces.voice.synthesize)(plan, folder, \*[, backend, ...]) | Write one audio file per utterance into `folder/voice/` and the manifest.                                                  |
+| [`voice_plan`](_autosummary/paces.voice.html.md#paces.voice.voice_plan)(doc, \*[, strings])               | The utterances `doc` needs, in speaking order and without duplicates.                                                      |
 
 ### Classes
 
@@ -3767,14 +3773,23 @@ both are free and local.
 * **Type:**
   Backends tried in order when `backend="auto"`
 
-### paces.voice.DEFAULT_VOICES *= {'kokoro': 'af_heart', 'say': 'Samantha'}*
+### paces.voice.DEFAULT_VOICES *= {'elevenlabs': 'EXAVITQu4vr4xnSDxMaL', 'kokoro': 'af_heart', 'say': 'Samantha'}*
 
 Default voice per backend, for English documents; pass `voice=` for another language.
+ElevenLabs: “Sarah” (warm, reassuring, American; a stock voice on every account).
 
 ### paces.voice.MIN_COUNT *= 3*
 
 The longest count a document asks for is bounded; the count-in and a timed
 step’s last seconds always need the first few numbers.
+
+### paces.voice.PREPARED_BACKENDS *= {'elevenlabs': 'eleven_multilingual_v2'}*
+
+never on the fly, always through a takes store, so each line is
+rendered once and reused across documents. Value: the default model.
+
+* **Type:**
+  Paid backends
 
 ### *class* paces.voice.Utterance(id, layer, text)
 
@@ -3782,7 +3797,15 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One thing to say: `id` is the clip id the player looks up.
 
-### paces.voice.synthesize(plan, folder, , backend='auto', voice=None, speed=1.0, tts=None, lang='en')
+### paces.voice.pending_characters(plan, , backend, voice=None, model=None, takes=None)
+
+Characters a render with a paid `backend` would bill: the plan’s texts
+with no take yet in `takes` (default voxy’s store). Zero for free backends.
+
+* **Return type:**
+  [`int`](https://docs.python.org/3/builtins/functions.html#int)
+
+### paces.voice.synthesize(plan, folder, , backend='auto', voice=None, speed=1.0, tts=None, lang='en', model=None, takes=None)
 
 Write one audio file per utterance into `folder/voice/` and the manifest.
 
@@ -3794,6 +3817,12 @@ A clip already there for the same text, voice and backend is reused.
 
 `backend="auto"` takes the first free local backend that works (`kokoro`,
 then the system voice). `tts=` replaces the speech engine entirely.
+
+A paid backend (`"elevenlabs"`, see [`PREPARED_BACKENDS`](_autosummary/paces.voice.html.md#paces.voice.PREPARED_BACKENDS)) reads and
+writes a takes store (`takes=`, default `voxy.Takes()`): a line with a
+take is copied from it, only a new line is rendered (and billed), and each
+clip’s manifest entry names its take (`take`). `model=` picks the
+backend’s model (default the one in [`PREPARED_BACKENDS`](_autosummary/paces.voice.html.md#paces.voice.PREPARED_BACKENDS)).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
@@ -3817,7 +3846,7 @@ every cue anchored to a step (the player decides which are spoken, and when).
 
 # About this build
 
-This documentation was built on **2026-12-03 09:59 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/e48001d9767b1216c6b09deee4a48b774aab1f93"><code>e48001d</code></a> on branch <code>main</code>, for **paces 0.0.53** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 14:13 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62"><code>8f4209e</code></a> on branch <code>main</code>, for **paces 0.0.54** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -3826,9 +3855,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/e48001d9767b1216c6b09deee4a48b774aab1f93"><code>e48001d9767b1216c6b09deee4a48b774aab1f93</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62"><code>8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.53</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.54</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -3837,15 +3866,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/47080917733">47080917733</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/47350822296">47350822296</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>5a2df14cd39b087830e55d7776c57face5459516</code> (in the history of the built commit) |
+| Event commit | <code>818cecfbd2655058513ba1b1e27fe240571c9127</code> (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -3864,14 +3893,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.53/">0.0.53</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/paces/0.0.54/">0.0.54</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout e48001d9767b1216c6b09deee4a48b774aab1f93
-pip install "epythet==0.2.25"
+git checkout 8f4209eb5fd9f337c23a2725d7f6f9d5b1d22f62
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
