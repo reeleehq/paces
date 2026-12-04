@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-04T14:49:32Z",
+  "built_at": "2026-12-04T14:53:03Z",
   "package": {
     "name": "paces",
-    "version": "0.0.55",
+    "version": "0.0.56",
     "display_name": "paces",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2",
-    "short_commit": "e2ca6c6",
+    "commit": "082421b527a335a7d22429a6fd6d5685d2db8f43",
+    "short_commit": "082421b",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/paces",
-    "commit_url": "https://github.com/reeleehq/paces/commit/e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2",
+    "commit_url": "https://github.com/reeleehq/paces/commit/082421b527a335a7d22429a6fd6d5685d2db8f43",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/paces",
-    "sha": "c2e5a40b7782c4546bedf7e6ed85b8ffb37c72ac",
+    "sha": "e6befe73c446bb46e42202c1ba6fbd019b705a11",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "47357417502",
-    "run_url": "https://github.com/reeleehq/paces/actions/runs/47357417502",
+    "run_id": "47357956075",
+    "run_url": "https://github.com/reeleehq/paces/actions/runs/47357956075",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.55",
+    "latest": "0.0.56",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout 082421b527a335a7d22429a6fd6d5685d2db8f43\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

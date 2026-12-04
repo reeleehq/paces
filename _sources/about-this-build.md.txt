@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-04 14:49 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2"><code>e2ca6c6</code></a> on branch <code>main</code>, for **paces 0.0.55** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 14:53 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/082421b527a335a7d22429a6fd6d5685d2db8f43"><code>082421b</code></a> on branch <code>main</code>, for **paces 0.0.56** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/paces/commit/e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2"><code>e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2</code></a> |
+| Commit | <a href="https://github.com/reeleehq/paces/commit/082421b527a335a7d22429a6fd6d5685d2db8f43"><code>082421b527a335a7d22429a6fd6d5685d2db8f43</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,9 +26,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>reeleehq/paces</code> |
-| Run | <a href="https://github.com/reeleehq/paces/actions/runs/47357417502">47357417502</a> |
+| Run | <a href="https://github.com/reeleehq/paces/actions/runs/47357956075">47357956075</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>c2e5a40b7782c4546bedf7e6ed85b8ffb37c72ac</code> (in the history of the built commit) |
+| Event commit | <code>e6befe73c446bb46e42202c1ba6fbd019b705a11</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +53,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.55/">0.0.55</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/paces/0.0.56/">0.0.56</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout e2ca6c6fe0dbb5df7a6e80c18a82cebc8e324cb2
+git checkout 082421b527a335a7d22429a6fd6d5685d2db8f43
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
