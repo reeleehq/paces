@@ -417,7 +417,7 @@ def test_lineage_edges_resolve():
 
     This is what a freshness walk (``nw.freshness.stale_after``) needs from
     paces, not the whole of it: nw also reads ``verifying-trace`` rows to
-    call anything *verified* fresh, and paces writes none (thorwhalen/paces#24).
+    call anything *verified* fresh, and paces writes none (reeleehq/paces#24).
     What is asserted here is that the graph is connected and that no edge
     dangles.
     """

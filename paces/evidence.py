@@ -152,7 +152,7 @@ from paces.segmentation import Segmentation
 #: The namespace every paces annotation id is derived under. Derived from the
 #: repository URL rather than typed as a literal, so it is reproducible from
 #: something a reader can check.
-PACES_NAMESPACE = uuid5(NAMESPACE_URL, "https://github.com/thorwhalen/paces")
+PACES_NAMESPACE = uuid5(NAMESPACE_URL, "https://github.com/reeleehq/paces")
 
 #: Default ``provenance.was_generated_by`` for rows that are not a step's own
 #: (a step's carries its ``Origin.generated_by`` instead).
@@ -645,7 +645,7 @@ def to_store(
 #: generation superimposed. :func:`from_store` never reads them, so the
 #: projection is unaffected — but nothing in a row says which measurement is
 #: current, and the fix (a GC verb, a run marker, or a ruling that these
-#: tiers are append-only by design) is thorwhalen/paces#25, sibling of #24.
+#: tiers are append-only by design) is reeleehq/paces#25, sibling of #24.
 ASSET_SCOPED_TIERS = frozenset({PASS_TIER, BEAT_TIER, WORD_TIER})
 
 #: Tiers whose rows belong to exactly one guide (every body carries a

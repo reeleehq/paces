@@ -20,11 +20,11 @@ is marked VERIFIED.
 |---|---|---|
 | Turn 1 | Write the **seam table** (≤5 rows) + the `NOT seams:` line + the **one-command test**, before code | `~/.claude/skills/architecture-first/SKILL.md` |
 | Core | `stepped/tools.py` — plain functions, JSON-able in, JSON-able dict out, **one list** `_dispatch_funcs` | `$PP/i/ir/ir/tools.py` |
-| Surface 1 | **CLI** via `argh` in `stepped/__main__.py` over that same list | `$PP/tt/reelee/reelee/__main__.py` |
+| Surface 1 | **CLI** via `argh` in `stepped/__main__.py` over that same list | `$PP/r/reelee/reelee/__main__.py` |
 | Surface 2 | **MCP** via `py2mcp.mk_mcp_from_refs(['stepped.tools:verb', …])` | `py2mcp` README + `t/coact/coact/realize.py:650` |
 | Surface 3 | **Shipped agent skills** in `stepped/data/skills/<name>/SKILL.md` | `i/enlace/enlace/data/skills/`, `t/yb/yb/data/skills/` |
-| Surface 4 | **HTTP** via `qh.mk_app(routes, config=AppConfig(path_prefix="/api"))` | `$PP/tt/reelee/reelee/server.py:283` |
-| Surface 5 | **Frontend** Vite+React+TS, `@zodal/*` collections + `acture` commands | `$PP/tt/reelee-web` |
+| Surface 4 | **HTTP** via `qh.mk_app(routes, config=AppConfig(path_prefix="/api"))` | `$PP/r/reelee/reelee/server.py:283` |
+| Surface 5 | **Frontend** Vite+React+TS, `@zodal/*` collections + `acture` commands | `$PP/r/reelee-web` |
 | Data | Derived media in `media/` **next to the document** (ADR-0005 §1), addressed via the injected store seam; deploy-managed trees inject a non-doc root | `docs/adr/0005-media-derivation.md` |
 | Deploy | `tw_platform/deploy.py`, app registered with an `app.toml` + an enlace `server.py` | `~/.claude/skills/tw-deploy/SKILL.md` → `twp-deploy` |
 
@@ -153,7 +153,7 @@ of truth for 'what reelee can do', two front-ends."*
 ### The cautionary tale (VERIFIED — read the file, it is real)
 
 `architecture-first` cites `reelee/server.py`. The receipt is
-`$PP/tt/reelee/tests/test_http_mcp_parity.py` — **930 lines**,
+`$PP/r/reelee/tests/test_http_mcp_parity.py` — **930 lines**,
 opening docstring:
 
 > `reelee/server.py` used to claim its HTTP closures and the MCP tools "stay aligned by
@@ -165,7 +165,7 @@ opening docstring:
 **The rule that falls out: if you need a parity test between two surfaces, you have two
 implementations.** Do not author two lists.
 
-`lookbook` (`$PP/t/lookbook/`) is the full single-module-per-surface
+`lookbook` (`$PP/r/lookbook/`) is the full single-module-per-surface
 layout (`facade.py`, `registry.py`, `store.py`, thin `http.py`/`mcp.py`/`__main__.py`) and
 states the rule as *"wire it once, expose it twice"* (`lookbook/mcp.py` docstring, VERIFIED).
 **Its one flaw, confirmed by reading the source:** `lookbook/mcp.py` imports from
@@ -207,7 +207,7 @@ nobody will call from a shell*, because it is the audit of the core and the way 
 one-command test. Pressure it applies: arguments must be flat, ordered, serializable; no live
 object crosses the boundary; nothing in the core may `print` or `sys.exit`.
 
-**Minimal real example** — `$PP/tt/reelee/reelee/__main__.py`,
+**Minimal real example** — `$PP/r/reelee/reelee/__main__.py`,
 copied verbatim (VERIFIED, `argh` 'ok' + `argcomplete` importable in the `p12` env):
 
 ```python
@@ -474,7 +474,7 @@ Also ships `export_openapi`, `mk_client_from_app`, `export_ts_client` (a generat
 is a real option for the frontend instead of hand-written fetch wrappers).
 
 **The in-house production example** —
-`$PP/tt/reelee/reelee/server.py:283 build_http_app`. Its module
+`$PP/r/reelee/reelee/server.py:283 build_http_app`. Its module
 docstring states the convention: *"Per the saved feedback memory, this is a `qh`-driven app:
 we point `qh.mk_app` at our closures and ship."* The shape (VERIFIED):
 
@@ -522,7 +522,7 @@ see the media warning in §8: never serve video bytes through a `store[key] -> b
 ## 7. Surface 5 — the frontend
 
 **Stack (mandatory federation convention).** From
-`$PP/tt/reelee-web/README.md` (VERIFIED) and its `package.json`:
+`$PP/r/reelee-web/README.md` (VERIFIED) and its `package.json`:
 
 - **Vite 8 + React 19 + TypeScript (strict)**, Tailwind v4 + shadcn/ui.
 - **`@zodal/*` + `acture` for the architecture** — *"This is the federation's mandatory
@@ -824,8 +824,8 @@ Facts you need up front:
   last clause — say so explicitly when proposing it.
 - Two abstractions the substrate converged on, which a "parse → AST → render" library should
   at minimum evaluate before inventing its own: **`lacing.Annotation`** (typed envelope with
-  provenance — the SSOT for "what is" and "what happens when", `$PP/t/lacing`) and
-  **`falaw.Plan`** (pure-data plans with honest cost, `$PP/t/falaw`). `nw` (`ProjectGraph`,
+  provenance — the SSOT for "what is" and "what happens when", `$PP/r/lacing`) and
+  **`falaw.Plan`** (pure-data plans with honest cost, `$PP/r/falaw`). `nw` (`ProjectGraph`,
   `Transform`, freshness, genres/jobs) is the canonical Python backend for an AV project
   folder. Evaluating these is a different research area — but do not design `stepped`'s AST
   without at least reading `lacing.Annotation`.
