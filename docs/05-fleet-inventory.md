@@ -34,7 +34,7 @@ behaviour, and whether the module graph has real depth.
 
 1. The member list you were given is not the `av` workspace. The real file,
    `$PP/vs_workspaces/av.code-workspace`, also contains **`reelee`**
-   (`$PP/tt/reelee`) and **`reelee-web`** (`$PP/tt/reelee-web`). A parallel manifest at
+   (`$PP/r/reelee`) and **`reelee-web`** (`$PP/r/reelee-web`). A parallel manifest at
    `~/.cache/reelee-review-main/docs/video_gen_manifest.json` adds **`wrapex`** (legacy,
    superseded by `acture`). `reelee` is the most relevant package in the fleet and was
    missing from your list. That manifest's own summary of the federation, verbatim:
@@ -171,29 +171,29 @@ half-day of work and removes the single biggest "not built" item on your list.
 
 | Package | Path | One-line purpose (author's words where quoted) | Maturity | Relevance |
 |---|---|---|---|---|
-| **lacing** | `$PP/t/lacing` | "A standoff, interval-keyed annotation system… `MutableMapping[TimeInterval, list[Annotation]]` facade with rational time, ELAN-style tier stereotypes, and Allen's interval algebra." | **real** — v0.0.34, 87 commits, 33 test files, 8 round-trip adapters, SQLite+Postgres, FastAPI + MCP servers | **HIGH — this IS your AST substrate.** |
-| **mixing** | `$PP/t/mixing` | "Tools for **video and audio editing** in Python — slicing, fades, audio replace/mix, Ken Burns, thumbnails, subtitles, speech-to-text + filler removal, TTS dubbing, and chapter detection." | **real** — v0.0.38, 94 commits, 29 test files, lazy-import facade, 5 Claude skills | **HIGH — ffmpeg + transcription + segmentation.** |
-| **nw** | `$PP/t/nw` | "**Narrative Workflow** — the substrate audiovisual production apps are built on… `nw` owns the engine: the typed project facade, the `prepare → plan → execute` split with a cost gate, the Transform contract, an async job layer, a provenance graph with freshness queries, and QA reports." | **real** — v0.0.33, 77 commits, 21 test files | **HIGH — already the parse→AST→render architecture.** |
-| **reelee** *(missing from your list)* | `$PP/tt/reelee` | "the workspace between an idea and a finished video… it builds your project as a network of editable pieces… and keeps every piece reachable, swappable, and reusable." | **real, most active** — 41.7k LOC, ~180 modules, 130 test files, tip 2026-08-27, 13 skills, HTTP + MCP | **HIGH — the reference implementation.** |
-| **artful** | `$PP/t/artful` | "Storyboard data model and exporters — lacing-native panels along a timeline." | **early but complete for scope** — v0.0.10, 19 commits, 5 modules, 3 test files | **HIGH — closest existing "steps pinned to intervals" body schema.** |
-| **walkthru** | `$PP/t/walkthru` | "Turn a sequence of application **commands** into an **editable, re-renderable demo/tour artifact**… walkthru owns the *representation* (the Demo Document) and the playback/capture engine. It does **not** render the final video." | **real (Python side)** — v0.0.18, 43 commits, 20 test files | **HIGH — nearest conceptual sibling; its `PLAN.md`/`DECISIONS.md` are a design log for your problem.** |
-| **burns** | `$PP/t/burns` | "Ken Burns pan/zoom video effects… a clean, render-agnostic motion spec underneath so the same path drives the Python renderer here and the TypeScript one in `ts/`." | **real, small, finished** — v0.0.9, 19 commits, 9 modules | **MEDIUM — the "pure spec + two renderers" pattern in miniature; `salient_box` for auto-crop.** |
-| **braidio** | `$PP/t/braidio` | "**Weave *commentary* — solo, duo, panel, debate, interview, documentary — with source clips into a production.**" | **real** — v0.0.21, 62 commits, 18 test files, on PyPI, live MCP connector, imported by reelee | **MEDIUM — the fleet's hardened YouTube ingest; a self-contained HTML timeline view.** |
-| **muvid** | `$PP/t/muvid` | "Tools to make music videos — three ways… The AI pipeline orchestrates the local ecosystem (`falaw`, `lookbook`, `lacing`, `an`, `mixing`) into a song-to-video pipeline." | **real** — v0.0.32, 78 commits, 31 test files (~60 real modules; the 1.1M-LOC figure is fixtures + `misc/`) | **MEDIUM — `align.py` and `footage/edl.py` are shapes to copy.** |
-| **falaw** | `$PP/t/falaw` | "Agent-friendly Python facade over fal.ai for generating and managing AI media (images, video, audio)." | **real** — v0.0.40, 95 commits, 36 test files, `Plan`/`execute_plan` + cost rollups + content-addressed cache | **MEDIUM — only if you generate media. `nw.Transform.plan()` returns a `falaw.Plan`.** |
-| **illustration** | `$PP/t/illustration` | "Find **existing** images to illustrate narrated video — cross-modal text-to-image retrieval… Not an image *generator*." | **real** — v0.0.6, 18 commits, 22 test files, 4 providers, licence-first | **LOW–MEDIUM — only if a guide wants stock imagery per step.** |
-| **lookbook** | `$PP/t/lookbook` | "Distill raw image pools into optimized, high-diversity reference sets for training personalized models." | **real** — v0.0.11, 28 commits, 11 test files, all 5 phases shipped, HTTP + MCP | **LOW — only `embedders/arcface.py` grazes your needs, and it detects, not anonymises.** |
-| **an** | `$PP/t/an` | "AI-driven structured animation in Python. The user is the **director**; an AI agent is the **assistant orchestrator**; existing animation libraries… are the **executors**." | **real, large** — v0.1.78, 187 commits, 105 test files | **LOW — a whole animation stack you don't need. Its `SceneIR` is 10 minutes of prior-art reading on "authored Markdown ↔ validated JSON IR".** |
+| **lacing** | `$PP/r/lacing` | "A standoff, interval-keyed annotation system… `MutableMapping[TimeInterval, list[Annotation]]` facade with rational time, ELAN-style tier stereotypes, and Allen's interval algebra." | **real** — v0.0.34, 87 commits, 33 test files, 8 round-trip adapters, SQLite+Postgres, FastAPI + MCP servers | **HIGH — this IS your AST substrate.** |
+| **mixing** | `$PP/r/mixing` | "Tools for **video and audio editing** in Python — slicing, fades, audio replace/mix, Ken Burns, thumbnails, subtitles, speech-to-text + filler removal, TTS dubbing, and chapter detection." | **real** — v0.0.38, 94 commits, 29 test files, lazy-import facade, 5 Claude skills | **HIGH — ffmpeg + transcription + segmentation.** |
+| **nw** | `$PP/r/nw` | "**Narrative Workflow** — the substrate audiovisual production apps are built on… `nw` owns the engine: the typed project facade, the `prepare → plan → execute` split with a cost gate, the Transform contract, an async job layer, a provenance graph with freshness queries, and QA reports." | **real** — v0.0.33, 77 commits, 21 test files | **HIGH — already the parse→AST→render architecture.** |
+| **reelee** *(missing from your list)* | `$PP/r/reelee` | "the workspace between an idea and a finished video… it builds your project as a network of editable pieces… and keeps every piece reachable, swappable, and reusable." | **real, most active** — 41.7k LOC, ~180 modules, 130 test files, tip 2026-08-27, 13 skills, HTTP + MCP | **HIGH — the reference implementation.** |
+| **artful** | `$PP/r/artful` | "Storyboard data model and exporters — lacing-native panels along a timeline." | **early but complete for scope** — v0.0.10, 19 commits, 5 modules, 3 test files | **HIGH — closest existing "steps pinned to intervals" body schema.** |
+| **walkthru** | `$PP/r/walkthru` | "Turn a sequence of application **commands** into an **editable, re-renderable demo/tour artifact**… walkthru owns the *representation* (the Demo Document) and the playback/capture engine. It does **not** render the final video." | **real (Python side)** — v0.0.18, 43 commits, 20 test files | **HIGH — nearest conceptual sibling; its `PLAN.md`/`DECISIONS.md` are a design log for your problem.** |
+| **burns** | `$PP/r/burns` | "Ken Burns pan/zoom video effects… a clean, render-agnostic motion spec underneath so the same path drives the Python renderer here and the TypeScript one in `ts/`." | **real, small, finished** — v0.0.9, 19 commits, 9 modules | **MEDIUM — the "pure spec + two renderers" pattern in miniature; `salient_box` for auto-crop.** |
+| **braidio** | `$PP/r/braidio` | "**Weave *commentary* — solo, duo, panel, debate, interview, documentary — with source clips into a production.**" | **real** — v0.0.21, 62 commits, 18 test files, on PyPI, live MCP connector, imported by reelee | **MEDIUM — the fleet's hardened YouTube ingest; a self-contained HTML timeline view.** |
+| **muvid** | `$PP/r/muvid` | "Tools to make music videos — three ways… The AI pipeline orchestrates the local ecosystem (`falaw`, `lookbook`, `lacing`, `an`, `mixing`) into a song-to-video pipeline." | **real** — v0.0.32, 78 commits, 31 test files (~60 real modules; the 1.1M-LOC figure is fixtures + `misc/`) | **MEDIUM — `align.py` and `footage/edl.py` are shapes to copy.** |
+| **falaw** | `$PP/r/falaw` | "Agent-friendly Python facade over fal.ai for generating and managing AI media (images, video, audio)." | **real** — v0.0.40, 95 commits, 36 test files, `Plan`/`execute_plan` + cost rollups + content-addressed cache | **MEDIUM — only if you generate media. `nw.Transform.plan()` returns a `falaw.Plan`.** |
+| **illustration** | `$PP/r/illustration` | "Find **existing** images to illustrate narrated video — cross-modal text-to-image retrieval… Not an image *generator*." | **real** — v0.0.6, 18 commits, 22 test files, 4 providers, licence-first | **LOW–MEDIUM — only if a guide wants stock imagery per step.** |
+| **lookbook** | `$PP/r/lookbook` | "Distill raw image pools into optimized, high-diversity reference sets for training personalized models." | **real** — v0.0.11, 28 commits, 11 test files, all 5 phases shipped, HTTP + MCP | **LOW — only `embedders/arcface.py` grazes your needs, and it detects, not anonymises.** |
+| **an** | `$PP/r/an` | "AI-driven structured animation in Python. The user is the **director**; an AI agent is the **assistant orchestrator**; existing animation libraries… are the **executors**." | **real, large** — v0.1.78, 187 commits, 105 test files | **LOW — a whole animation stack you don't need. Its `SceneIR` is 10 minutes of prior-art reading on "authored Markdown ↔ validated JSON IR".** |
 | **dol** | `$PP/i/dol` | "Base builtin tools make and transform data object layers (dols)… tools to make your interface with data be domain-oriented, simple, and isolated from the underlying data infrastucture." | **real, mature, zero-dep** — v0.3.65 | **MEDIUM — mandatory store abstraction.** |
 | **xdol** | `$PP/i/xdol` | "Extended Data Object Layers - dol-based tools" | **real, small** — v0.1.12 | **MEDIUM — `xdol.Registry` is the fleet's standard plugin registry.** |
 | **i2** | `$PP/i/i2` | "Core tools for minting code." | **real, mature** — v0.1.67 | **MEDIUM — signatures/wrappers for surfaces; `castgraph` for liberal inputs.** |
 | **qh** | `$PP/i/qh` | "**Quick HTTP web-service construction** — From Python functions to production-ready HTTP services." | **real** — used by `reelee.server`, `lookbook.http` | **MEDIUM — the fleet's HTTP convention.** |
 | **acture** | `$PP/tt/acture` | "a **development tool** for building… a command-dispatch architecture in TypeScript/React apps. Define an operation once as a command; it becomes a command palette entry, a keyboard shortcut, an AI tool call, an MCP server tool, a macro step, an e2e test action, an undo entry…" | **real** — v1.13, 19 npm + 1 PyPI package, 88 commits, tip 2026-08-27 | **MEDIUM — mandatory *frontend* convention; irrelevant until the SPA.** |
 | **zodal** | `$PP/i/_zodals/zodal` | "Schema-driven affordances for collections, resources, and beyond. Declare your data shape once via Zod v4 schemas." | **early-but-real, dormant** — 22 commits, last **2026-07-14** (oldest tip in the fleet), 3 packages, 52 TS files | **MEDIUM (frontend only) — mandated, but unattended.** |
-| **lacing-ui** | `$PP/tt/lacing-ui` | "React/TypeScript frontend for lacing — a standoff, interval-keyed annotation system for time-based media." | **early** — 11 commits, last 2026-08-15, 41 TS files, MSW-mocked by default | **MEDIUM — the half-built timeline editor for your AST.** |
-| **reelee-web** *(missing from your list)* | `$PP/tt/reelee-web` | The reelee SPA. "There is no backend code in this repo." | **real** — 361 TS files, tip 2026-08-27 | **MEDIUM — the reference frontend + the codegen chain.** |
+| **lacing-ui** | `$PP/r/lacing-ui` | "React/TypeScript frontend for lacing — a standoff, interval-keyed annotation system for time-based media." | **early** — 11 commits, last 2026-08-15, 41 TS files, MSW-mocked by default | **MEDIUM — the half-built timeline editor for your AST.** |
+| **reelee-web** *(missing from your list)* | `$PP/r/reelee-web` | The reelee SPA. "There is no backend code in this repo." | **real** — 361 TS files, tip 2026-08-27 | **MEDIUM — the reference frontend + the codegen chain.** |
 | **kodokan** *(outside the workspace)* | `$PP/t/kodokan` | "Study Kodokan Judo throws from video via body-pose analysis: download technique demonstrations, extract two-person skeletons, split each clip into its repeated demonstrations, visualize them, and compare/score demonstrations." | **real, dormant** — v0.0.18, 15 modules, 12 test files, last commit **2026-07-16** | **HIGH — the closest existing analogue to `stepped`, and the pipeline that made the POC's clips.** |
-| **yb** *(outside the workspace)* | `$PP/t/yb` | "Streamline media publishing: **prepare a piece of media once, publish it anywhere**… plus a download module for pulling videos back down." | **real** — v0.1.8, 6 test files | **MEDIUM — the clean YouTube ingest entry point.** |
+| **yb** *(outside the workspace)* | `$PP/r/yb` | "Streamline media publishing: **prepare a piece of media once, publish it anywhere**… plus a download module for pulling videos back down." | **real** — v0.1.8, 6 test files | **MEDIUM — the clean YouTube ingest entry point.** |
 
 ---
 
@@ -228,13 +228,13 @@ nw.register_genre(
 )
 ```
 
-**Read before designing:** `$PP/t/nw/nw/transforms/__init__.py` (lines 55–300),
-`$PP/t/nw/nw/genres.py`, `$PP/t/nw/nw/freshness.py`, and
-`$PP/tt/reelee/reelee/transforms/beat_to_panel/segment.py` — a shipped "one input
+**Read before designing:** `$PP/r/nw/nw/transforms/__init__.py` (lines 55–300),
+`$PP/r/nw/nw/genres.py`, `$PP/r/nw/nw/freshness.py`, and
+`$PP/r/reelee/reelee/transforms/beat_to_panel/segment.py` — a shipped "one input
 annotation → N output annotations, LLM-driven, provenance-stamped" Transform, structurally
 the same operation as "one instructional video → N routine steps".
 
-The schema pipeline is settled, per `$PP/t/walkthru/DECISIONS.md` §D1:
+The schema pipeline is settled, per `$PP/r/walkthru/DECISIONS.md` §D1:
 **Pydantic (Python) is the SSOT → export JSON Schema → codegen Zod for TypeScript.**
 Never hand-write the TS types. Reference implementation:
 `reelee.exports.export_schemas(target_dir)` → `reelee-web/schemas/` → `src/types/generated/`.
@@ -243,7 +243,7 @@ Never hand-write the TS types. Reference implementation:
 
 ## 4. HIGH-relevance packages: the concrete pieces
 
-### 4.1 `lacing` — `$PP/t/lacing/lacing/`
+### 4.1 `lacing` — `$PP/r/lacing/lacing/`
 
 Everything is `frozen=True` Pydantic v2.
 
@@ -270,7 +270,7 @@ Everything is `frozen=True` Pydantic v2.
 Gotcha: `Annotation.body` keys **must be strings** (`_body_keys_must_be_strings`), enforced
 at construction — a store round-trip would otherwise silently annihilate int keys (lacing#24).
 
-### 4.2 `mixing` — `$PP/t/mixing/mixing/`
+### 4.2 `mixing` — `$PP/r/mixing/mixing/`
 
 **Lazy by design**: `import mixing` pulls neither moviepy nor opencv.
 
@@ -291,7 +291,7 @@ at construction — a store round-trip would otherwise silently annihilate int k
 | `util.py` | `has_ffmpeg() -> bool`, `require_package(name)`, `to_seconds(v, *, unit, rate)` | Startup preflight (its docstring warns that missing ffmpeg degrades *silently*); the fleet's lazy-heavy-import idiom. |
 | `.claude/skills/` | `mixing`, `mixing-audio`, `mixing-video`, `mixing-transcript`, `mixing-dubbing` | The README says these are the intended agent entry point. Load them before writing calls. |
 
-### 4.3 `nw` — `$PP/t/nw/nw/`
+### 4.3 `nw` — `$PP/r/nw/nw/`
 
 | Path | Name | Use it for |
 |---|---|---|
@@ -314,7 +314,7 @@ at construction — a store round-trip would otherwise silently annihilate int k
 through the Transform registry instead". Do not model `stepped` on `nw.workflow` — and do
 not delete it either; it is load-bearing *inside* nw.
 
-### 4.4 `reelee` — `$PP/tt/reelee/reelee/`
+### 4.4 `reelee` — `$PP/r/reelee/reelee/`
 
 The full working instance, 41.7k LOC. What to steal:
 
@@ -380,7 +380,7 @@ The full working instance, 41.7k LOC. What to steal:
 - **`.claude/skills/`** — read `reelee-add-body-schema`, `reelee-add-transform`,
   `reelee-where-does-this-go`, `reelee-substrate-gotchas`. They are the distilled rules.
 
-### 4.5 `artful` — `$PP/t/artful/artful/`
+### 4.5 `artful` — `$PP/r/artful/artful/`
 
 Five modules, exactly on point: panels along a timeline persisted as lacing annotations
 (`annot://schema/storyboard-panel/v1`).
@@ -401,7 +401,7 @@ Five modules, exactly on point: panels along a timeline persisted as lacing anno
 your LLM-authored step list can be the same round-trippable Markdown, with the annotation
 store as the persisted form. `artful` is also explicit that it is **not** the renderer.
 
-### 4.6 `walkthru` — `$PP/t/walkthru/walkthru/`
+### 4.6 `walkthru` — `$PP/r/walkthru/walkthru/`
 
 Read `PLAN.md` and `DECISIONS.md` first — two deliverables of a design log for "own the
 representation, not the pixels", written *after* inspecting this exact ecosystem.
@@ -417,7 +417,7 @@ representation, not the pixels", written *after* inspecting this exact ecosystem
   - "**Discriminated unions, not flag soup.**"
   - "**Runtime gates are not timeline time.** `Timing.waitFor` tells a *live runner* when a step's effect has landed; the wall-clock it costs is never written back into the SSOT."
   - "**Reserved seams, not built features.** `CommandStep.next` is a type-level branching seam with no traversal in the engine."
-  - `demo_document_json_schema() -> dict`; committed JSON Schema + fixtures at `$PP/t/walkthru/schema/`.
+  - `demo_document_json_schema() -> dict`; committed JSON Schema + fixtures at `$PP/r/walkthru/schema/`.
 - `core/timeline.py` — `resolve_timeline(document) -> Timeline`, `iter_resolved_steps(document)`,
   `ResolvedStep/ResolvedCue/ResolvedNarration/ResolvedCamera`. "The single place that turns
   the relative SSOT into absolute milliseconds… every downstream adapter shares one timing
@@ -446,7 +446,7 @@ renders to an illustrated manual (PDF) or a narrated video." That manifest is wh
 
 ## 5. MEDIUM-relevance packages: the concrete pieces
 
-### 5.1 `burns` — `$PP/t/burns/burns/`
+### 5.1 `burns` — `$PP/r/burns/burns/`
 - `path.py`: `BurnsPath` (keyframes + easing; `.evaluate(t) -> Rect` for `t ∈ [0,1]`, pure,
   deterministic, frame-count-free; `to_dict`/`from_dict`), `ken_burns_path(index, *, style="push"|"drift", zoom, pan, easing)`,
   `Rect(x, y, w, h)` normalized to `[0,1]`, top-left origin.
@@ -459,7 +459,7 @@ renders to an illustrated manual (PDF) or a narrated video." That manifest is wh
 - `ts/` — a TypeScript port (`kenburnz`) driven by the same JSON path spec. **Proof that
   "pure spec → two renderers" works in this fleet.**
 
-### 5.2 `braidio` — `$PP/t/braidio/braidio/`
+### 5.2 `braidio` — `$PP/r/braidio/braidio/`
 - `mcp/_media.py`: `download_audio(...)` via yt-dlp, with `SourceCredentials` (`.check()`),
   `classify_download_error(...)`, `as_tool_error(...)`, and typed errors
   `SourceAuthRequired` / `SourceCredentialsRejected` / `SourceUnavailable`. **The fleet's
@@ -482,7 +482,7 @@ renders to an illustrated manual (PDF) or a narrated video." That manifest is wh
 - `transforms/`: an nw-Transform layer imported only when `nw` is available; `import braidio`
   never requires it. **The optional-substrate-layer pattern to copy.**
 
-### 5.3 `muvid` — `$PP/t/muvid/muvid/`
+### 5.3 `muvid` — `$PP/r/muvid/muvid/`
 - `align.py`: `align_lyrics(...)`, `align_scribe_greedy(...)`, `align_user_provided(...)`,
   `align_whisperx_lite(...)`, `align_stars(...)`, `write_alignment_store(...)`;
   `register_aligner(spec)` / `list_aligners()` / `aligner_info(name)`;
@@ -507,7 +507,7 @@ renders to an illustrated manual (PDF) or a narrated video." That manifest is wh
 - `visualize/`: deterministic ffmpeg-only visualizers (`still, ken_burns, cqt, spectrum,
   waves, bars, scope`) — free, key-free, `verify_video` + `report` included.
 
-### 5.4 `falaw` — `$PP/t/falaw/falaw/`
+### 5.4 `falaw` — `$PP/r/falaw/falaw/`
 - `generate_image(prompt, *, quality, image_size, model_id, extra)`, `text_to_speech(...)`,
   `operations/video.py: text_to_video(...)` / `image_to_video(...)`,
   `call_fal(application, arguments, on_event=…)`, `cached_call_fal(...)`.
@@ -586,7 +586,7 @@ Its dependency discipline is the model to copy: "`import kodokan` needs only **n
 everything heavy is an optional extra (imported lazily on first use), so the import never
 fails for a missing one" — extras `[pose, viz, analysis, storage, acquire]`.
 
-### 6.2 `yb` — `$PP/t/yb` — v0.1.8
+### 6.2 `yb` — `$PP/r/yb` — v0.1.8
 
 `yb/download/youtube.py`: `download_youtube_video(url, …)`, `download_youtube_audio(...)`,
 `download_youtube_playlist(...)`, `youtube_video_info(url)`, `youtube_playlist_info(...)`,

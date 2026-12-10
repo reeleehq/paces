@@ -56,7 +56,7 @@ recipe, repair — specialise the segmentation signals, the duration unit, and t
 These came out of `04`–`07` and are worth knowing before you read anything else, because each
 one removes work you might otherwise plan for.
 
-1. **"Genre" is an `nw` concept, not a reelee one.** `nw` (`$PP/t/nw`) owns `Project`,
+1. **"Genre" is an `nw` concept, not a reelee one.** `nw` (`$PP/r/nw`) owns `Project`,
    `Transform`, `Genre`, freshness and jobs, with a real registry
    (`register_genre`, `register_genre_resolver`, `register_genre_initializer`,
    `register_genre_project_factory`). If you want a "step-by-step" genre with a "dance"

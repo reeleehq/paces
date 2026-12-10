@@ -6,7 +6,7 @@ deck). This file tells you what the existing ecosystem already provides so you d
 it, what the POC's own intermediate files empirically prove the model must hold, which
 established formats are worth borrowing from and which are traps, and then recommends a
 concrete two-layer model with a schema sketch. The single most important finding: **`lacing`
-(`$PP/t/lacing`) already is the annotation substrate, and `reelee` already ships the
+(`$PP/r/lacing`) already is the annotation substrate, and `reelee` already ships the
 regenerate-without-losing-human-edits machinery on top of it** — the new library should own a
 small *document* type and delegate everything below it.
 
@@ -107,7 +107,7 @@ Nine entries. `sum(eights) == 44`, `44*8 == 352` beats — matches the page copy
 
 ## 2. `lacing` — the annotation substrate (VERIFIED, use it)
 
-`$PP/t/lacing`, branch `main`, **v0.0.34**, MIT,
+`$PP/r/lacing`, branch `main`, **v0.0.34**, MIT,
 deps `pydantic>=2.6, intervaltree>=3.1, argh, dol`. I imported it and ran it:
 
 ```python
@@ -190,7 +190,7 @@ human-approved step name).
 
 ### 2.3 `nw` and `reelee` — the layer above (VERIFIED)
 
-- `$PP/t/nw` — *"Narrative Workflow — the substrate audiovisual production apps are built
+- `$PP/r/nw` — *"Narrative Workflow — the substrate audiovisual production apps are built
   on."* Owns `Genre`/`Template`, `prepare → plan → execute` with a cost gate, the `Transform`
   contract, and **`nw/freshness.py`**: `stale_after(project_root, changed_id)`,
   `all_stale`, `stale_verdicts`; **`nw/graph.py`**: `descendants_of`, `derived_from`,
@@ -199,7 +199,7 @@ human-approved step name).
   (`annot://schema/section/v1` = `{section_id, label, energy, mood}`) and `shot.py`
   (`shot/v1` = `{shot_id, section_id, render_strategy, environment, characters,
   description, camera, framing, notes}`). Also `nw/script_segmentation.py`, `nw/storyboard.py`.
-- `$PP/tt/reelee` — `reelee/edits.py` is the production implementation of the requirement
+- `$PP/r/reelee` — `reelee/edits.py` is the production implementation of the requirement
   *"analysis is re-runnable, human edits must not be lost"*. Read its module docstring; the two
   load-bearing properties are quoted verbatim:
   > *"1. Invocations run in dependency order, against the current graph… 2. **A regenerated
@@ -220,7 +220,7 @@ human-approved step name).
 
 ## 3. `an` — NOT an annotation library (VERIFIED; the name misleads)
 
-`$PP/t/an`, branch `main`. It is *"AI-driven structured animation in Python"* (renamed from
+`$PP/r/an`, branch `main`. It is *"AI-driven structured animation in Python"* (renamed from
 `anima`). Nothing interval-annotation in it. Two things are still worth stealing:
 
 - **`an/ir/`** — a three-layer IR: `scene.md` (human Markdown) ↔ `ir/scene.json`
@@ -243,7 +243,7 @@ human-approved step name).
 
 ## 4. `walkthru` — the closest existing document shape (VERIFIED; strongly relevant, and nobody told you about it)
 
-`$PP/t/walkthru`, branch `main`, MIT. *"Turn a sequence of application **commands** into an
+`$PP/r/walkthru`, branch `main`, MIT. *"Turn a sequence of application **commands** into an
 **editable, re-renderable demo/tour artifact**… `walkthru` owns the **representation** (the
 *Demo Document*) and the playback/capture engine. It does **not** render the final video…
 *Owning representation, not pixels, is the load-bearing boundary of the whole design.*"*
@@ -690,7 +690,7 @@ holds at the document layer too), and that append to the op-log.
 
 ### 6.6 Edit-protection residuals (issue #12)
 
-PR #11's three adversarial review rounds surfaced seven residuals, tracked as `thorwhalen/paces#12`. Four are fixed (`paces/model.py`, `paces/edits.py`):
+PR #11's three adversarial review rounds surfaced seven residuals, tracked as `reeleehq/paces#12`. Four are fixed (`paces/model.py`, `paces/edits.py`):
 
 - `Lock.by` must be non-empty; `Lock.at` must match the ISO-8601 UTC second-resolution format `apply_edits` itself writes. Both previously accepted any string.
 - `validate_document` now flags any raw `float` reaching the wire outside a schema-typed float field (`confidence`) — closing the `Lock.was`/`attrs` hole described in §6.5, since both are typed `Any` and the schema alone can't catch a float landing in either.

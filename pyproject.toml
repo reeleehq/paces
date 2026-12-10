@@ -28,9 +28,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/thorwhalen/paces"
-Repository = "https://github.com/thorwhalen/paces"
-Documentation = "https://thorwhalen.github.io/paces"
+Homepage = "https://github.com/reeleehq/paces"
+Repository = "https://github.com/reeleehq/paces"
+Documentation = "https://reeleehq.github.io/paces"
 
 [project.scripts]
 paces = "paces.__main__:main"

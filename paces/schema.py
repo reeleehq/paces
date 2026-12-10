@@ -24,7 +24,7 @@ SCHEMA_FILENAME = "step-document.schema.json"
 #: The draft the schema is written in (it uses ``prefixItems``).
 JSON_SCHEMA_DRAFT = "https://json-schema.org/draft/2020-12/schema"
 SCHEMA_ID = (
-    f"https://thorwhalen.github.io/paces/schema/{SCHEMA_VERSION}/step-document.json"
+    f"https://reeleehq.github.io/paces/schema/{SCHEMA_VERSION}/step-document.json"
 )
 
 

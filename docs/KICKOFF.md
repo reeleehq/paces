@@ -1,6 +1,6 @@
 # Kickoff prompt
 
-*Paste the block below into a fresh Claude Code session started in `~/Dropbox/py/proj/t/paces`.
+*Paste the block below into a fresh Claude Code session started in `~/Dropbox/py/proj/r/paces`.
 It is written to be self-contained for an agent with no prior context.*
 
 ---
