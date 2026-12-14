@@ -1019,7 +1019,7 @@
     }
     function togglePlay() {
       if (state.starting) return;                    /* the voice is loading: a press now would skip the count-in */
-      state.stillHeld = false;                       /* the viewer's own press wins over a held stillness */
+      if (state.stillHeld) { state.stillHeld = false; emit("still", { still: false }); }   /* the viewer's own press wins over a held stillness, and says so */
       if (state.playing && state.waiting) {          /* "Ready": move on, keep running */
         state.waiting = false; state.waited = 0;
         if (!go(state.i + 1, false, true)) { complete(); return; }
@@ -1091,7 +1091,7 @@
     /* the host's transport verbs: each calls what the matching button or key calls */
     function command(name, arg) {
       if (name === "play") {
-        if (state.starting || state.playing) return state.starting;     /* a second "play" while the voice loads must not skip the count-in */
+        if (state.starting || state.playing) return false;     /* a second "play" while the voice loads must not skip the count-in, and did nothing */
         if (state.view === "overview" || state.view === "done") { beginTimed(); return true; }
         if (state.mode !== "timed") return false;
         togglePlay(); return true;
@@ -1107,7 +1107,10 @@
         return !!held;
       }
       if (state.view !== "step") return false;
-      if (name === "next") return advance(1, true) !== false;   /* false at the last step */
+      if (name === "next") {
+        if (state.playing && state.waiting && state.i >= stops.length - 1) { togglePlay(); return true; }   /* "Ready" on the last step: what its button does, so a host can finish the routine */
+        return advance(1, true) !== false;   /* false at the last step */
+      }
       if (name === "prev") { pressPrevious(); return true; }
       if (name === "goto") {
         var i = typeof arg === "number" ? arg : (typeof arg === "string" && /^[0-9]+$/.test(arg) ? Number(arg) : NaN);

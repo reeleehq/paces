@@ -274,3 +274,55 @@ def test_pause_holds_the_clip_and_resume_plays_it_again(site, page):
     page.wait_for_timeout(400)
     assert page.evaluate("!document.querySelector('video.media').paused")
 
+
+
+def _hold_voice_clips(page):
+    """Hold every voice-clip request until ``release()``: a start that is still loading."""
+    held = []
+    page.route("**/voice/*.mp3", lambda route: held.append(route))
+
+    def release():
+        for route in held:
+            route.continue_()
+        held.clear()
+
+    return held, release
+
+
+def test_a_start_that_is_loading_its_voice_answers_the_transport_verbs_without_skipping_the_count_in(
+    site, page
+):
+    held, release = _hold_voice_clips(page)
+    page.goto(site + "voiced/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("pacesFlow.state().ready")
+    page.get_by_role("button", name="Start").first.click()
+    page.wait_for_function("player.state.starting === true")
+    assert page.evaluate("pacesFlow.play()") is False  # it did nothing: the start is loading
+    assert page.evaluate("player.state.starting && !player.state.playing") is True
+    # Play pressed (not the host's verb) during the load does not skip the count-in either
+    page.keyboard.press("Space")
+    assert page.evaluate("player.state.starting && !player.state.playing") is True
+    # pause cancels the start; clips that arrive afterwards do not start it
+    assert page.evaluate("pacesFlow.pause()") is True
+    assert page.evaluate("player.state.view") == "overview"
+    release()
+    page.wait_for_timeout(800)
+    assert page.evaluate("player.state.playing") is False
+    # a new start after the clips have arrived runs with its count-in
+    page.get_by_role("button", name="Start").first.click()
+    page.wait_for_function("player.state.playing", timeout=15000)
+
+
+def test_next_and_goto_during_a_voice_load_do_not_start_the_run(site, page):
+    held, release = _hold_voice_clips(page)
+    page.goto(site + "voiced/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("pacesFlow.state().ready")
+    page.get_by_role("button", name="Start").first.click()
+    page.wait_for_function("player.state.starting === true")
+    page.evaluate("pacesFlow.goto(1)")
+    page.evaluate("pacesFlow.next()")
+    assert page.evaluate("player.state.playing") is False  # a move is not a start
+    release()
+    page.wait_for_function("player.state.playing", timeout=15000)  # the load finishing is
