@@ -272,3 +272,74 @@ def test_still_is_ignored_when_follow_is_off_and_released_when_a_source_leaves(s
     assert page.evaluate("player.state.playing") is False
     page.evaluate("h.unregister()")
     assert page.evaluate("player.state.playing") is True  # a source that leaves lets go
+
+
+def test_the_host_can_drive_the_transport_through_the_same_handlers_as_the_buttons(site, page):
+    page.goto(site + "plain/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("pacesFlow.state().ready")
+    state = page.evaluate("pacesFlow.state()")
+    assert state["commands"] == ["play", "pause", "next", "prev", "goto"]
+    assert page.evaluate("pacesFlow.next()") is False  # the overview has no step to move to
+    assert page.evaluate("pacesFlow.command('nope')") is False
+    page.evaluate("window.seen = []; ['play','step'].forEach(n => pacesFlow.on(n, d => seen.push(n)))")
+    assert page.evaluate("pacesFlow.play()") is True  # the Start button
+    page.wait_for_function("pacesFlow.state().playing", timeout=15000)
+    assert page.evaluate("pacesFlow.pause()") is True
+    assert page.evaluate("pacesFlow.state().playing") is False
+    assert page.evaluate("pacesFlow.next()") is True
+    assert page.evaluate("pacesFlow.state().step.index") == 1
+    assert page.evaluate("pacesFlow.prev()") is True
+    assert page.evaluate("pacesFlow.state().step.index") == 0
+    assert page.evaluate("pacesFlow.goto(99)") is False
+    assert page.evaluate("pacesFlow.command('goto', 1)") is True
+    assert page.evaluate("pacesFlow.state().step.index") == 1
+    names = page.evaluate("seen")
+    assert "play" in names and "step" in names  # the events a button press emits
+
+
+def test_pause_clears_a_held_stillness_and_bad_arguments_are_refused(site, page):
+    page.goto(site + "tap/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("pacesFlow.state().sources === 1")
+    assert page.evaluate("pacesFlow.pause()") is False  # nothing is running
+    for bad in ("''", "null", "' '", "[]", "-1", "1.5", "'0x1'", "99"):
+        assert page.evaluate(f"pacesFlow.goto({bad})") is False  # on the overview, and by value
+    page.evaluate("pacesFlow.play()")
+    page.wait_for_function("player.state.countIn <= 0 && player.state.playing", timeout=15000)
+    page.evaluate("pacesFlow.registerSource({id: 't'}).still(true)")
+    page.wait_for_function("pacesFlow.state().still === true")
+    assert page.evaluate("pacesFlow.pause()") is True
+    assert page.evaluate("pacesFlow.state().still") is False  # the hold is gone: a move does not resume it
+    assert page.evaluate("pacesFlow.goto('1')") is True and page.evaluate("pacesFlow.state().step.index") == 1
+    assert page.evaluate("pacesFlow.goto(1.5)") is False and page.evaluate("pacesFlow.goto('')") is False
+
+
+def test_commands_sent_before_the_player_is_ready_run_in_order_and_one_that_throws_stops_nothing(site, page):
+    page.add_init_script(
+        """
+        let hook, thrown = false;
+        const now = performance.now.bind(performance);
+        performance.now = () => { if (window.armed && !thrown) { thrown = true; throw new Error('boom'); } return now(); };
+        Object.defineProperty(window, 'pacesFlow', {
+          configurable: true,
+          get() { return hook; },
+          set(v) {
+            hook = v;
+            window.heard = [];
+            ['play', 'ready'].forEach(n => v.on(n, () => window.heard.push(n)));
+            window.armed = true;                      // the first performance.now() after this throws
+            window.queued = [v.play(), v.pause(), v.goto(1)];
+          }
+        });
+        """
+    )
+    errors = []
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.goto(site + "plain/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("window.heard && window.heard.includes('ready')")
+    assert page.evaluate("window.queued") == [True, True, True]  # kept, not outcomes
+    assert any("boom" in e for e in errors)  # the throw was logged, not swallowed silently
+    assert "Could not show" not in page.evaluate("document.body.innerText")  # and the player survived it
+    assert page.evaluate("pacesFlow.state().ready") is True and page.evaluate("pacesFlow.state().playing") is False

@@ -51,7 +51,14 @@
    * as a pace source (see docs/flow-player/HOSTS.md). It exists before the
    * player starts, so a script that loads early can register; calls made before
    * the player is ready are kept and applied when it is. */
-  var listeners = {}, registered = [], impl = null, sourceCount = 0, homeSpec = null;
+  var listeners = {}, registered = [], impl = null, sourceCount = 0, homeSpec = null, commandQueue = [];
+  /* the transport verbs a host may send; state().commands lists them so a generic input mapper can discover them */
+  var COMMANDS = ["play", "pause", "next", "prev", "goto"];
+  function send(name, arg) {
+    if (COMMANDS.indexOf(name) < 0) return false;
+    if (impl) return impl.command(name, arg);
+    commandQueue.push([name, arg]); return true;       /* before ready: kept, applied in order when the player is */
+  }
   function emit(name, data) {
     (listeners[name] || []).slice().forEach(function (cb) { try { cb(data); } catch (e) { if (window.console) console.error(e); } });
   }
@@ -65,6 +72,16 @@
       return function () { off(name, cb); };
     },
     off: off,
+    /* transport: the same handlers as the player's own buttons and keys, so a voice or gesture command behaves
+     * exactly like a tap and emits the same "play" and "step" events. Each returns whether it was accepted;
+     * a verb that does not apply to the current view (next on the overview) returns false. Sound needs a user
+     * gesture on some browsers: a command may start the count silently there until the viewer has pressed once. */
+    play: function () { return send("play"); },
+    pause: function () { return send("pause"); },
+    next: function () { return send("next"); },
+    prev: function () { return send("prev"); },
+    goto: function (index) { return send("goto", index); },
+    command: function (name, arg) { return send(String(name), arg); },
     /* where "back" goes: a host that frames the player (a list of routines) names it,
      * { href, label }; the link opens in the top window. Without it the player shows none. */
     home: function (spec) { homeSpec = spec && spec.href ? { href: String(spec.href), label: String(spec.label || "") } : null; if (impl) impl.home(homeSpec); },
@@ -975,17 +992,18 @@
       state.finished = true; state.playing = false; state.waiting = false; cancelAnimationFrame(raf);
       state.view = "done"; finishTone(); syncWakeLock(); render(); emit("play", { running: false, finished: true });
     }
+    var startGen = 0;                          /* a pause bumps it, so a start still loading does not run */
     function beginTimed() {
       if (state.starting || state.playing) return;
-      state.starting = true;
+      state.starting = true; var startToken = ++startGen;
       emit("starting", {});                  /* inside the press: a script may unlock its audio now */
       state.mode = "timed"; state.totalSeconds = 0;
       go(0, false, true); state.view = "step";
       ensureAudio();
-      var begin = function () { state.starting = false; if (state.playing) return; beginLeadIn(0, COUNT_IN_SECONDS); startPlaying(true); };
+      var begin = function () { if (startToken !== startGen) return; state.starting = false; if (state.playing) return; beginLeadIn(state.i, COUNT_IN_SECONDS); startPlaying(true); };
       if (voiceOn()) {                       /* the clips are decoded inside this press's audio context */
         status.textContent = S.voiceLoading;
-        withTimeout(loadVoice(), 6000).then(function () { status.textContent = ""; begin(); });
+        withTimeout(loadVoice(), 6000).then(function () { if (startToken === startGen) status.textContent = ""; begin(); });
       } else begin();
     }
     function startPlaying(keepCountIn) {
@@ -1001,6 +1019,7 @@
       state.paused = state.mode === "timed" && !state.finished; render(); applyMotion(false); emit("play", { running: false });
     }
     function togglePlay() {
+      if (state.starting) return;                    /* the voice is loading: a press now would skip the count-in */
       state.stillHeld = false;                       /* the viewer's own press wins over a held stillness */
       if (state.playing && state.waiting) {          /* "Ready": move on, keep running */
         state.waiting = false; state.waited = 0;
@@ -1064,11 +1083,39 @@
       var s = stops[state.i], v = mainVideo();
       var media = s ? C.listMedia(s.step)[0] : null;
       var kind = s ? C.stepKind(s) : null;
-      return { ready: true, view: state.view, mode: state.mode, running: state.playing && state.countIn <= 0 && !state.waiting, playing: state.playing, still: !!state.stillHeld,
+      return { ready: true, commands: COMMANDS.slice(), view: state.view, mode: state.mode, running: state.playing && state.countIn <= 0 && !state.waiting, playing: state.playing, still: !!state.stillHeld,
         step: s ? { id: s.step.id, title: s.step.name, kind: kind, reps: kind === "reps" ? Number(s.step.duration.value) : null, index: state.i, of: stops.length } : null,
         demoSecondsPerRep: (v && v._cycle) || (media && media.cycle) || null,
         unitSeconds: s ? C.unitSeconds(doc, s, cfg()) : null,
         sources: registered.length, follow: followOn(), pace: paceHeld ? { secondsPerRep: paceHeld.secondsPerRep, confidence: paceHeld.confidence } : null };
+    }
+    /* the host's transport verbs: each calls what the matching button or key calls */
+    function command(name, arg) {
+      if (name === "play") {
+        if (state.starting || state.playing) return state.starting;     /* a second "play" while the voice loads must not skip the count-in */
+        if (state.view === "overview" || state.view === "done") { beginTimed(); return true; }
+        if (state.mode !== "timed") return false;
+        togglePlay(); return true;
+      }
+      if (name === "pause") {
+        if (state.starting) {                  /* cancel a start that is loading its voice: back to where Start is */
+          startGen++; state.starting = false; if (state.playing) stopPlaying();
+          state.view = "overview"; status.textContent = ""; render(); emit("play", { running: false, cancelled: true }); return true;
+        }
+        var held = state.stillHeld;
+        if (held) { state.stillHeld = false; emit("still", { still: false }); }   /* the host's pause wins over a held stillness */
+        if (state.playing) { stopPlaying(); return true; }
+        return !!held;
+      }
+      if (state.view !== "step") return false;
+      if (name === "next") return advance(1, true) !== false;   /* false at the last step */
+      if (name === "prev") { pressPrevious(); return true; }
+      if (name === "goto") {
+        var i = typeof arg === "number" ? arg : (typeof arg === "string" && /^[0-9]+$/.test(arg) ? Number(arg) : NaN);
+        if (!isFinite(i) || i % 1 !== 0 || i < 0 || i >= stops.length) return false;
+        go(i, true); return true;
+      }
+      return false;
     }
     var stillBy = {};
     function applyStill() {
@@ -1082,6 +1129,7 @@
     function setFollow(on) { prefs.followSource = on; savePrefs(); if (followRow) followRow.box.checked = on; applyStill(); repaceNow(); emit("follow", { follow: followOn() }); }
     impl = {
       state: snapshot,
+      command: command,
       home: setHome,
       slot: function (group) { return group === "pace" ? paceSlot : soundSlot; },
       mount: function (h) {
@@ -1134,6 +1182,9 @@
 
     window.player = { advance: advance, go: go, state: state, stops: stops, spoken: spoken, prefs: prefs };
     render();
+    commandQueue.splice(0).forEach(function (c) {      /* in order, before "ready", each on its own: one that throws stops nothing */
+      try { command(c[0], c[1]); } catch (e) { if (window.console) console.error(e); }
+    });
     emit("ready", snapshot());
   }
 })();

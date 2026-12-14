@@ -34,6 +34,21 @@ A registered source adds one switch, **Follow me**, to the Pace group, on by def
 
 `handle.still(true)` tells the player the followed person has stopped; `handle.still(false)`, that they move again. While still, the count, the voice and the clip wait exactly as for a pause, and on `still(false)` they resume in step. It acts only while **Follow me** is on and a timed run is counting (not the count-in, not a learner-led wait), and a pause or play the viewer presses wins: it clears the hold. Several sources hold while any of them is still; a source that unregisters lets go. `pacesFlow.state().still` and the `still` event (`{still}`) report it. A host that wants to know whether the page offers it checks `typeof handle.still === "function"`. The interface `version` stays 1: this only adds a method.
 
+## Transport: play, pause, next, prev
+
+A host that drives the player from another input (voice, a gesture, a pedal, a remote) calls `pacesFlow.play()`, `pause()`, `next()`, `prev()` and `goto(index)` (a whole number from 0), or the one entry point `pacesFlow.command(name, arg)`. They call what the player's own buttons and keys call, so a command emits the same `play` and `step` events (`pacesFlow.state().commands` lists the names, for a generic input mapper). Each returns whether it did something:
+
+- `play`: the Start button on the overview or the done view (with its count-in), the Play button on a step; false in manual mode (there is no timed run to start) and while a learner-led step waits for "Ready" (use `next`); a second `play` while the voice is still loading changes nothing.
+- `pause`: stops a run, cancels a start that is loading its voice (back to the overview, with a `play` event `{running: false, cancelled: true}`; a viewer's own Play press during that load is ignored), and clears a held stillness (the host's pause wins, as the viewer's press does); false when nothing was running.
+- `next`, `prev`, `goto`: only on a step view, and `goto` only for an index in range; `next` on the last step is false (the Next button finishes the routine). `prev` is the player's own "start of this step, then the one before".
+
+Calls made before the player is ready are kept and applied, in order, just before `ready` is emitted (each on its own: one that throws is logged and the rest still run); they return true for "kept", not for the outcome. Some browsers only let sound start after a viewer gesture, so a `play` that no press led to may run the count without sound until the viewer has pressed Start or Play once. The interface `version` stays 1: this only adds methods and a `commands` field, as `still` did. A host checks `typeof pacesFlow.next === "function"`.
+
+```js
+// a keyboard layer, a foot pedal, or acture-live keywords all reduce to this
+pacesFlow.on("ready", () => spoken.on("next", () => pacesFlow.next()));
+```
+
 ## Extra switches
 
 `pacesFlow.home({href, label})` names where "back" goes (the list a host shows its routines in): the player puts a back link at the left of its top row, opened in the top window. Without it there is none. Call it any time; before the player is ready it is kept.
