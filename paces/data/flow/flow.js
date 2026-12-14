@@ -1000,10 +1000,10 @@
       state.mode = "timed"; state.totalSeconds = 0;
       go(0, false, true); state.view = "step";
       ensureAudio();
-      var begin = function () { if (startToken !== startGen) return; state.starting = false; if (state.playing) return; beginLeadIn(0, COUNT_IN_SECONDS); startPlaying(true); };
+      var begin = function () { if (startToken !== startGen) return; state.starting = false; if (state.playing) return; beginLeadIn(state.i, COUNT_IN_SECONDS); startPlaying(true); };
       if (voiceOn()) {                       /* the clips are decoded inside this press's audio context */
         status.textContent = S.voiceLoading;
-        withTimeout(loadVoice(), 6000).then(function () { status.textContent = ""; begin(); });
+        withTimeout(loadVoice(), 6000).then(function () { if (startToken === startGen) status.textContent = ""; begin(); });
       } else begin();
     }
     function startPlaying(keepCountIn) {
@@ -1019,6 +1019,7 @@
       state.paused = state.mode === "timed" && !state.finished; render(); applyMotion(false); emit("play", { running: false });
     }
     function togglePlay() {
+      if (state.starting) return;                    /* the voice is loading: a press now would skip the count-in */
       state.stillHeld = false;                       /* the viewer's own press wins over a held stillness */
       if (state.playing && state.waiting) {          /* "Ready": move on, keep running */
         state.waiting = false; state.waited = 0;
@@ -1098,7 +1099,8 @@
       }
       if (name === "pause") {
         if (state.starting) {                  /* cancel a start that is loading its voice: back to where Start is */
-          startGen++; state.starting = false; state.view = "overview"; status.textContent = ""; render(); return true;
+          startGen++; state.starting = false; if (state.playing) stopPlaying();
+          state.view = "overview"; status.textContent = ""; render(); emit("play", { running: false, cancelled: true }); return true;
         }
         var held = state.stillHeld;
         if (held) { state.stillHeld = false; emit("still", { still: false }); }   /* the host's pause wins over a held stillness */
