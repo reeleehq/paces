@@ -526,7 +526,9 @@ def _note_issues(note: "Note", path: str, source_ids: set[str]) -> list[str]:
     ):
         out.append(f"{path}/authority: applied means a teacher's or reference's rule")
     if note.authority == "drafted" and note.quote is not None and by != "agent":
-        out.append(f"{path}/authority: drafted means an agent's words, quoting no one else")
+        out.append(
+            f"{path}/authority: drafted means an agent's words, quoting no one else"
+        )
     if note.quote and note.quote.span and note.quote.span.source not in source_ids:
         out.append(f"{path}/quote/span: unknown source {note.quote.span.source!r}")
     return out
