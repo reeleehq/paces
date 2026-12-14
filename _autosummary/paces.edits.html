@@ -278,7 +278,7 @@ content silently is the failure this module exists to prevent.</p></li>
 <code class="docutils literal notranslate"><span class="pre">-N</span></code> suffix (<code class="xref py py-func docutils literal notranslate"><span class="pre">_repeat_ids()</span></code>): a repeat inserted earlier
 does not move a lock onto the wrong occurrence (paces#50).</p></li>
 </ol>
-<p>Notes are plain strings with no id, so an edit to <code class="docutils literal notranslate"><span class="pre">/notes/0</span></code> is matched by
+<p>Notes (a string, or a <code class="docutils literal notranslate"><span class="pre">Note</span></code>) have no id, so an edit to <code class="docutils literal notranslate"><span class="pre">/notes/0</span></code> is matched by
 position: lock the whole <code class="docutils literal notranslate"><span class="pre">/notes</span></code> list to protect them across a
 regeneration that reorders them.</p>
 <p>Edits made through <a class="reference internal" href="#paces.edits.apply_edits" title="paces.edits.apply_edits"><code class="xref py py-func docutils literal notranslate"><span class="pre">apply_edits()</span></code></a> are always locked, so “hand edit”
@@ -333,7 +333,7 @@ JSON without locks are, deliberately, not protected.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=2bfb35b6"></script>
+      <script src="../_static/documentation_options.js?v=c3e19674"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

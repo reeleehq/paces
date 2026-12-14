@@ -25,10 +25,12 @@ Design decisions, each argued in `docs/07-annotation-model.md`:
 
 ### Module Attributes
 
-| [`SCHEMA_VERSION`](#paces.model.SCHEMA_VERSION)   | additive — `StepDocument.notes`, `StepDocument.resources` and `Cue.label`, all optional with defaults; every 0.1.0 document is valid.   |
-|-------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| [`Slug`](#paces.model.Slug)             | Git-readable stable identifier — deliberately NOT a uuid4.                                                                              |
-| [`Decimal`](#paces.model.Decimal)          | Exact decimal number as a string ("231.3") — no float representation drift.                                                             |
+| [`SCHEMA_VERSION`](#paces.model.SCHEMA_VERSION)   | a note may be an object ([`Note`](#paces.model.Note)) saying whose words it is; plain-string notes keep their meaning.                    |
+|-------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`Slug`](#paces.model.Slug)             | Git-readable stable identifier — deliberately NOT a uuid4.                                                                                                          |
+| [`Decimal`](#paces.model.Decimal)          | Exact decimal number as a string ("231.3") — no float representation drift.                                                                                         |
+| [`QuoteBy`](#paces.model.QuoteBy)          | Whose words a quote is; the same four values the fleet's score format uses.                                                                                         |
+| [`Authority`](#paces.model.Authority)        | `said` (the quoted words, about this), `applied` (a quoted general rule applied to something its author did not name), `drafted` (written by an agent, to confirm). |
 
 ### Functions
 
@@ -49,6 +51,8 @@ Design decisions, each argued in `docs/07-annotation-model.md`:
 | [`Lock`](#paces.model.Lock)(\*, path, by, at[, was, reason])              | A human (or approved-AI) decision that regeneration MUST NOT overwrite.                                                                                                                                                                                                        |
 | [`Measure`](#paces.model.Measure)(\*, value, unit)                           | A duration in the DOMAIN's own unit — never seconds unless the domain's unit is seconds.                                                                                                                                                                                       |
 | [`MetricGrid`](#paces.model.MetricGrid)(\*, unit[, subdivisions, ...])          | How the domain unit relates to wall-clock time, when it does at all.                                                                                                                                                                                                           |
+| [`Note`](#paces.model.Note)(\*, text[, quote, authority, attrs])          | A document-level note that says whose words it is.                                                                                                                                                                                                                             |
+| [`NoteQuote`](#paces.model.NoteQuote)(\*, text[, by, span])                    | Verbatim words behind a note, whose they are, and (optionally) where they sit in a source.                                                                                                                                                                                     |
 | [`OpenQuestion`](#paces.model.OpenQuestion)(\*, id, text[, status, ...])          | The POC's `note` fields, promoted: uncertainty and its resolution are first-class content, not scratch.                                                                                                                                                                        |
 | [`Origin`](#paces.model.Origin)(\*[, annotationId, valueDigest, ...])       | Back-reference into the evidence layer: why this node says what it says, and what a regeneration may replace.                                                                                                                                                                  |
 | [`Resource`](#paces.model.Resource)(\*, id, name[, kind, quantity, ...])      | One thing the routine needs (an item, a tool, a space, an ingredient).                                                                                                                                                                                                         |
@@ -80,6 +84,17 @@ which stay in step: both are keyed by the same span address.
 #### model_config *: [ClassVar](https://docs.python.org/3/library/typing.html#typing.ClassVar)[ConfigDict]* *= {'alias_generator': <function to_camel>, 'extra': 'forbid', 'populate_by_name': True}*
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
+### paces.model.Authority
+
+`said` (the quoted words, about this),
+`applied` (a quoted general rule applied to something its author did not name),
+`drafted` (written by an agent, to confirm). The same three the fleet’s score format uses.
+
+* **Type:**
+  How a note relates to the words behind it
+
+alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘said’, ‘applied’, ‘drafted’]
 
 ### *class* paces.model.Cue(\*, id, kind, text, anchor, duration=None, source=None, atS=None, label=None, attrs=<factory>)
 
@@ -136,6 +151,32 @@ discouraged: a zero tempo makes every duration infinite and every
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
+### *class* paces.model.Note(\*, text, quote=None, authority=None, attrs=<factory>)
+
+Bases: `_Base`
+
+A document-level note that says whose words it is.
+
+A plain string note is the document’s own words; a `Note` adds the `quote`
+behind it (with `quote.by`: who said it) and `authority`, so a renderer can label
+it (“Your coach”) the way it labels a cue (paces#112). `attrs` is the open bag.
+
+#### model_config *: [ClassVar](https://docs.python.org/3/library/typing.html#typing.ClassVar)[ConfigDict]* *= {'alias_generator': <function to_camel>, 'extra': 'forbid', 'populate_by_name': True}*
+
+Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
+### *class* paces.model.NoteQuote(, text, by=None, span=None)
+
+Bases: `_Base`
+
+Verbatim words behind a note, whose they are, and (optionally) where they sit in
+a source. The same shape as a score’s quote (`span` here is a paces
+[`SourceSpan`](#paces.model.SourceSpan); a locator into written text is a later, additive step).
+
+#### model_config *: [ClassVar](https://docs.python.org/3/library/typing.html#typing.ClassVar)[ConfigDict]* *= {'alias_generator': <function to_camel>, 'extra': 'forbid', 'populate_by_name': True}*
+
+Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
 ### *class* paces.model.OpenQuestion(\*, id, text, status='open', resolution=None, evidence=<factory>)
 
 Bases: `_Base`
@@ -158,6 +199,12 @@ and what a regeneration may replace.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
+### paces.model.QuoteBy
+
+Whose words a quote is; the same four values the fleet’s score format uses.
+
+alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘teacher’, ‘reference’, ‘learner’, ‘agent’]
+
 ### *class* paces.model.Resource(, id, name, kind='item', quantity=None, optional=False, note=None)
 
 Bases: `_Base`
@@ -173,13 +220,16 @@ second number format.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### paces.model.SCHEMA_VERSION *= '0.2.0'*
+### paces.model.SCHEMA_VERSION *= '0.3.0'*
 
-additive — `StepDocument.notes`, `StepDocument.resources`
+a note may be an object ([`Note`](#paces.model.Note)) saying whose words it is;
+plain-string notes keep their meaning. Additive for writers, but a 0.2.0 reader
+(schema or player) sees a note that is no longer always a string.
+0.2.0 (paces#75): additive — `StepDocument.notes`, `StepDocument.resources`
 and `Cue.label`, all optional with defaults; every 0.1.0 document is valid.
 
 * **Type:**
-  0.2.0 (paces#75)
+  0.3.0 (paces#112)
 
 ### paces.model.Slug
 
@@ -226,7 +276,7 @@ sub-steps — structure, where the original hand-wrote a display override).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.model.StepDocument(\*, kind='StepDocument', schemaVersion='0.2.0', id, title, lang='en', domain='generic', metric=None, sources=<factory>, steps=<factory>, cues=<factory>, resources=<factory>, notes=<factory>, questions=<factory>, credits=None, locks=<factory>, attrs=<factory>)
+### *class* paces.model.StepDocument(\*, kind='StepDocument', schemaVersion='0.3.0', id, title, lang='en', domain='generic', metric=None, sources=<factory>, steps=<factory>, cues=<factory>, resources=<factory>, notes=<factory>, questions=<factory>, credits=None, locks=<factory>, attrs=<factory>)
 
 Bases: `_Base`
 

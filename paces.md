@@ -1,4 +1,4 @@
-> built 2026-12-05 00:04 UTC from d32c8b3 (main) · paces 0.0.57. Details: build_info.json
+> built 2026-12-14 02:15 UTC from b12521a (main) · paces 0.0.58. Details: build_info.json
 
 # index.html.md
 
@@ -1207,7 +1207,7 @@ The rules, in order of authority:
    `-N` suffix (`_repeat_ids()`): a repeat inserted earlier
    does not move a lock onto the wrong occurrence (paces#50).
 
-Notes are plain strings with no id, so an edit to `/notes/0` is matched by
+Notes (a string, or a `Note`) have no id, so an edit to `/notes/0` is matched by
 position: lock the whole `/notes` list to protect them across a
 regeneration that reorders them.
 
@@ -1366,6 +1366,7 @@ html = render_html(doc)
 | [`Cue`](_autosummary/paces.html.md#paces.Cue)(\*, id, kind, text, anchor[, duration, ...])     | A landmark the learner can hear or watch for (a lyric, a count, ...).                                                                                                                                                                                                          |
 | [`Anchor`](_autosummary/paces.html.md#paces.Anchor)(\*, step[, offset])                           | Where a cue attaches: a step, plus an optional relative offset in the domain unit.                                                                                                                                                                                             |
 | [`OpenQuestion`](_autosummary/paces.html.md#paces.OpenQuestion)(\*, id, text[, status, ...])            | The POC's `note` fields, promoted: uncertainty and its resolution are first-class content, not scratch.                                                                                                                                                                        |
+| [`Note`](_autosummary/paces.html.md#paces.Note)(\*, text[, quote, authority, attrs])            | A document-level note that says whose words it is.                                                                                                                                                                                                                             |
 | [`Lock`](_autosummary/paces.html.md#paces.Lock)(\*, path, by, at[, was, reason])                | A human (or approved-AI) decision that regeneration MUST NOT overwrite.                                                                                                                                                                                                        |
 | [`Origin`](_autosummary/paces.html.md#paces.Origin)(\*[, annotationId, valueDigest, ...])         | Back-reference into the evidence layer: why this node says what it says, and what a regeneration may replace.                                                                                                                                                                  |
 | [`Segmentation`](_autosummary/paces.html.md#paces.Segmentation)(\*[, steps, boundaries, unit, ...])     | What every segmenter returns.                                                                                                                                                                                                                                                  |
@@ -1501,6 +1502,20 @@ discouraged: a zero tempo makes every duration infinite and every
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
+### *class* paces.Note(\*, text, quote=None, authority=None, attrs=<factory>)
+
+Bases: `_Base`
+
+A document-level note that says whose words it is.
+
+A plain string note is the document’s own words; a `Note` adds the `quote`
+behind it (with `quote.by`: who said it) and `authority`, so a renderer can label
+it (“Your coach”) the way it labels a cue (paces#112). `attrs` is the open bag.
+
+#### model_config *: [ClassVar](https://docs.python.org/3/library/typing.html#typing.ClassVar)[ConfigDict]* *= {'alias_generator': <function to_camel>, 'extra': 'forbid', 'populate_by_name': True}*
+
+Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
 ### *class* paces.OpenQuestion(\*, id, text, status='open', resolution=None, evidence=<factory>)
 
 Bases: `_Base`
@@ -1582,7 +1597,7 @@ sub-steps — structure, where the original hand-wrote a display override).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.StepDocument(\*, kind='StepDocument', schemaVersion='0.2.0', id, title, lang='en', domain='generic', metric=None, sources=<factory>, steps=<factory>, cues=<factory>, resources=<factory>, notes=<factory>, questions=<factory>, credits=None, locks=<factory>, attrs=<factory>)
+### *class* paces.StepDocument(\*, kind='StepDocument', schemaVersion='0.3.0', id, title, lang='en', domain='generic', metric=None, sources=<factory>, steps=<factory>, cues=<factory>, resources=<factory>, notes=<factory>, questions=<factory>, credits=None, locks=<factory>, attrs=<factory>)
 
 Bases: `_Base`
 
@@ -1740,7 +1755,7 @@ The rules, in order of authority:
    `-N` suffix (`_repeat_ids()`): a repeat inserted earlier
    does not move a lock onto the wrong occurrence (paces#50).
 
-Notes are plain strings with no id, so an edit to `/notes/0` is matched by
+Notes (a string, or a `Note`) have no id, so an edit to `/notes/0` is matched by
 position: lock the whole `/notes` list to protect them across a
 regeneration that reorders them.
 
@@ -2308,10 +2323,12 @@ Design decisions, each argued in `docs/07-annotation-model.md`:
 
 ### Module Attributes
 
-| [`SCHEMA_VERSION`](_autosummary/paces.model.html.md#paces.model.SCHEMA_VERSION)   | additive — `StepDocument.notes`, `StepDocument.resources` and `Cue.label`, all optional with defaults; every 0.1.0 document is valid.   |
-|-------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
-| [`Slug`](_autosummary/paces.model.html.md#paces.model.Slug)             | Git-readable stable identifier — deliberately NOT a uuid4.                                                                              |
-| [`Decimal`](_autosummary/paces.model.html.md#paces.model.Decimal)          | Exact decimal number as a string ("231.3") — no float representation drift.                                                             |
+| [`SCHEMA_VERSION`](_autosummary/paces.model.html.md#paces.model.SCHEMA_VERSION)   | a note may be an object ([`Note`](_autosummary/paces.model.html.md#paces.model.Note)) saying whose words it is; plain-string notes keep their meaning.                    |
+|-------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`Slug`](_autosummary/paces.model.html.md#paces.model.Slug)             | Git-readable stable identifier — deliberately NOT a uuid4.                                                                                                          |
+| [`Decimal`](_autosummary/paces.model.html.md#paces.model.Decimal)          | Exact decimal number as a string ("231.3") — no float representation drift.                                                                                         |
+| [`QuoteBy`](_autosummary/paces.model.html.md#paces.model.QuoteBy)          | Whose words a quote is; the same four values the fleet's score format uses.                                                                                         |
+| [`Authority`](_autosummary/paces.model.html.md#paces.model.Authority)        | `said` (the quoted words, about this), `applied` (a quoted general rule applied to something its author did not name), `drafted` (written by an agent, to confirm). |
 
 ### Functions
 
@@ -2332,6 +2349,8 @@ Design decisions, each argued in `docs/07-annotation-model.md`:
 | [`Lock`](_autosummary/paces.model.html.md#paces.model.Lock)(\*, path, by, at[, was, reason])              | A human (or approved-AI) decision that regeneration MUST NOT overwrite.                                                                                                                                                                                                        |
 | [`Measure`](_autosummary/paces.model.html.md#paces.model.Measure)(\*, value, unit)                           | A duration in the DOMAIN's own unit — never seconds unless the domain's unit is seconds.                                                                                                                                                                                       |
 | [`MetricGrid`](_autosummary/paces.model.html.md#paces.model.MetricGrid)(\*, unit[, subdivisions, ...])          | How the domain unit relates to wall-clock time, when it does at all.                                                                                                                                                                                                           |
+| [`Note`](_autosummary/paces.model.html.md#paces.model.Note)(\*, text[, quote, authority, attrs])          | A document-level note that says whose words it is.                                                                                                                                                                                                                             |
+| [`NoteQuote`](_autosummary/paces.model.html.md#paces.model.NoteQuote)(\*, text[, by, span])                    | Verbatim words behind a note, whose they are, and (optionally) where they sit in a source.                                                                                                                                                                                     |
 | [`OpenQuestion`](_autosummary/paces.model.html.md#paces.model.OpenQuestion)(\*, id, text[, status, ...])          | The POC's `note` fields, promoted: uncertainty and its resolution are first-class content, not scratch.                                                                                                                                                                        |
 | [`Origin`](_autosummary/paces.model.html.md#paces.model.Origin)(\*[, annotationId, valueDigest, ...])       | Back-reference into the evidence layer: why this node says what it says, and what a regeneration may replace.                                                                                                                                                                  |
 | [`Resource`](_autosummary/paces.model.html.md#paces.model.Resource)(\*, id, name[, kind, quantity, ...])      | One thing the routine needs (an item, a tool, a space, an ingredient).                                                                                                                                                                                                         |
@@ -2363,6 +2382,17 @@ which stay in step: both are keyed by the same span address.
 #### model_config *: [ClassVar](https://docs.python.org/3/library/typing.html#typing.ClassVar)[ConfigDict]* *= {'alias_generator': <function to_camel>, 'extra': 'forbid', 'populate_by_name': True}*
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
+### paces.model.Authority
+
+`said` (the quoted words, about this),
+`applied` (a quoted general rule applied to something its author did not name),
+`drafted` (written by an agent, to confirm). The same three the fleet’s score format uses.
+
+* **Type:**
+  How a note relates to the words behind it
+
+alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘said’, ‘applied’, ‘drafted’]
 
 ### *class* paces.model.Cue(\*, id, kind, text, anchor, duration=None, source=None, atS=None, label=None, attrs=<factory>)
 
@@ -2419,6 +2449,32 @@ discouraged: a zero tempo makes every duration infinite and every
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
+### *class* paces.model.Note(\*, text, quote=None, authority=None, attrs=<factory>)
+
+Bases: `_Base`
+
+A document-level note that says whose words it is.
+
+A plain string note is the document’s own words; a `Note` adds the `quote`
+behind it (with `quote.by`: who said it) and `authority`, so a renderer can label
+it (“Your coach”) the way it labels a cue (paces#112). `attrs` is the open bag.
+
+#### model_config *: [ClassVar](https://docs.python.org/3/library/typing.html#typing.ClassVar)[ConfigDict]* *= {'alias_generator': <function to_camel>, 'extra': 'forbid', 'populate_by_name': True}*
+
+Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
+### *class* paces.model.NoteQuote(, text, by=None, span=None)
+
+Bases: `_Base`
+
+Verbatim words behind a note, whose they are, and (optionally) where they sit in
+a source. The same shape as a score’s quote (`span` here is a paces
+[`SourceSpan`](_autosummary/paces.model.html.md#paces.model.SourceSpan); a locator into written text is a later, additive step).
+
+#### model_config *: [ClassVar](https://docs.python.org/3/library/typing.html#typing.ClassVar)[ConfigDict]* *= {'alias_generator': <function to_camel>, 'extra': 'forbid', 'populate_by_name': True}*
+
+Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
 ### *class* paces.model.OpenQuestion(\*, id, text, status='open', resolution=None, evidence=<factory>)
 
 Bases: `_Base`
@@ -2441,6 +2497,12 @@ and what a regeneration may replace.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
+### paces.model.QuoteBy
+
+Whose words a quote is; the same four values the fleet’s score format uses.
+
+alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘teacher’, ‘reference’, ‘learner’, ‘agent’]
+
 ### *class* paces.model.Resource(, id, name, kind='item', quantity=None, optional=False, note=None)
 
 Bases: `_Base`
@@ -2456,13 +2518,16 @@ second number format.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### paces.model.SCHEMA_VERSION *= '0.2.0'*
+### paces.model.SCHEMA_VERSION *= '0.3.0'*
 
-additive — `StepDocument.notes`, `StepDocument.resources`
+a note may be an object ([`Note`](_autosummary/paces.model.html.md#paces.model.Note)) saying whose words it is;
+plain-string notes keep their meaning. Additive for writers, but a 0.2.0 reader
+(schema or player) sees a note that is no longer always a string.
+0.2.0 (paces#75): additive — `StepDocument.notes`, `StepDocument.resources`
 and `Cue.label`, all optional with defaults; every 0.1.0 document is valid.
 
 * **Type:**
-  0.2.0 (paces#75)
+  0.3.0 (paces#112)
 
 ### paces.model.Slug
 
@@ -2509,7 +2574,7 @@ sub-steps — structure, where the original hand-wrote a display override).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.model.StepDocument(\*, kind='StepDocument', schemaVersion='0.2.0', id, title, lang='en', domain='generic', metric=None, sources=<factory>, steps=<factory>, cues=<factory>, resources=<factory>, notes=<factory>, questions=<factory>, credits=None, locks=<factory>, attrs=<factory>)
+### *class* paces.model.StepDocument(\*, kind='StepDocument', schemaVersion='0.3.0', id, title, lang='en', domain='generic', metric=None, sources=<factory>, steps=<factory>, cues=<factory>, resources=<factory>, notes=<factory>, questions=<factory>, credits=None, locks=<factory>, attrs=<factory>)
 
 Bases: `_Base`
 
@@ -3846,18 +3911,20 @@ every cue anchored to a step (the player decides which are spoken, and when).
 
 # About this build
 
-This documentation was built on **2026-12-05 00:04 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/d32c8b3699798648edbf813217fb9ed5befe5c06"><code>d32c8b3</code></a> on branch <code>main</code>, for **paces 0.0.57** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 02:15 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/b12521a6ad68e6ef4d7c39180f5f4a76e5bb1cd6"><code>b12521a</code></a> on branch <code>main</code>, for **paces 0.0.58** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.58) is ahead of the latest release on PyPI (0.0.57): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/d32c8b3699798648edbf813217fb9ed5befe5c06"><code>d32c8b3699798648edbf813217fb9ed5befe5c06</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/b12521a6ad68e6ef4d7c39180f5f4a76e5bb1cd6"><code>b12521a6ad68e6ef4d7c39180f5f4a76e5bb1cd6</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.57</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.58</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -3866,9 +3933,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/47451147806">47451147806</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/49196842327">49196842327</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>81b740bd79cb057ca61ea9935fc8ff0b02181317</code> (in the history of the built commit) |
+| Event commit | <code>408adcb642c4e3a16ddc11dc68d0818201e13498</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -3893,13 +3960,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.57/">0.0.57</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/paces/0.0.57/">0.0.57</a>, older than the documented version (0.0.58).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout d32c8b3699798648edbf813217fb9ed5befe5c06
+git checkout b12521a6ad68e6ef4d7c39180f5f4a76e5bb1cd6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -41,6 +41,7 @@
       Cue
       Anchor
       OpenQuestion
+      Note
       Lock
       Origin
       Segmentation

@@ -66,6 +66,7 @@ html = render_html(doc)
 | [`Cue`](#paces.Cue)(\*, id, kind, text, anchor[, duration, ...])     | A landmark the learner can hear or watch for (a lyric, a count, ...).                                                                                                                                                                                                          |
 | [`Anchor`](#paces.Anchor)(\*, step[, offset])                           | Where a cue attaches: a step, plus an optional relative offset in the domain unit.                                                                                                                                                                                             |
 | [`OpenQuestion`](#paces.OpenQuestion)(\*, id, text[, status, ...])            | The POC's `note` fields, promoted: uncertainty and its resolution are first-class content, not scratch.                                                                                                                                                                        |
+| [`Note`](#paces.Note)(\*, text[, quote, authority, attrs])            | A document-level note that says whose words it is.                                                                                                                                                                                                                             |
 | [`Lock`](#paces.Lock)(\*, path, by, at[, was, reason])                | A human (or approved-AI) decision that regeneration MUST NOT overwrite.                                                                                                                                                                                                        |
 | [`Origin`](#paces.Origin)(\*[, annotationId, valueDigest, ...])         | Back-reference into the evidence layer: why this node says what it says, and what a regeneration may replace.                                                                                                                                                                  |
 | [`Segmentation`](#paces.Segmentation)(\*[, steps, boundaries, unit, ...])     | What every segmenter returns.                                                                                                                                                                                                                                                  |
@@ -201,6 +202,20 @@ discouraged: a zero tempo makes every duration infinite and every
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
+### *class* paces.Note(\*, text, quote=None, authority=None, attrs=<factory>)
+
+Bases: `_Base`
+
+A document-level note that says whose words it is.
+
+A plain string note is the document’s own words; a `Note` adds the `quote`
+behind it (with `quote.by`: who said it) and `authority`, so a renderer can label
+it (“Your coach”) the way it labels a cue (paces#112). `attrs` is the open bag.
+
+#### model_config *: [ClassVar](https://docs.python.org/3/library/typing.html#typing.ClassVar)[ConfigDict]* *= {'alias_generator': <function to_camel>, 'extra': 'forbid', 'populate_by_name': True}*
+
+Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
 ### *class* paces.OpenQuestion(\*, id, text, status='open', resolution=None, evidence=<factory>)
 
 Bases: `_Base`
@@ -282,7 +297,7 @@ sub-steps — structure, where the original hand-wrote a display override).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.StepDocument(\*, kind='StepDocument', schemaVersion='0.2.0', id, title, lang='en', domain='generic', metric=None, sources=<factory>, steps=<factory>, cues=<factory>, resources=<factory>, notes=<factory>, questions=<factory>, credits=None, locks=<factory>, attrs=<factory>)
+### *class* paces.StepDocument(\*, kind='StepDocument', schemaVersion='0.3.0', id, title, lang='en', domain='generic', metric=None, sources=<factory>, steps=<factory>, cues=<factory>, resources=<factory>, notes=<factory>, questions=<factory>, credits=None, locks=<factory>, attrs=<factory>)
 
 Bases: `_Base`
 
@@ -440,7 +455,7 @@ The rules, in order of authority:
    `-N` suffix (`_repeat_ids()`): a repeat inserted earlier
    does not move a lock onto the wrong occurrence (paces#50).
 
-Notes are plain strings with no id, so an edit to `/notes/0` is matched by
+Notes (a string, or a `Note`) have no id, so an edit to `/notes/0` is matched by
 position: lock the whole `/notes` list to protect them across a
 regeneration that reorders them.
 

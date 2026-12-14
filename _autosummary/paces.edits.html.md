@@ -115,7 +115,7 @@ The rules, in order of authority:
    `-N` suffix (`_repeat_ids()`): a repeat inserted earlier
    does not move a lock onto the wrong occurrence (paces#50).
 
-Notes are plain strings with no id, so an edit to `/notes/0` is matched by
+Notes (a string, or a `Note`) have no id, so an edit to `/notes/0` is matched by
 position: lock the whole `/notes` list to protect them across a
 regeneration that reorders them.
 

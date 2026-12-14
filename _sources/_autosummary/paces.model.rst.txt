@@ -11,6 +11,8 @@ paces.model
       SCHEMA_VERSION
       Slug
       Decimal
+      QuoteBy
+      Authority
    
    .. rubric:: Functions
 
@@ -33,6 +35,8 @@ paces.model
       Lock
       Measure
       MetricGrid
+      Note
+      NoteQuote
       OpenQuestion
       Origin
       Resource

@@ -880,7 +880,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="737"><span class="sd">       ``-N`` suffix (:func:`_repeat_ids`): a repeat inserted earlier</span>
 </span><span data-line="738"><span class="sd">       does not move a lock onto the wrong occurrence (paces#50).</span>
 </span><span data-line="739">
-</span><span data-line="740"><span class="sd">    Notes are plain strings with no id, so an edit to ``/notes/0`` is matched by</span>
+</span><span data-line="740"><span class="sd">    Notes (a string, or a ``Note``) have no id, so an edit to ``/notes/0`` is matched by</span>
 </span><span data-line="741"><span class="sd">    position: lock the whole ``/notes`` list to protect them across a</span>
 </span><span data-line="742"><span class="sd">    regeneration that reorders them.</span>
 </span><span data-line="743">
@@ -899,7 +899,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="756">    <span class="n">out</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_merge_steps</span><span class="p">(</span><span class="n">committed_dump</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="s2">"steps"</span><span class="p">])</span>
 </span><span data-line="757">    <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"cues"</span><span class="p">,</span> <span class="s2">"questions"</span><span class="p">,</span> <span class="s2">"sources"</span><span class="p">,</span> <span class="s2">"resources"</span><span class="p">):</span>
 </span><span data-line="758">        <span class="n">out</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">_union_by_id</span><span class="p">(</span><span class="n">committed_dump</span><span class="p">[</span><span class="n">key</span><span class="p">],</span> <span class="n">out</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
-</span><span data-line="759">    <span class="c1"># notes are plain strings with no id: analysis never writes them, so a</span>
+</span><span data-line="759">    <span class="c1"># notes have no id: analysis never writes them, so a</span>
 </span><span data-line="760">    <span class="c1"># regeneration that has none keeps the committed ones</span>
 </span><span data-line="761">    <span class="k">if</span> <span class="ow">not</span> <span class="n">out</span><span class="p">[</span><span class="s2">"notes"</span><span class="p">]:</span>
 </span><span data-line="762">        <span class="n">out</span><span class="p">[</span><span class="s2">"notes"</span><span class="p">]</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">committed_dump</span><span class="p">[</span><span class="s2">"notes"</span><span class="p">])</span>
@@ -936,7 +936,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=2bfb35b6"></script>
+      <script src="../../_static/documentation_options.js?v=c3e19674"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
