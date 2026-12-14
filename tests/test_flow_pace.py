@@ -383,4 +383,5 @@ def test_play_during_a_held_stillness_says_the_hold_is_gone(site, page):
     page.evaluate("window.seen = []; ['still','play'].forEach(n => pacesFlow.on(n, d => seen.push([n, d])))")
     got = page.evaluate("pacesFlow.play()")  # the viewer's press, through the host
     assert page.evaluate("pacesFlow.state().still") is False
-    assert ["still", {"still": False}] in page.evaluate("seen")
+    assert got is True
+    assert [e for e in page.evaluate("seen") if e[0] == "still"] == [["still", {"still": False}]]  # once
