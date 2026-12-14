@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-14T02:15:51Z",
+  "built_at": "2026-12-14T02:52:18Z",
   "package": {
     "name": "paces",
-    "version": "0.0.58",
+    "version": "0.0.59",
     "display_name": "paces",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "b12521a6ad68e6ef4d7c39180f5f4a76e5bb1cd6",
-    "short_commit": "b12521a",
+    "commit": "6340fe6bb17f50bbb0bf2a2c108aa58e8e0e49f7",
+    "short_commit": "6340fe6",
     "branch": "main",
     "tags": [
-      "0.0.58"
+      "0.0.59"
     ],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/paces",
-    "commit_url": "https://github.com/reeleehq/paces/commit/b12521a6ad68e6ef4d7c39180f5f4a76e5bb1cd6",
+    "commit_url": "https://github.com/reeleehq/paces/commit/6340fe6bb17f50bbb0bf2a2c108aa58e8e0e49f7",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/paces",
-    "sha": "408adcb642c4e3a16ddc11dc68d0818201e13498",
+    "sha": "a919f799a95d98b9c4d52a15a72bdd13f42b5d4f",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "49196842327",
-    "run_url": "https://github.com/reeleehq/paces/actions/runs/49196842327",
+    "run_id": "49200934888",
+    "run_url": "https://github.com/reeleehq/paces/actions/runs/49200934888",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -62,16 +62,14 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.57",
-    "relation": "ahead",
+    "latest": "0.0.59",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout b12521a6ad68e6ef4d7c39180f5f4a76e5bb1cd6\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout 6340fe6bb17f50bbb0bf2a2c108aa58e8e0e49f7\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.58) is ahead of the latest release on PyPI (0.0.57): these docs describe unreleased code."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }
