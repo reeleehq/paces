@@ -34,6 +34,7 @@
   "needs": "What you need",
   "notes": "Notes",
   "noteDrafted": "Drafted",
+  "noteApplied": "{who}, general rule",
   "noteBy": { "teacher": "Your coach", "reference": "Reference", "learner": "You", "agent": "Drafted" },
   "caution": "Careful",
   "sources": "Sources",

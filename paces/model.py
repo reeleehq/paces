@@ -33,8 +33,9 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
 
-#: 0.3.0 (paces#112): additive — a note may be an object (:class:`Note`) saying whose
-#: words it is; plain-string notes keep their meaning.
+#: 0.3.0 (paces#112): a note may be an object (:class:`Note`) saying whose words it is;
+#: plain-string notes keep their meaning. Additive for writers, but a 0.2.0 reader
+#: (schema or player) sees a note that is no longer always a string.
 #: 0.2.0 (paces#75): additive — ``StepDocument.notes``, ``StepDocument.resources``
 #: and ``Cue.label``, all optional with defaults; every 0.1.0 document is valid.
 SCHEMA_VERSION = "0.3.0"
@@ -513,6 +514,24 @@ def _scan_floats(node: Any, path: str, *, key: str | None = None) -> list[str]:
     return []
 
 
+def _note_issues(note: "Note", path: str, source_ids: set[str]) -> list[str]:
+    """A note's ``authority`` must fit its ``quote`` (the rules a score applies to its
+    notes), and a quote's span must point at a source the document has."""
+    by = note.quote.by if note.quote else None
+    out: list[str] = []
+    if note.authority == "said" and (note.quote is None or by == "agent"):
+        out.append(f"{path}/authority: said means a quote not by an agent")
+    if note.authority == "applied" and (
+        note.quote is None or by not in ("teacher", "reference")
+    ):
+        out.append(f"{path}/authority: applied means a teacher's or reference's rule")
+    if note.authority == "drafted" and note.quote is not None and by != "agent":
+        out.append(f"{path}/authority: drafted means an agent's words, quoting no one else")
+    if note.quote and note.quote.span and note.quote.span.source not in source_ids:
+        out.append(f"{path}/quote/span: unknown source {note.quote.span.source!r}")
+    return out
+
+
 def validate_document(doc: StepDocument) -> list[str]:
     """Semantic checks beyond the schema. Returns human-readable issues
     (empty list = clean); never raises.
@@ -568,6 +587,10 @@ def validate_document(doc: StepDocument) -> list[str]:
 
     for step in doc.steps:
         _walk(step, f"/steps/{step.id}")
+    for i, note in enumerate(doc.notes):
+        if isinstance(note, str):
+            continue
+        issues.extend(_note_issues(note, f"/notes/{i}", source_ids))
     for cue in doc.cues:
         if cue.anchor.step not in step_ids:
             issues.append(f"/cues/{cue.id}: anchor step {cue.anchor.step!r} not found")

@@ -44,6 +44,7 @@ DEFAULT_STRINGS = {
     "needs": "What you need",
     "notes": "Notes",
     "noteDrafted": "Drafted",
+    "noteApplied": "{who}, general rule",
     "noteBy": {
         "teacher": "Your coach",
         "reference": "Reference",
@@ -270,11 +271,16 @@ def _cue_label(cue) -> str:
 
 def _note_label(note, strings: dict) -> str:
     """Whose words a note is, from the strings table: ``noteBy`` by speaker, with
-    ``noteDrafted`` for an agent's draft (the distinction paces#112 is about)."""
+    ``noteDrafted`` for an agent's draft and ``noteApplied`` ("{who}, general rule")
+    for a rule applied to something its author did not name (paces#112)."""
     if note.authority == "drafted":
         return strings.get("noteDrafted", "")
+    by_table = strings.get("noteBy")
     who = note.quote.by if note.quote else None
-    return (strings.get("noteBy") or {}).get(who, "") if who else ""
+    name = by_table.get(who, "") if isinstance(by_table, Mapping) and who else ""
+    if name and note.authority == "applied":
+        return str(strings.get("noteApplied", "{who}")).replace("{who}", name)
+    return name
 
 
 def _note_html(note, strings: dict) -> str:

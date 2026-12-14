@@ -511,6 +511,19 @@ class Step(_Base):
     ] = {}  # namespaced: attrs["render.web"] = {"fig":"soleil", "hue":48}
 
 
+class NoteQuote(_Base):  # 0.3.0 (paces#112): the words behind a note
+    text: str
+    by: Literal["teacher", "reference", "learner", "agent"] | None = None
+    span: SourceSpan | None = None
+
+
+class Note(_Base):  # a note is a str (the document's own words) or this
+    text: str
+    quote: NoteQuote | None = None
+    authority: Literal["said", "applied", "drafted"] | None = None  # fits the quote
+    attrs: dict[str, Any] = {}
+
+
 class OpenQuestion(_Base):
     """The POC's `note` fields, promoted. Uncertainty is content."""
 
