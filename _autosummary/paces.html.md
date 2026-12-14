@@ -447,17 +447,19 @@ The rules, in order of authority:
    wins per key.
 3. Committed-only steps survive when protected (locks in their subtree or
    a `user:` origin); unprotected ones are superseded analysis output.
-4. Cues, questions, sources and resources are unioned by id (and committed
-   `notes` survive a regeneration that has none) (fresh wins on shared
-   ids) — analysis rarely regenerates them, and dropping committed
-   content silently is the failure this module exists to prevent.
+4. Cues, questions, sources and resources are unioned by id (fresh wins on shared
+   ids) — analysis rarely regenerates them, and dropping committed content
+   silently is the failure this module exists to prevent. `notes` follow
+   `_merge_notes()`.
 5. Repeated steps are matched by name and time, not by their generated
    `-N` suffix (`_repeat_ids()`): a repeat inserted earlier
    does not move a lock onto the wrong occurrence (paces#50).
 
-Notes (a string, or a `Note`) have no id, so an edit to `/notes/0` is matched by
-position: lock the whole `/notes` list to protect them across a
-regeneration that reorders them.
+Notes (a string, or a `Note`) have no id, so a lock on `/notes/0` keeps that
+note at its place; lock the whole `/notes` list to protect them all.
+
+The merged document declares at least the schema version its content needs
+([`paces.model.schema_version_needed()`](paces.model.html.md#paces.model.schema_version_needed)).
 
 Edits made through [`apply_edits()`](#paces.apply_edits) are always locked, so “hand edit”
 and “protected” coincide by construction; edits made by hand-editing the

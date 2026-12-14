@@ -21,7 +21,9 @@ paces.model
       decimal_str
       dumps_document
       loads_document
+      required_schema_version
       resolve
+      schema_version_needed
       seconds_per_unit
       validate_document
    

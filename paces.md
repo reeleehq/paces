@@ -1,4 +1,4 @@
-> built 2026-12-14 02:52 UTC from 6340fe6 (main) · paces 0.0.59. Details: build_info.json
+> built 2026-12-14 14:09 UTC from 0911dd3 (main) · paces 0.0.60. Details: build_info.json
 
 # index.html.md
 
@@ -1199,17 +1199,19 @@ The rules, in order of authority:
    wins per key.
 3. Committed-only steps survive when protected (locks in their subtree or
    a `user:` origin); unprotected ones are superseded analysis output.
-4. Cues, questions, sources and resources are unioned by id (and committed
-   `notes` survive a regeneration that has none) (fresh wins on shared
-   ids) — analysis rarely regenerates them, and dropping committed
-   content silently is the failure this module exists to prevent.
+4. Cues, questions, sources and resources are unioned by id (fresh wins on shared
+   ids) — analysis rarely regenerates them, and dropping committed content
+   silently is the failure this module exists to prevent. `notes` follow
+   `_merge_notes()`.
 5. Repeated steps are matched by name and time, not by their generated
    `-N` suffix (`_repeat_ids()`): a repeat inserted earlier
    does not move a lock onto the wrong occurrence (paces#50).
 
-Notes (a string, or a `Note`) have no id, so an edit to `/notes/0` is matched by
-position: lock the whole `/notes` list to protect them across a
-regeneration that reorders them.
+Notes (a string, or a `Note`) have no id, so a lock on `/notes/0` keeps that
+note at its place; lock the whole `/notes` list to protect them all.
+
+The merged document declares at least the schema version its content needs
+([`paces.model.schema_version_needed()`](_autosummary/paces.model.html.md#paces.model.schema_version_needed)).
 
 Edits made through [`apply_edits()`](_autosummary/paces.edits.html.md#paces.edits.apply_edits) are always locked, so “hand edit”
 and “protected” coincide by construction; edits made by hand-editing the
@@ -1747,17 +1749,19 @@ The rules, in order of authority:
    wins per key.
 3. Committed-only steps survive when protected (locks in their subtree or
    a `user:` origin); unprotected ones are superseded analysis output.
-4. Cues, questions, sources and resources are unioned by id (and committed
-   `notes` survive a regeneration that has none) (fresh wins on shared
-   ids) — analysis rarely regenerates them, and dropping committed
-   content silently is the failure this module exists to prevent.
+4. Cues, questions, sources and resources are unioned by id (fresh wins on shared
+   ids) — analysis rarely regenerates them, and dropping committed content
+   silently is the failure this module exists to prevent. `notes` follow
+   `_merge_notes()`.
 5. Repeated steps are matched by name and time, not by their generated
    `-N` suffix (`_repeat_ids()`): a repeat inserted earlier
    does not move a lock onto the wrong occurrence (paces#50).
 
-Notes (a string, or a `Note`) have no id, so an edit to `/notes/0` is matched by
-position: lock the whole `/notes` list to protect them across a
-regeneration that reorders them.
+Notes (a string, or a `Note`) have no id, so a lock on `/notes/0` keeps that
+note at its place; lock the whole `/notes` list to protect them all.
+
+The merged document declares at least the schema version its content needs
+([`paces.model.schema_version_needed()`](_autosummary/paces.model.html.md#paces.model.schema_version_needed)).
 
 Edits made through [`apply_edits()`](_autosummary/paces.html.md#paces.apply_edits) are always locked, so “hand edit”
 and “protected” coincide by construction; edits made by hand-editing the
@@ -2332,13 +2336,15 @@ Design decisions, each argued in `docs/07-annotation-model.md`:
 
 ### Functions
 
-| [`decimal_str`](_autosummary/paces.model.html.md#paces.model.decimal_str)(value, \*[, places])   | A clean wire decimal from a number ('95.78', never '95.78000000001').                        |
-|-------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| [`dumps_document`](_autosummary/paces.model.html.md#paces.model.dumps_document)(doc)                | Serialise a document to its canonical wire form.                                             |
-| [`loads_document`](_autosummary/paces.model.html.md#paces.model.loads_document)(text)               | Parse a document from its wire form (accepts camelCase or snake_case).                       |
-| [`resolve`](_autosummary/paces.model.html.md#paces.model.resolve)(doc)                       | Compute absolute metric offsets (and wall-clock times, when the grid allows) for every step. |
-| [`seconds_per_unit`](_autosummary/paces.model.html.md#paces.model.seconds_per_unit)(grid)             | Seconds one domain unit lasts under *grid*, or None without a tempo.                         |
-| [`validate_document`](_autosummary/paces.model.html.md#paces.model.validate_document)(doc)             | Semantic checks beyond the schema.                                                           |
+| [`decimal_str`](_autosummary/paces.model.html.md#paces.model.decimal_str)(value, \*[, places])   | A clean wire decimal from a number ('95.78', never '95.78000000001').                                                                                                                               |
+|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`dumps_document`](_autosummary/paces.model.html.md#paces.model.dumps_document)(doc)                | Serialise a document to its canonical wire form.                                                                                                                                                    |
+| [`loads_document`](_autosummary/paces.model.html.md#paces.model.loads_document)(text)               | Parse a document from its wire form (accepts camelCase or snake_case).                                                                                                                              |
+| [`required_schema_version`](_autosummary/paces.model.html.md#paces.model.required_schema_version)(doc)       | The oldest schema version that can hold `doc`: 0.3.0 for a note that is a [`Note`](_autosummary/paces.model.html.md#paces.model.Note), 0.2.0 for notes, resources or a cue label, else 0.1.0 (paces#115). |
+| [`resolve`](_autosummary/paces.model.html.md#paces.model.resolve)(doc)                       | Compute absolute metric offsets (and wall-clock times, when the grid allows) for every step.                                                                                                        |
+| [`schema_version_needed`](_autosummary/paces.model.html.md#paces.model.schema_version_needed)(doc)         | The version `doc` needs when it declares an older one (or `None`): a document must not use a feature of a schema newer than the one it declares (paces#115).                                        |
+| [`seconds_per_unit`](_autosummary/paces.model.html.md#paces.model.seconds_per_unit)(grid)             | Seconds one domain unit lasts under *grid*, or None without a tempo.                                                                                                                                |
+| [`validate_document`](_autosummary/paces.model.html.md#paces.model.validate_document)(doc)             | Semantic checks beyond the schema.                                                                                                                                                                  |
 
 ### Classes
 
@@ -2618,6 +2624,14 @@ Parse a document from its wire form (accepts camelCase or snake_case).
 * **Return type:**
   [`StepDocument`](_autosummary/paces.model.html.md#paces.model.StepDocument)
 
+### paces.model.required_schema_version(doc)
+
+The oldest schema version that can hold `doc`: 0.3.0 for a note that is a
+[`Note`](_autosummary/paces.model.html.md#paces.model.Note), 0.2.0 for notes, resources or a cue label, else 0.1.0 (paces#115).
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### paces.model.resolve(doc)
 
 Compute absolute metric offsets (and wall-clock times, when the grid
@@ -2631,6 +2645,14 @@ a computed view, not the stored document.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### paces.model.schema_version_needed(doc)
+
+The version `doc` needs when it declares an older one (or `None`): a document
+must not use a feature of a schema newer than the one it declares (paces#115).
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 ### paces.model.seconds_per_unit(grid)
 
@@ -3911,7 +3933,7 @@ every cue anchored to a step (the player decides which are spoken, and when).
 
 # About this build
 
-This documentation was built on **2026-12-14 02:52 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/6340fe6bb17f50bbb0bf2a2c108aa58e8e0e49f7"><code>6340fe6</code></a> on branch <code>main</code>, for **paces 0.0.59** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-14 14:09 UTC** from commit <a href="https://github.com/reeleehq/paces/commit/0911dd3db6e84aef6d5cdb38f4ed1e458081a251"><code>0911dd3</code></a> on branch <code>main</code>, for **paces 0.0.60** (from <code>pyproject.toml</code>).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -3920,9 +3942,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                                                                                                                                       |
 |---------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/paces/commit/6340fe6bb17f50bbb0bf2a2c108aa58e8e0e49f7"><code>6340fe6bb17f50bbb0bf2a2c108aa58e8e0e49f7</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/paces/commit/0911dd3db6e84aef6d5cdb38f4ed1e458081a251"><code>0911dd3db6e84aef6d5cdb38f4ed1e458081a251</code></a> |
 | Branch              | <code>main</code>                                                                                                                                     |
-| Tags at this commit | <code>0.0.59</code>                                                                                                                                   |
+| Tags at this commit | <code>0.0.60</code>                                                                                                                                   |
 | Working tree        | clean                                                                                                                                                 |
 | Remote              | <code>https://github.com/reeleehq/paces</code>                                                                                                        |
 
@@ -3931,9 +3953,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                            |
 |--------------|--------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/paces</code>                                                                |
-| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/49200934888">49200934888</a>       |
+| Run          | <a href="https://github.com/reeleehq/paces/actions/runs/49304509911">49304509911</a>       |
 | Ref          | <code>refs/heads/main</code>                                                               |
-| Event commit | <code>a919f799a95d98b9c4d52a15a72bdd13f42b5d4f</code> (in the history of the built commit) |
+| Event commit | <code>049a0585fc7fc6290b3ad852b428849d8a3c807f</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -3958,13 +3980,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/paces/0.0.59/">0.0.59</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/paces/0.0.60/">0.0.60</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 6340fe6bb17f50bbb0bf2a2c108aa58e8e0e49f7
+git checkout 0911dd3db6e84aef6d5cdb38f4ed1e458081a251
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

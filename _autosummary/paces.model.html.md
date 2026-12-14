@@ -34,13 +34,15 @@ Design decisions, each argued in `docs/07-annotation-model.md`:
 
 ### Functions
 
-| [`decimal_str`](#paces.model.decimal_str)(value, \*[, places])   | A clean wire decimal from a number ('95.78', never '95.78000000001').                        |
-|-------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| [`dumps_document`](#paces.model.dumps_document)(doc)                | Serialise a document to its canonical wire form.                                             |
-| [`loads_document`](#paces.model.loads_document)(text)               | Parse a document from its wire form (accepts camelCase or snake_case).                       |
-| [`resolve`](#paces.model.resolve)(doc)                       | Compute absolute metric offsets (and wall-clock times, when the grid allows) for every step. |
-| [`seconds_per_unit`](#paces.model.seconds_per_unit)(grid)             | Seconds one domain unit lasts under *grid*, or None without a tempo.                         |
-| [`validate_document`](#paces.model.validate_document)(doc)             | Semantic checks beyond the schema.                                                           |
+| [`decimal_str`](#paces.model.decimal_str)(value, \*[, places])   | A clean wire decimal from a number ('95.78', never '95.78000000001').                                                                                                                               |
+|-------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`dumps_document`](#paces.model.dumps_document)(doc)                | Serialise a document to its canonical wire form.                                                                                                                                                    |
+| [`loads_document`](#paces.model.loads_document)(text)               | Parse a document from its wire form (accepts camelCase or snake_case).                                                                                                                              |
+| [`required_schema_version`](#paces.model.required_schema_version)(doc)       | The oldest schema version that can hold `doc`: 0.3.0 for a note that is a [`Note`](#paces.model.Note), 0.2.0 for notes, resources or a cue label, else 0.1.0 (paces#115). |
+| [`resolve`](#paces.model.resolve)(doc)                       | Compute absolute metric offsets (and wall-clock times, when the grid allows) for every step.                                                                                                        |
+| [`schema_version_needed`](#paces.model.schema_version_needed)(doc)         | The version `doc` needs when it declares an older one (or `None`): a document must not use a feature of a schema newer than the one it declares (paces#115).                                        |
+| [`seconds_per_unit`](#paces.model.seconds_per_unit)(grid)             | Seconds one domain unit lasts under *grid*, or None without a tempo.                                                                                                                                |
+| [`validate_document`](#paces.model.validate_document)(doc)             | Semantic checks beyond the schema.                                                                                                                                                                  |
 
 ### Classes
 
@@ -320,6 +322,14 @@ Parse a document from its wire form (accepts camelCase or snake_case).
 * **Return type:**
   [`StepDocument`](#paces.model.StepDocument)
 
+### paces.model.required_schema_version(doc)
+
+The oldest schema version that can hold `doc`: 0.3.0 for a note that is a
+[`Note`](#paces.model.Note), 0.2.0 for notes, resources or a cue label, else 0.1.0 (paces#115).
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
 ### paces.model.resolve(doc)
 
 Compute absolute metric offsets (and wall-clock times, when the grid
@@ -333,6 +343,14 @@ a computed view, not the stored document.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+### paces.model.schema_version_needed(doc)
+
+The version `doc` needs when it declares an older one (or `None`): a document
+must not use a feature of a schema newer than the one it declares (paces#115).
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 ### paces.model.seconds_per_unit(grid)
 
