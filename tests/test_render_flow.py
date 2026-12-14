@@ -666,4 +666,17 @@ def test_flow_ships_a_note_object_with_the_words_that_label_it(tmp_path):
     strings = json.loads((out / "strings.json").read_text(encoding="utf-8"))
     assert shipped["notes"][1]["quote"] == {"text": "brace first", "by": "teacher"}
     assert strings["noteBy"]["teacher"] == "Your coach" and "noteDrafted" in strings
-    assert "n.quote" in (out / "flow.js").read_text(encoding="utf-8")
+    assert "noteView" in (out / "flow.js").read_text(encoding="utf-8")
+
+
+@needs_node
+def test_a_note_says_whose_words_it_is_in_the_overview():
+    strings = {"noteBy": {"teacher": "Your coach"}, "noteDrafted": "Drafted", "noteApplied": "{who}, applied"}
+    view = lambda note, S=strings: _js(f"C.noteView(doc.n, doc.S)", {"n": note, "S": S})
+    quoted = {"text": "Brace.", "quote": {"text": "brace first", "by": "teacher"}}
+    assert view(quoted) == {"who": "Your coach", "text": "Brace.", "quote": "brace first"}
+    assert view({**quoted, "authority": "applied"})["who"] == "Your coach, applied"
+    assert view({"text": "Maybe.", "authority": "drafted"}) == {"who": "Drafted", "text": "Maybe.", "quote": ""}
+    assert view("Easy.") == {"who": "", "text": "Easy.", "quote": ""}
+    # a strings table with no noteBy key (an older or hand-written one) shows no label, and does not crash
+    assert view(quoted, {})["who"] == "" and view(quoted, {})["quote"] == "brace first"

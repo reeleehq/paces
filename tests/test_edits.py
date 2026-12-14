@@ -138,6 +138,40 @@ def test_merge_keeps_committed_notes_and_resources_a_regeneration_lacks():
     assert {r.id: r.name for r in merged.resources} == {"mat": "A thick mat", "w": "Weight"}
 
 
+def test_a_lock_on_a_note_field_survives_a_regeneration_that_has_notes():
+    from paces.model import Note, NoteQuote
+
+    note = Note(text="Brace.", quote=NoteQuote(text="brace first", by="teacher"))
+    committed = apply_edits(
+        _doc(notes=["Start easy.", note]),
+        [{"op": "set", "path": "/notes/1/quote/by", "value": "learner"}],
+        by="user:thor",
+    )
+    merged = merge_regenerated(committed, _doc(notes=["Start easy.", note]))
+    assert merged.notes[1].quote.by == "learner"
+    # a regeneration that brings a note of its own keeps it after the committed ones
+    merged = merge_regenerated(committed, _doc(notes=["New."]))
+    assert merged.notes[1].quote.by == "learner" and merged.notes[-1] == "New."
+
+
+def test_an_edit_that_writes_a_note_object_raises_the_declared_schema_version():
+    from paces.model import validate_document
+
+    old = _doc(notes=["Start easy."]).model_copy(update={"schema_version": "0.2.0"})
+    edited = apply_edits(
+        old,
+        [{"op": "set", "path": "/notes/0", "value": {"text": "Brace.", "authority": "drafted"}}],
+        by="user:thor",
+    )
+    assert edited.schema_version == "0.3.0" and validate_document(edited) == []
+    # a document that declares less than its content needs is reported
+    stale = edited.model_copy(update={"schema_version": "0.2.0"})
+    assert any("schemaVersion" in issue for issue in validate_document(stale))
+    # an edit that needs no later version leaves it alone
+    plain = apply_edits(old, [{"op": "set", "path": "/notes/0", "value": "Go easy."}], by="user:t")
+    assert plain.schema_version == "0.2.0"
+
+
 def test_merge_keeps_locked_values_and_takes_fresh_elsewhere():
     committed = apply_edits(
         _doc(),

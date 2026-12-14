@@ -60,7 +60,12 @@ from collections.abc import Iterator, Mapping, Sequence
 from datetime import datetime, timezone
 from typing import Any
 
-from paces.model import Lock, StepDocument
+from paces.model import (
+    Lock,
+    StepDocument,
+    _version_tuple,
+    required_schema_version,
+)
 
 #: The ops v1 supports. ``append``/``delete`` arrive at the third real need
 #: (they require tombstone semantics in the merge — see issue #5).
@@ -295,7 +300,19 @@ def apply_edits(
                 mode="python"
             )
         )
-    return StepDocument.model_validate(dump)
+    edited = StepDocument.model_validate(dump)
+    return _at_required_version(edited)
+
+
+def _at_required_version(doc: StepDocument) -> StepDocument:
+    """``doc`` declaring at least the schema version its content needs: an edit that
+    writes a note object into a 0.2.0 document must not leave it invalid under its own
+    declared schema (paces#115)."""
+    needed = required_schema_version(doc)
+    declared = _version_tuple(doc.schema_version)
+    if declared is not None and declared < _version_tuple(needed):  # type: ignore[operator]
+        return doc.model_copy(update={"schema_version": needed})
+    return doc
 
 
 # ── merge: locked values win, matched structurally ──────────────────────────
@@ -729,9 +746,9 @@ def merge_regenerated(committed: StepDocument, fresh: StepDocument) -> StepDocum
        wins per key.
     3. Committed-only steps survive when protected (locks in their subtree or
        a ``user:`` origin); unprotected ones are superseded analysis output.
-    4. Cues, questions, sources and resources are unioned by id (and committed
-       ``notes`` survive a regeneration that has none) (fresh wins on shared
-       ids) — analysis rarely regenerates them, and dropping committed
+    4. Cues, questions, sources and resources are unioned by id (fresh wins on shared
+       ids); committed ``notes`` are always kept, in place, and a fresh note
+       equal to none of them follows — analysis rarely regenerates them, and dropping committed
        content silently is the failure this module exists to prevent.
     5. Repeated steps are matched by name and time, not by their generated
        ``-N`` suffix (:func:`_repeat_ids`): a repeat inserted earlier
@@ -756,12 +773,14 @@ def merge_regenerated(committed: StepDocument, fresh: StepDocument) -> StepDocum
     out["steps"] = _merge_steps(committed_dump["steps"], out["steps"])
     for key in ("cues", "questions", "sources", "resources"):
         out[key] = _union_by_id(committed_dump[key], out[key])
-    # notes have no id: analysis never writes them, so a
-    # regeneration that has none keeps the committed ones
-    if not out["notes"]:
-        out["notes"] = copy.deepcopy(committed_dump["notes"])
+    # notes have no id and analysis never writes them: the committed ones are kept, in
+    # place (a lock on /notes/1/quote/by re-applies to the note it was made on), and a
+    # fresh note that no committed one equals follows them
+    out["notes"] = copy.deepcopy(committed_dump["notes"]) + [
+        n for n in out["notes"] if n not in committed_dump["notes"]
+    ]
     out["attrs"] = _merged_attrs(committed_dump.get("attrs", {}), out.get("attrs", {}))
     out["locks"] = copy.deepcopy(committed_dump.get("locks", []))
     for lock in out["locks"]:
         _apply_lock(out, committed_dump, lock["path"])
-    return StepDocument.model_validate(out)
+    return _at_required_version(StepDocument.model_validate(out))

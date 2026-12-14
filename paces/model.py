@@ -534,6 +534,23 @@ def _note_issues(note: "Note", path: str, source_ids: set[str]) -> list[str]:
     return out
 
 
+def _version_tuple(version: str) -> tuple[int, ...] | None:
+    try:
+        return tuple(int(part) for part in version.split("."))
+    except ValueError:
+        return None
+
+
+def required_schema_version(doc: StepDocument) -> str:
+    """The oldest schema version that can hold ``doc``: 0.3.0 for a note that is a
+    :class:`Note`, 0.2.0 for notes, resources or a cue label, else 0.1.0 (paces#115)."""
+    if any(not isinstance(n, str) for n in doc.notes):
+        return "0.3.0"
+    if doc.notes or doc.resources or any(c.label for c in doc.cues):
+        return "0.2.0"
+    return "0.1.0"
+
+
 def validate_document(doc: StepDocument) -> list[str]:
     """Semantic checks beyond the schema. Returns human-readable issues
     (empty list = clean); never raises.
@@ -547,6 +564,12 @@ def validate_document(doc: StepDocument) -> list[str]:
     (both typed ``Any``, so the schema alone cannot catch this).
     """
     issues: list[str] = _scan_floats(doc.model_dump(mode="python", by_alias=False), "")
+    declared, needed = _version_tuple(doc.schema_version), required_schema_version(doc)
+    if declared is not None and declared < _version_tuple(needed):  # type: ignore[operator]
+        issues.append(
+            f"/schemaVersion: {doc.schema_version!r} cannot hold this document's "
+            f"content (it needs {needed} or later)"
+        )
     source_ids = {s.id for s in doc.sources}
     step_ids: set[str] = set()
 
