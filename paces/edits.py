@@ -733,11 +733,8 @@ def _union_by_id(committed: list[dict], fresh: list[dict]) -> list[dict]:
 def _note_index(path: str) -> "int | None":
     """``i`` for a lock path under ``/notes/i``, else ``None``."""
     parts = path.split("/")
-    return (
-        int(parts[2])
-        if len(parts) > 2 and parts[1] == "notes" and parts[2].isdigit()
-        else None
-    )
+    ok = len(parts) > 2 and parts[1] == "notes" and _is_index(parts[2])
+    return int(parts[2]) if ok else None
 
 
 def _renumbered_note_path(path: str, note_at: "dict[int, int]") -> str:
@@ -751,38 +748,27 @@ def _merge_notes(
 ) -> "tuple[list, dict[int, int]]":
     """The merged notes and where each committed index ended up (paces#115).
 
-    Notes have no id and analysis never writes them. A regeneration without notes keeps
-    the committed ones; a lock on ``/notes`` keeps them all. Otherwise a committed note
-    with a lock under ``/notes/i`` keeps its place (so the lock re-applies to the note it
-    was made on) and the fresh notes fill the other places; a fresh note equal to what a
-    protected note was before its edit (the lock's ``was``) is that note again, not news.
+    Notes have no id and analysis never writes them, so they are matched by position.
+    A regeneration without notes keeps the committed ones; a lock on ``/notes`` keeps
+    them all. Otherwise a committed note with a lock under ``/notes/i`` keeps place ``i``
+    (the lock re-applies to the note it was made on, and the regeneration's note at
+    ``i`` is dropped), the regeneration's notes take the other places, and any it has
+    beyond the committed ones follow. A place nobody fills closes up, and the locks
+    below the notes after it are renumbered.
     """
     if not fresh or any(lock["path"] == "/notes" for lock in locks):
         return copy.deepcopy(committed), {i: i for i in range(len(committed))}
-    protected = sorted(
-        {i for lock in locks if (i := _note_index(lock["path"])) is not None}
-    )
-    protected = [i for i in protected if i < len(committed)]
-    superseded = [
-        lock.get("was")
-        for lock in locks
-        if _note_index(lock["path"]) is not None
-        and lock["path"] == f"/notes/{_note_index(lock['path'])}"
-    ]
-    rest = iter(
-        n
-        for n in fresh
-        if n not in superseded and n not in [committed[i] for i in protected]
-    )
+    protected = {
+        i for lock in locks if (i := _note_index(lock["path"])) is not None
+    } & set(range(len(committed)))
     merged: list = []
     note_at: dict[int, int] = {}
     for i in range(max(len(committed), len(fresh))):
         if i in protected:
             note_at[i] = len(merged)
             merged.append(copy.deepcopy(committed[i]))
-        elif (n := next(rest, None)) is not None:
-            merged.append(copy.deepcopy(n))
-    merged.extend(copy.deepcopy(n) for n in rest)
+        elif i < len(fresh):
+            merged.append(copy.deepcopy(fresh[i]))
     return merged, note_at
 
 
@@ -810,6 +796,9 @@ def merge_regenerated(committed: StepDocument, fresh: StepDocument) -> StepDocum
 
     Notes (a string, or a ``Note``) have no id, so a lock on ``/notes/0`` keeps that
     note at its place; lock the whole ``/notes`` list to protect them all.
+
+    The merged document declares at least the schema version its content needs
+    (:func:`paces.model.schema_version_needed`).
 
     Edits made through :func:`apply_edits` are always locked, so "hand edit"
     and "protected" coincide by construction; edits made by hand-editing the
