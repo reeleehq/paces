@@ -223,11 +223,11 @@ def test_one_child_in_another_unit_skips_the_check():
 # ── schema 0.2.0: notes, resources, Cue.label (#75) ────────────────────────
 
 
-def test_version_is_0_2_0_and_the_id_carries_it():
+def test_version_is_0_3_0_and_the_id_carries_it():
     from paces.model import SCHEMA_VERSION
 
-    assert SCHEMA_VERSION == "0.2.0"
-    assert "0.2.0" in schema_module.step_document_schema()["$id"]
+    assert SCHEMA_VERSION == "0.3.0"
+    assert "0.3.0" in schema_module.step_document_schema()["$id"]
 
 
 def test_a_0_1_0_document_is_still_valid_and_gets_empty_defaults():
