@@ -113,6 +113,17 @@ def _doc() -> StepDocument:
     )
 
 
+def _ready_doc() -> StepDocument:
+    return StepDocument(
+        id="r",
+        title="A circuit",
+        steps=[
+            Step(id="squat", name="Squat", duration=Measure(value="6", unit="rep")),
+            Step(id="rest", name="Rest", duration=Measure(value="1", unit="rep"), tags=["learner-led"]),
+        ],
+    )
+
+
 @pytest.fixture(scope="module")
 def site(tmp_path_factory):
     root = tmp_path_factory.mktemp("pace")
@@ -120,6 +131,7 @@ def site(tmp_path_factory):
         warnings.simplefilter("ignore")
         render_flow(_doc(), root / "tap", companions=["tap-source.js"])
         render_flow(_doc(), root / "plain")
+        render_flow(_ready_doc(), root / "ready")
     shutil.copy(TAP, root / "tap" / "tap-source.js")
     handler = functools.partial(
         http.server.SimpleHTTPRequestHandler, directory=str(root)
@@ -343,3 +355,32 @@ def test_commands_sent_before_the_player_is_ready_run_in_order_and_one_that_thro
     assert any("boom" in e for e in errors)  # the throw was logged, not swallowed silently
     assert "Could not show" not in page.evaluate("document.body.innerText")  # and the player survived it
     assert page.evaluate("pacesFlow.state().ready") is True and page.evaluate("pacesFlow.state().playing") is False
+
+
+def test_next_on_the_last_ready_wait_finishes_the_routine_and_a_second_play_did_nothing(site, page):
+    page.goto(site + "ready/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("pacesFlow.state().ready")
+    assert page.evaluate("pacesFlow.play()") is True
+    page.wait_for_function("player.state.countIn <= 0 && player.state.playing", timeout=15000)
+    assert page.evaluate("pacesFlow.play()") is False  # already running: it did nothing
+    page.evaluate("player.go(1, true)")
+    page.wait_for_function("player.state.waiting", timeout=15000)
+    assert page.evaluate("pacesFlow.play()") is False  # the Ready wait is the Ready button's
+    assert page.evaluate("pacesFlow.next()") is True  # what the Ready button does
+    assert page.evaluate("player.state.view") == "done"
+    assert page.evaluate("player.state.finished") is True
+
+
+def test_play_during_a_held_stillness_says_the_hold_is_gone(site, page):
+    page.goto(site + "tap/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("pacesFlow.state().sources === 1")
+    page.evaluate("pacesFlow.play()")
+    page.wait_for_function("player.state.countIn <= 0 && player.state.playing", timeout=15000)
+    page.evaluate("pacesFlow.registerSource({id: 't'}).still(true)")
+    page.wait_for_function("pacesFlow.state().still === true")
+    page.evaluate("window.seen = []; ['still','play'].forEach(n => pacesFlow.on(n, d => seen.push([n, d])))")
+    got = page.evaluate("pacesFlow.play()")  # the viewer's press, through the host
+    assert page.evaluate("pacesFlow.state().still") is False
+    assert ["still", {"still": False}] in page.evaluate("seen")
