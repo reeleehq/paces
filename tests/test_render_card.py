@@ -519,3 +519,34 @@ def test_one_strings_object_serves_flow_and_card():
     assert "<h2>Stations</h2>" in page
     explicit = card.render_card(_doc(), strings={"stepsCount": "{n} stations", "steps": "Moves"})
     assert "<h2>Moves</h2>" in explicit
+
+
+def test_a_note_can_say_whose_words_it_is_and_round_trips():
+    from paces.model import Note, NoteQuote, loads_document
+
+    doc = _doc(
+        notes=[
+            "Own words.",
+            Note(text="Brace first.", quote=NoteQuote(text="brace <hard>", by="teacher"), authority="said"),
+        ]
+    )
+    again = loads_document(dumps_document(doc))
+    assert again.notes[0] == "Own words."
+    assert again.notes[1] == doc.notes[1]
+    page = card.render_card(again)
+    assert '<p class="note">Own words.</p>' in page
+    assert "<span>Your coach</span> Brace first." in page
+    assert "brace &lt;hard&gt;" in page
+
+
+def test_note_labels_follow_authority_and_a_bad_strings_table_does_not_crash():
+    from paces.model import Note, NoteQuote, validate_document
+
+    applied = Note(text="Rule.", quote=NoteQuote(text="q", by="teacher"), authority="applied")
+    drafted = Note(text="Draft.", authority="drafted")
+    doc = _doc(notes=[applied, drafted])
+    page = card.render_card(doc)
+    assert "<span>Your coach, general rule</span>" in page and "<span>Drafted</span>" in page
+    assert "<span>" not in card.render_card(doc, strings={"noteBy": "Coach"}).split("Notes")[1].split("Rule.")[0]
+    bad = _doc(notes=[Note(text="x", authority="said"), Note(text="y", quote=NoteQuote(text="q", by="teacher"), authority="drafted")])
+    assert len([i for i in validate_document(bad) if "/authority" in i]) == 2

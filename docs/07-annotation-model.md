@@ -511,6 +511,19 @@ class Step(_Base):
     ] = {}  # namespaced: attrs["render.web"] = {"fig":"soleil", "hue":48}
 
 
+class NoteQuote(_Base):  # 0.3.0 (paces#112): the words behind a note
+    text: str
+    by: Literal["teacher", "reference", "learner", "agent"] | None = None
+    span: SourceSpan | None = None
+
+
+class Note(_Base):  # a note is a str (the document's own words) or this
+    text: str
+    quote: NoteQuote | None = None
+    authority: Literal["said", "applied", "drafted"] | None = None  # fits the quote
+    attrs: dict[str, Any] = {}
+
+
 class OpenQuestion(_Base):
     """The POC's `note` fields, promoted. Uncertainty is content."""
 
@@ -524,7 +537,7 @@ class OpenQuestion(_Base):
 # ── the document ────────────────────────────────────────────────────────────────
 class StepDocument(_Base):
     kind: Literal["StepDocument"] = "StepDocument"
-    schema_version: str = "0.2.0"  # 0.2.0 (paces#75): + notes, resources, Cue.label
+    schema_version: str = "0.3.0"  # 0.3.0 (paces#112): a note may be a Note; 0.2.0 (paces#75): + notes, resources, Cue.label
     id: Slug
     title: str
     lang: str = "en"  # BCP-47
@@ -534,7 +547,7 @@ class StepDocument(_Base):
     steps: list[Step] = []  # ORDER IS SEMANTIC
     cues: list[Cue] = []  # separate track, anchored by step id (walkthru D8)
     resources: list[Resource] = []  # what you need (0.2.0); document-layer
-    notes: list[str] = []  # prose about the whole routine (0.2.0); document-layer
+    notes: list[str | Note] = []  # prose about the whole routine (0.2.0); document-layer
     questions: list[OpenQuestion] = []
     credits: str | None = None
     attrs: dict[str, Any] = {}

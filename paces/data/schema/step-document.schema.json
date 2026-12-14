@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://thorwhalen.github.io/paces/schema/0.2.0/step-document.json",
+  "$id": "https://thorwhalen.github.io/paces/schema/0.3.0/step-document.json",
   "$defs": {
     "Anchor": {
       "additionalProperties": false,
@@ -326,6 +326,94 @@
         "unit"
       ],
       "title": "MetricGrid",
+      "type": "object"
+    },
+    "Note": {
+      "additionalProperties": false,
+      "description": "A document-level note that says whose words it is.\n\nA plain string note is the document's own words; a ``Note`` adds the ``quote``\nbehind it (with ``quote.by``: who said it) and ``authority``, so a renderer can label\nit (\"Your coach\") the way it labels a cue (paces#112). ``attrs`` is the open bag.",
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NoteQuote"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authority": {
+          "anyOf": [
+            {
+              "enum": [
+                "said",
+                "applied",
+                "drafted"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Authority"
+        },
+        "attrs": {
+          "additionalProperties": true,
+          "title": "Attrs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Note",
+      "type": "object"
+    },
+    "NoteQuote": {
+      "additionalProperties": false,
+      "description": "Verbatim words behind a note, whose they are, and (optionally) where they sit in\na source. The same shape as a score's quote (``span`` here is a paces\n:class:`SourceSpan`; a locator into written text is a later, additive step).",
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "by": {
+          "anyOf": [
+            {
+              "enum": [
+                "teacher",
+                "reference",
+                "learner",
+                "agent"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "By"
+        },
+        "span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceSpan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "NoteQuote",
       "type": "object"
     },
     "OpenQuestion": {
@@ -813,7 +901,7 @@
       "type": "string"
     },
     "schemaVersion": {
-      "default": "0.2.0",
+      "default": "0.3.0",
       "title": "Schemaversion",
       "type": "string"
     },
@@ -877,7 +965,14 @@
     },
     "notes": {
       "items": {
-        "type": "string"
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/$defs/Note"
+          }
+        ]
       },
       "title": "Notes",
       "type": "array"

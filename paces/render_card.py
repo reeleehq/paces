@@ -43,6 +43,14 @@ MAX_PICTURES = 2
 DEFAULT_STRINGS = {
     "needs": "What you need",
     "notes": "Notes",
+    "noteDrafted": "Drafted",
+    "noteApplied": "{who}, general rule",
+    "noteBy": {
+        "teacher": "Your coach",
+        "reference": "Reference",
+        "learner": "You",
+        "agent": "Drafted",
+    },
     "structure": "Structure",
     "steps": "Steps",
     "start": "Start",
@@ -91,6 +99,8 @@ h2 { font-size: 9pt; letter-spacing: .12em; text-transform: uppercase; color: #5
      margin: 6mm 0 2mm; border-bottom: .3mm solid #cfc6de; padding-bottom: 1mm; }
 ul.needs { margin: 0; padding-left: 5mm; }
 p.note { margin: 0 0 1.5mm; }
+p.note span { font-size: 7pt; letter-spacing: .1em; text-transform: uppercase; color: #5b4a73; }
+.notequote { font-style: italic; color: #5b4a73; }
 table { width: 100%%; border-collapse: collapse; }
 td { vertical-align: top; padding: 2mm 2mm 2mm 0; }
 tr.step { page-break-inside: avoid; border-bottom: .2mm solid #e3dcee; }
@@ -257,6 +267,35 @@ def _poster_srcs(
 
 def _cue_label(cue) -> str:
     return f" <b>{html.escape(cue.label)}</b>" if cue.label else ""
+
+
+def _note_label(note, strings: dict) -> str:
+    """Whose words a note is, from the strings table: ``noteBy`` by speaker, with
+    ``noteDrafted`` for an agent's draft and ``noteApplied`` ("{who}, general rule")
+    for a rule applied to something its author did not name (paces#112)."""
+    if note.authority == "drafted":
+        return strings.get("noteDrafted", "")
+    by_table = strings.get("noteBy")
+    who = note.quote.by if note.quote else None
+    name = str(by_table.get(who) or "") if isinstance(by_table, Mapping) and who else ""
+    if name and note.authority == "applied":
+        return str(strings.get("noteApplied") or "{who}").replace("{who}", name)
+    return name
+
+
+def _note_html(note, strings: dict) -> str:
+    """One note: a string is the document's own words; a ``Note`` is labelled with
+    whose words it is and shows the quote behind it (paces#112)."""
+    if isinstance(note, str):
+        return f'<p class="note">{html.escape(note)}</p>'
+    name = _note_label(note, strings)
+    label = f"<span>{html.escape(name)}</span> " if name else ""
+    quote = (
+        f'<br><q class="notequote">{html.escape(note.quote.text)}</q>'
+        if note.quote
+        else ""
+    )
+    return f'<p class="note">{label}{html.escape(note.text)}{quote}</p>'
 
 
 def _resource_item(resource, strings: dict) -> str:
@@ -450,7 +489,7 @@ def render_card(
     )
     notes_html = (
         f"<h2>{html.escape(table['notes'])}</h2>"
-        + "".join(f'<p class="note">{html.escape(n)}</p>' for n in doc.notes)
+        + "".join(_note_html(n, table) for n in doc.notes)
         if doc.notes
         else ""
     )

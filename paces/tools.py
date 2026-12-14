@@ -617,7 +617,7 @@ def suggest_excerpts(
     """
     result = excerpts_module.suggest_excerpts(
         _as_document(document),
-        # the CLI hands numbers over as strings
+        # a caller (or an older CLI) may hand numbers over as strings
         units=None if units is None else float(units),
         role=role,
         overwrite=overwrite,

@@ -737,7 +737,7 @@ def merge_regenerated(committed: StepDocument, fresh: StepDocument) -> StepDocum
        ``-N`` suffix (:func:`_repeat_ids`): a repeat inserted earlier
        does not move a lock onto the wrong occurrence (paces#50).
 
-    Notes are plain strings with no id, so an edit to ``/notes/0`` is matched by
+    Notes (a string, or a ``Note``) have no id, so an edit to ``/notes/0`` is matched by
     position: lock the whole ``/notes`` list to protect them across a
     regeneration that reorders them.
 
@@ -756,7 +756,7 @@ def merge_regenerated(committed: StepDocument, fresh: StepDocument) -> StepDocum
     out["steps"] = _merge_steps(committed_dump["steps"], out["steps"])
     for key in ("cues", "questions", "sources", "resources"):
         out[key] = _union_by_id(committed_dump[key], out[key])
-    # notes are plain strings with no id: analysis never writes them, so a
+    # notes have no id: analysis never writes them, so a
     # regeneration that has none keeps the committed ones
     if not out["notes"]:
         out["notes"] = copy.deepcopy(committed_dump["notes"])
