@@ -431,6 +431,18 @@
     return stepKind(stop) === "reps" && !gridApplies(doc, stop.step.duration) && settings.pace !== "step";
   }
 
+  /* A note as the overview shows it: its words, the quote behind it, and the label that
+   * says whose words they are ("" when nobody's: a plain string, or a speaker the strings
+   * do not name). paces#112, #115. */
+  function noteView(n, S) {
+    if (typeof n === "string") return { who: "", text: n, quote: "" };
+    var strings = S || {}, quote = n.quote || null;
+    var who = n.authority === "drafted" ? (strings.noteDrafted || "")
+      : (quote && quote.by && (strings.noteBy || {})[quote.by]) || "";
+    if (who && n.authority === "applied") who = (strings.noteApplied || "{who}").split("{who}").join(who);
+    return { who: who, text: n.text, quote: quote ? quote.text : "" };
+  }
+
   /* What kind of step is this, for a script that watches the player. */
   function stepKind(stop) {
     if (isLearnerLed(stop.step)) return "learner-led";
@@ -442,7 +454,7 @@
     formatMeasure: formatMeasure, formatCount: formatCount, isLearnerLed: isLearnerLed,
     listMedia: listMedia, markOf: markOf, shortName: shortName, notices: notices, learnerCounts: learnerCounts, choices: choices, dosage: dosage, isRest: isRest, groupCues: groupCues, headCues: headCues, SHOWN_ROLES: SHOWN_ROLES, formatRound: formatRound, deepLink: deepLink,
     cuesFor: cuesFor, beatsIn: beatsIn, unitSeconds: unitSeconds, clipRate: clipRate, cycleOffset: cycleOffset, needsResync: needsResync, previousTarget: previousTarget, clipPhase: clipPhase, PREVIOUS_WINDOW_SECONDS: PREVIOUS_WINDOW_SECONDS, RATE_LIMITS: RATE_LIMITS, pickMedia: pickMedia, groupColour: groupColour,
-    acceptPace: acceptPace, paceDiffers: paceDiffers, effectiveSettings: effectiveSettings, phaseShift: phaseShift, paceApplies: paceApplies, stepKind: stepKind,
+    acceptPace: acceptPace, paceDiffers: paceDiffers, effectiveSettings: effectiveSettings, phaseShift: phaseShift, paceApplies: paceApplies, stepKind: stepKind, noteView: noteView,
     PACE_LIMITS: PACE_LIMITS, PACE_MIN_CONFIDENCE: PACE_MIN_CONFIDENCE, PACE_TOLERANCE: PACE_TOLERANCE };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PacesFlowCore = api;

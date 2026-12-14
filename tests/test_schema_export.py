@@ -73,6 +73,9 @@ def test_fixture_sets_are_not_empty():
 def test_pass_fixtures_validate_and_round_trip(path):
     doc = loads_document(path.read_text(encoding="utf-8"))
     assert loads_document(dumps_document(doc)) == doc
+    from paces.model import schema_version_needed
+
+    assert schema_version_needed(doc) is None  # declares what its content needs
 
 
 @pytest.mark.parametrize(

@@ -138,6 +138,71 @@ def test_merge_keeps_committed_notes_and_resources_a_regeneration_lacks():
     assert {r.id: r.name for r in merged.resources} == {"mat": "A thick mat", "w": "Weight"}
 
 
+def test_a_lock_on_a_note_field_survives_a_regeneration_that_has_notes():
+    from paces.model import Note, NoteQuote
+
+    note = Note(text="Brace.", quote=NoteQuote(text="brace first", by="teacher"))
+    committed = apply_edits(
+        _doc(notes=["Start easy.", note]),
+        [{"op": "set", "path": "/notes/1/quote/by", "value": "learner"}],
+        by="user:thor",
+    )
+    merged = merge_regenerated(committed, _doc(notes=["Start easy.", note]))
+    assert merged.notes[1].quote.by == "learner"
+    # an unprotected note is superseded by the regeneration's; the locked one keeps its place
+    merged = merge_regenerated(committed, _doc(notes=["New."]))
+    assert merged.notes[0] == "New." and merged.notes[1].quote.by == "learner"
+    assert len(merged.notes) == 2
+    assert [lock.path for lock in merged.locks] == ["/notes/1/quote/by"]
+
+
+def test_an_edited_note_is_not_duplicated_by_a_regeneration_that_still_says_the_original():
+    def edit(doc, path, value):
+        return apply_edits(doc, [{"op": "set", "path": path, "value": value}], by="user:thor")
+
+    committed = edit(_doc(notes=["A", "B"]), "/notes/0", "A!")
+    assert merge_regenerated(committed, _doc(notes=["A", "B"])).notes == ["A!", "B"]
+    twice = edit(committed, "/notes/0", "A!!")  # edited again: the lock's `was` is no longer "A"
+    assert merge_regenerated(twice, _doc(notes=["A", "B"])).notes == ["A!!", "B"]
+    # a duplicate of the edited note's original is another note
+    dup = edit(_doc(notes=["A", "A"]), "/notes/1", "B")
+    assert merge_regenerated(dup, _doc(notes=["A", "A"])).notes == ["A", "B"]
+    # a lock under a note object protects it the same way
+    from paces.model import Note, NoteQuote
+
+    note = Note(text="N", quote=NoteQuote(text="q", by="teacher"))
+    deep = edit(_doc(notes=["A", note]), "/notes/1/quote/by", "learner")
+    merged = merge_regenerated(deep, _doc(notes=["A", note]))
+    assert len(merged.notes) == 2 and merged.notes[1].quote.by == "learner"
+    # nothing protected: the regeneration's notes replace the committed ones
+    assert merge_regenerated(_doc(notes=["A", "B"]), _doc(notes=["C"])).notes == ["C"]
+    # a lock on the whole list keeps every note
+    whole = edit(_doc(notes=["A", "B"]), "/notes", ["X", "Y"])
+    assert merge_regenerated(whole, _doc(notes=["C"])).notes == ["X", "Y"]
+    # a locked note whose neighbours vanish moves up, and its lock moves with it
+    third = edit(_doc(notes=["A", "B", "C"]), "/notes/2", "C!")
+    moved = merge_regenerated(third, _doc(notes=["Z"]))
+    assert moved.notes == ["Z", "C!"] and [l.path for l in moved.locks] == ["/notes/1"]
+
+
+def test_an_edit_that_writes_a_note_object_raises_the_declared_schema_version():
+    from paces.model import validate_document
+
+    old = _doc(notes=["Start easy."]).model_copy(update={"schema_version": "0.2.0"})
+    edited = apply_edits(
+        old,
+        [{"op": "set", "path": "/notes/0", "value": {"text": "Brace.", "authority": "drafted"}}],
+        by="user:thor",
+    )
+    assert edited.schema_version == "0.3.0" and validate_document(edited) == []
+    # a document that declares less than its content needs is reported
+    stale = edited.model_copy(update={"schema_version": "0.2.0"})
+    assert any("schemaVersion" in issue for issue in validate_document(stale))
+    # an edit that needs no later version leaves it alone
+    plain = apply_edits(old, [{"op": "set", "path": "/notes/0", "value": "Go easy."}], by="user:t")
+    assert plain.schema_version == "0.2.0"
+
+
 def test_merge_keeps_locked_values_and_takes_fresh_elsewhere():
     committed = apply_edits(
         _doc(),
