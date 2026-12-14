@@ -272,3 +272,27 @@ def test_still_is_ignored_when_follow_is_off_and_released_when_a_source_leaves(s
     assert page.evaluate("player.state.playing") is False
     page.evaluate("h.unregister()")
     assert page.evaluate("player.state.playing") is True  # a source that leaves lets go
+
+
+def test_the_host_can_drive_the_transport_through_the_same_handlers_as_the_buttons(site, page):
+    page.goto(site + "plain/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("pacesFlow.state().ready")
+    state = page.evaluate("pacesFlow.state()")
+    assert state["commands"] == ["play", "pause", "next", "prev", "goto"]
+    assert page.evaluate("pacesFlow.next()") is False  # the overview has no step to move to
+    assert page.evaluate("pacesFlow.command('nope')") is False
+    page.evaluate("window.seen = []; ['play','step'].forEach(n => pacesFlow.on(n, d => seen.push(n)))")
+    assert page.evaluate("pacesFlow.play()") is True  # the Start button
+    page.wait_for_function("pacesFlow.state().playing", timeout=15000)
+    assert page.evaluate("pacesFlow.pause()") is True
+    assert page.evaluate("pacesFlow.state().playing") is False
+    assert page.evaluate("pacesFlow.next()") is True
+    assert page.evaluate("pacesFlow.state().step.index") == 1
+    assert page.evaluate("pacesFlow.prev()") is True
+    assert page.evaluate("pacesFlow.state().step.index") == 0
+    assert page.evaluate("pacesFlow.goto(99)") is False
+    assert page.evaluate("pacesFlow.command('goto', 1)") is True
+    assert page.evaluate("pacesFlow.state().step.index") == 1
+    names = page.evaluate("seen")
+    assert "play" in names and "step" in names  # the events a button press emits

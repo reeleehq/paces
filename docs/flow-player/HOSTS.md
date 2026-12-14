@@ -34,6 +34,15 @@ A registered source adds one switch, **Follow me**, to the Pace group, on by def
 
 `handle.still(true)` tells the player the followed person has stopped; `handle.still(false)`, that they move again. While still, the count, the voice and the clip wait exactly as for a pause, and on `still(false)` they resume in step. It acts only while **Follow me** is on and a timed run is counting (not the count-in, not a learner-led wait), and a pause or play the viewer presses wins: it clears the hold. Several sources hold while any of them is still; a source that unregisters lets go. `pacesFlow.state().still` and the `still` event (`{still}`) report it. A host that wants to know whether the page offers it checks `typeof handle.still === "function"`. The interface `version` stays 1: this only adds a method.
 
+## Transport: play, pause, next, prev
+
+A host that drives the player from another input (voice, a gesture, a pedal, a remote) calls `pacesFlow.play()`, `pause()`, `next()`, `prev()` and `goto(index)`, or the one entry point `pacesFlow.command(name, arg)`. They call what the player's own buttons and keys call, so a command behaves exactly like a tap and emits the same `play` and `step` events (`pacesFlow.state().commands` lists the names, for a generic input mapper). Each returns whether it was accepted: `next`, `prev` and `goto` return false off a step view or out of range, `next` on the last step, `play` in manual mode. `play` on the overview is the Start button; `prev` is the player's own "start of this step, then the one before". Calls made before the player is ready are kept and applied in order when it is. Some browsers only let sound start after a viewer gesture, so a command may run the count silently until the viewer has pressed something once. The interface `version` stays 1: this only adds methods and a `commands` field, as `still` did. A host checks `typeof pacesFlow.next === "function"`.
+
+```js
+// a keyboard layer, a foot pedal, or acture-live keywords all reduce to this
+pacesFlow.on("ready", () => spoken.on("next", () => pacesFlow.next()));
+```
+
 ## Extra switches
 
 `pacesFlow.home({href, label})` names where "back" goes (the list a host shows its routines in): the player puts a back link at the left of its top row, opened in the top window. Without it there is none. Call it any time; before the player is ready it is kept.
