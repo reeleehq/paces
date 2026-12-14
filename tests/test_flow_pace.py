@@ -318,22 +318,28 @@ def test_pause_clears_a_held_stillness_and_bad_arguments_are_refused(site, page)
 def test_commands_sent_before_the_player_is_ready_run_in_order_and_one_that_throws_stops_nothing(site, page):
     page.add_init_script(
         """
-        let hook;
+        let hook, thrown = false;
+        const now = performance.now.bind(performance);
+        performance.now = () => { if (window.armed && !thrown) { thrown = true; throw new Error('boom'); } return now(); };
         Object.defineProperty(window, 'pacesFlow', {
           configurable: true,
           get() { return hook; },
           set(v) {
             hook = v;
-            window.queued = [v.play(), v.command('goto', {valueOf() { throw new Error('boom'); }}), v.pause()];
             window.heard = [];
             ['play', 'ready'].forEach(n => v.on(n, () => window.heard.push(n)));
+            window.armed = true;                      // the first performance.now() after this throws
+            window.queued = [v.play(), v.pause(), v.goto(1)];
           }
         });
         """
     )
+    errors = []
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.goto(site + "plain/")
     page.wait_for_selector(".card")
     page.wait_for_function("window.heard && window.heard.includes('ready')")
     assert page.evaluate("window.queued") == [True, True, True]  # kept, not outcomes
-    assert page.evaluate("document.body.innerText").find("Could not show") < 0  # the player survived the throw
-    assert page.evaluate("pacesFlow.state().ready") is True
+    assert any("boom" in e for e in errors)  # the throw was logged, not swallowed silently
+    assert "Could not show" not in page.evaluate("document.body.innerText")  # and the player survived it
+    assert page.evaluate("pacesFlow.state().ready") is True and page.evaluate("pacesFlow.state().playing") is False

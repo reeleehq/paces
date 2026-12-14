@@ -992,14 +992,15 @@
       state.finished = true; state.playing = false; state.waiting = false; cancelAnimationFrame(raf);
       state.view = "done"; finishTone(); syncWakeLock(); render(); emit("play", { running: false, finished: true });
     }
+    var startGen = 0;                          /* a pause bumps it, so a start still loading does not run */
     function beginTimed() {
       if (state.starting || state.playing) return;
-      state.starting = true; state.cancelStart = false;
+      state.starting = true; var startToken = ++startGen;
       emit("starting", {});                  /* inside the press: a script may unlock its audio now */
       state.mode = "timed"; state.totalSeconds = 0;
       go(0, false, true); state.view = "step";
       ensureAudio();
-      var begin = function () { if (state.cancelStart) { state.cancelStart = false; return; } state.starting = false; if (state.playing) return; beginLeadIn(0, COUNT_IN_SECONDS); startPlaying(true); };
+      var begin = function () { if (startToken !== startGen) return; state.starting = false; if (state.playing) return; beginLeadIn(0, COUNT_IN_SECONDS); startPlaying(true); };
       if (voiceOn()) {                       /* the clips are decoded inside this press's audio context */
         status.textContent = S.voiceLoading;
         withTimeout(loadVoice(), 6000).then(function () { status.textContent = ""; begin(); });
@@ -1096,7 +1097,9 @@
         togglePlay(); return true;
       }
       if (name === "pause") {
-        if (state.starting) { state.cancelStart = true; state.starting = false; return true; }
+        if (state.starting) {                  /* cancel a start that is loading its voice: back to where Start is */
+          startGen++; state.starting = false; state.view = "overview"; status.textContent = ""; render(); return true;
+        }
         var held = state.stillHeld;
         if (held) { state.stillHeld = false; emit("still", { still: false }); }   /* the host's pause wins over a held stillness */
         if (state.playing) { stopPlaying(); return true; }
