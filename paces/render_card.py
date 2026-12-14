@@ -43,6 +43,13 @@ MAX_PICTURES = 2
 DEFAULT_STRINGS = {
     "needs": "What you need",
     "notes": "Notes",
+    "noteDrafted": "Drafted",
+    "noteBy": {
+        "teacher": "Your coach",
+        "reference": "Reference",
+        "learner": "You",
+        "agent": "Drafted",
+    },
     "structure": "Structure",
     "steps": "Steps",
     "start": "Start",
@@ -261,14 +268,26 @@ def _cue_label(cue) -> str:
     return f" <b>{html.escape(cue.label)}</b>" if cue.label else ""
 
 
-def _note_html(note) -> str:
+def _note_label(note, strings: dict) -> str:
+    """Whose words a note is, from the strings table: ``noteBy`` by speaker, with
+    ``noteDrafted`` for an agent's draft (the distinction paces#112 is about)."""
+    if note.authority == "drafted":
+        return strings.get("noteDrafted", "")
+    who = note.quote.by if note.quote else None
+    return (strings.get("noteBy") or {}).get(who, "") if who else ""
+
+
+def _note_html(note, strings: dict) -> str:
     """One note: a string is the document's own words; a ``Note`` is labelled with
-    whose words it is (``by``) and shows the quote behind it (paces#112)."""
+    whose words it is and shows the quote behind it (paces#112)."""
     if isinstance(note, str):
         return f'<p class="note">{html.escape(note)}</p>'
-    label = f"<span>{html.escape(note.by)}</span> " if note.by else ""
+    name = _note_label(note, strings)
+    label = f"<span>{html.escape(name)}</span> " if name else ""
     quote = (
-        f'<br><q class="notequote">{html.escape(note.quote)}</q>' if note.quote else ""
+        f'<br><q class="notequote">{html.escape(note.quote.text)}</q>'
+        if note.quote
+        else ""
     )
     return f'<p class="note">{label}{html.escape(note.text)}{quote}</p>'
 
@@ -464,7 +483,7 @@ def render_card(
     )
     notes_html = (
         f"<h2>{html.escape(table['notes'])}</h2>"
-        + "".join(_note_html(n) for n in doc.notes)
+        + "".join(_note_html(n, table) for n in doc.notes)
         if doc.notes
         else ""
     )

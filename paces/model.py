@@ -201,26 +201,36 @@ class Resource(_Base):
 # ── notes: prose about the whole routine, with whose words it is ────────────
 
 
+#: Whose words a quote is; the same four values the fleet's score format uses.
+QuoteBy = Literal["teacher", "reference", "learner", "agent"]
+
+#: How a note relates to the words behind it: ``said`` (the quoted words, about this),
+#: ``applied`` (a quoted general rule applied to something its author did not name),
+#: ``drafted`` (written by an agent, to confirm). The same three the fleet's score format uses.
+Authority = Literal["said", "applied", "drafted"]
+
+
+class NoteQuote(_Base):
+    """Verbatim words behind a note, whose they are, and (optionally) where they sit in
+    a source. The same shape as a score's quote (``span`` here is a paces
+    :class:`SourceSpan`; a locator into written text is a later, additive step)."""
+
+    text: str
+    by: QuoteBy | None = None
+    span: SourceSpan | None = None
+
+
 class Note(_Base):
     """A document-level note that says whose words it is.
 
-    A plain string note is the document's own words; a ``Note`` adds the
-    ``quote`` behind it, who said it (``by``: ``teacher`` | ``reference`` | ...,
-    an open vocabulary like ``Cue.attrs``) and how the note relates to the quote
-    (``authority``: ``said`` | ``drafted`` | ...), so a renderer can label it
-    ("your coach") the way it labels a cue (paces#112). ``attrs`` is the open
-    bag, as everywhere else."""
+    A plain string note is the document's own words; a ``Note`` adds the ``quote``
+    behind it (with ``quote.by``: who said it) and ``authority``, so a renderer can label
+    it ("Your coach") the way it labels a cue (paces#112). ``attrs`` is the open bag."""
 
     text: str
-    quote: str | None = None
-    by: str | None = None
-    authority: str | None = None
+    quote: NoteQuote | None = None
+    authority: Authority | None = None
     attrs: dict[str, Any] = Field(default_factory=dict)
-
-
-def note_text(note: "str | Note") -> str:
-    """The words of a note, whichever form it takes."""
-    return note if isinstance(note, str) else note.text
 
 
 # ── provenance & edit protection ────────────────────────────────────────────

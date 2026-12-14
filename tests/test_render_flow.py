@@ -654,3 +654,16 @@ def test_a_step_name_drops_the_word_the_title_already_says():
     assert short("Push-up", "Kettlebell circuit") == "Push-up"
     assert short("Kettlebell", "Kettlebell circuit") == "Kettlebell"  # never to nothing
     assert short("Squat", "") == "Squat"
+
+
+def test_flow_ships_a_note_object_with_the_words_that_label_it(tmp_path):
+    from paces.model import Note, NoteQuote
+
+    note = Note(text="Brace.", quote=NoteQuote(text="brace first", by="teacher"))
+    doc = _circuit(notes=["Easy.", note])
+    out = render_flow(doc, tmp_path)
+    shipped = json.loads((out / "document.json").read_text(encoding="utf-8"))
+    strings = json.loads((out / "strings.json").read_text(encoding="utf-8"))
+    assert shipped["notes"][1]["quote"] == {"text": "brace first", "by": "teacher"}
+    assert strings["noteBy"]["teacher"] == "Your coach" and "noteDrafted" in strings
+    assert "n.quote" in (out / "flow.js").read_text(encoding="utf-8")

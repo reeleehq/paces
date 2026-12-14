@@ -330,7 +330,7 @@
     },
     "Note": {
       "additionalProperties": false,
-      "description": "A document-level note that says whose words it is.\n\nA plain string note is the document's own words; a ``Note`` adds the\n``quote`` behind it, who said it (``by``: ``teacher`` | ``reference`` | ...,\nan open vocabulary like ``Cue.attrs``) and how the note relates to the quote\n(``authority``: ``said`` | ``drafted`` | ...), so a renderer can label it\n(\"your coach\") the way it labels a cue (paces#112). ``attrs`` is the open\nbag, as everywhere else.",
+      "description": "A document-level note that says whose words it is.\n\nA plain string note is the document's own words; a ``Note`` adds the ``quote``\nbehind it (with ``quote.by``: who said it) and ``authority``, so a renderer can label\nit (\"Your coach\") the way it labels a cue (paces#112). ``attrs`` is the open bag.",
       "properties": {
         "text": {
           "title": "Text",
@@ -339,28 +339,21 @@
         "quote": {
           "anyOf": [
             {
-              "type": "string"
+              "$ref": "#/$defs/NoteQuote"
             },
             {
               "type": "null"
             }
-          ],
-          "title": "Quote"
-        },
-        "by": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "title": "By"
+          ]
         },
         "authority": {
           "anyOf": [
             {
+              "enum": [
+                "said",
+                "applied",
+                "drafted"
+              ],
               "type": "string"
             },
             {
@@ -379,6 +372,48 @@
         "text"
       ],
       "title": "Note",
+      "type": "object"
+    },
+    "NoteQuote": {
+      "additionalProperties": false,
+      "description": "Verbatim words behind a note, whose they are, and (optionally) where they sit in\na source. The same shape as a score's quote (``span`` here is a paces\n:class:`SourceSpan`; a locator into written text is a later, additive step).",
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "by": {
+          "anyOf": [
+            {
+              "enum": [
+                "teacher",
+                "reference",
+                "learner",
+                "agent"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "By"
+        },
+        "span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceSpan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "NoteQuote",
       "type": "object"
     },
     "OpenQuestion": {

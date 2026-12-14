@@ -522,12 +522,12 @@ def test_one_strings_object_serves_flow_and_card():
 
 
 def test_a_note_can_say_whose_words_it_is_and_round_trips():
-    from paces.model import Note, loads_document
+    from paces.model import Note, NoteQuote, loads_document
 
     doc = _doc(
         notes=[
             "Own words.",
-            Note(text="Brace first.", by="coach", quote="brace <hard>", authority="said"),
+            Note(text="Brace first.", quote=NoteQuote(text="brace <hard>", by="teacher"), authority="said"),
         ]
     )
     again = loads_document(dumps_document(doc))
@@ -535,5 +535,5 @@ def test_a_note_can_say_whose_words_it_is_and_round_trips():
     assert again.notes[1] == doc.notes[1]
     page = card.render_card(again)
     assert '<p class="note">Own words.</p>' in page
-    assert "<span>coach</span> Brace first." in page
+    assert "<span>Your coach</span> Brace first." in page
     assert "brace &lt;hard&gt;" in page

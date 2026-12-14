@@ -11,7 +11,8 @@
   ],
   "notes": [
     "Do one round first, then build up to three.",
-    "Stop if anything hurts."
+    "Stop if anything hurts.",
+    { "text": "Brace before each swing.", "quote": { "text": "brace first", "by": "teacher" }, "authority": "said" }
   ],
   "steps": [
     { "id": "swing", "name": "Swing", "duration": { "value": "10", "unit": "rep" } }

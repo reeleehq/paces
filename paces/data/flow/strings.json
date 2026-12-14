@@ -33,6 +33,8 @@
   "before": "Before you start",
   "needs": "What you need",
   "notes": "Notes",
+  "noteDrafted": "Drafted",
+  "noteBy": { "teacher": "Your coach", "reference": "Reference", "learner": "You", "agent": "Drafted" },
   "caution": "Careful",
   "sources": "Sources",
   "openQuestions": "Open questions",
