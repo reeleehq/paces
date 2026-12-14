@@ -33,9 +33,11 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
 
+#: 0.3.0 (paces#112): additive — a note may be an object (:class:`Note`) saying whose
+#: words it is; plain-string notes keep their meaning.
 #: 0.2.0 (paces#75): additive — ``StepDocument.notes``, ``StepDocument.resources``
 #: and ``Cue.label``, all optional with defaults; every 0.1.0 document is valid.
-SCHEMA_VERSION = "0.2.0"
+SCHEMA_VERSION = "0.3.0"
 
 #: Git-readable stable identifier — deliberately NOT a uuid4.
 Slug = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9._-]*$")]
@@ -196,6 +198,31 @@ class Resource(_Base):
     note: str | None = None
 
 
+# ── notes: prose about the whole routine, with whose words it is ────────────
+
+
+class Note(_Base):
+    """A document-level note that says whose words it is.
+
+    A plain string note is the document's own words; a ``Note`` adds the
+    ``quote`` behind it, who said it (``by``: ``teacher`` | ``reference`` | ...,
+    an open vocabulary like ``Cue.attrs``) and how the note relates to the quote
+    (``authority``: ``said`` | ``drafted`` | ...), so a renderer can label it
+    ("your coach") the way it labels a cue (paces#112). ``attrs`` is the open
+    bag, as everywhere else."""
+
+    text: str
+    quote: str | None = None
+    by: str | None = None
+    authority: str | None = None
+    attrs: dict[str, Any] = Field(default_factory=dict)
+
+
+def note_text(note: "str | Note") -> str:
+    """The words of a note, whichever form it takes."""
+    return note if isinstance(note, str) else note.text
+
+
 # ── provenance & edit protection ────────────────────────────────────────────
 
 
@@ -300,7 +327,9 @@ class StepDocument(_Base):
     steps: list[Step] = Field(default_factory=list)  # ORDER IS SEMANTIC
     cues: list[Cue] = Field(default_factory=list)
     resources: list[Resource] = Field(default_factory=list)  # what you need
-    notes: list[str] = Field(default_factory=list)  # prose about the whole routine
+    notes: list[str | Note] = Field(
+        default_factory=list
+    )  # prose about the whole routine (a string, or a Note saying whose words)
     questions: list[OpenQuestion] = Field(default_factory=list)
     credits: str | None = None
     locks: list[Lock] = Field(default_factory=list)  # document-level fields

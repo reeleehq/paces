@@ -91,6 +91,8 @@ h2 { font-size: 9pt; letter-spacing: .12em; text-transform: uppercase; color: #5
      margin: 6mm 0 2mm; border-bottom: .3mm solid #cfc6de; padding-bottom: 1mm; }
 ul.needs { margin: 0; padding-left: 5mm; }
 p.note { margin: 0 0 1.5mm; }
+p.note span { font-size: 7pt; letter-spacing: .1em; text-transform: uppercase; color: #5b4a73; }
+.notequote { font-style: italic; color: #5b4a73; }
 table { width: 100%%; border-collapse: collapse; }
 td { vertical-align: top; padding: 2mm 2mm 2mm 0; }
 tr.step { page-break-inside: avoid; border-bottom: .2mm solid #e3dcee; }
@@ -257,6 +259,18 @@ def _poster_srcs(
 
 def _cue_label(cue) -> str:
     return f" <b>{html.escape(cue.label)}</b>" if cue.label else ""
+
+
+def _note_html(note) -> str:
+    """One note: a string is the document's own words; a ``Note`` is labelled with
+    whose words it is (``by``) and shows the quote behind it (paces#112)."""
+    if isinstance(note, str):
+        return f'<p class="note">{html.escape(note)}</p>'
+    label = f"<span>{html.escape(note.by)}</span> " if note.by else ""
+    quote = (
+        f'<br><q class="notequote">{html.escape(note.quote)}</q>' if note.quote else ""
+    )
+    return f'<p class="note">{label}{html.escape(note.text)}{quote}</p>'
 
 
 def _resource_item(resource, strings: dict) -> str:
@@ -450,7 +464,7 @@ def render_card(
     )
     notes_html = (
         f"<h2>{html.escape(table['notes'])}</h2>"
-        + "".join(f'<p class="note">{html.escape(n)}</p>' for n in doc.notes)
+        + "".join(_note_html(n) for n in doc.notes)
         if doc.notes
         else ""
     )

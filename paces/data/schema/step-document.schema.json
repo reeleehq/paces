@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://thorwhalen.github.io/paces/schema/0.2.0/step-document.json",
+  "$id": "https://thorwhalen.github.io/paces/schema/0.3.0/step-document.json",
   "$defs": {
     "Anchor": {
       "additionalProperties": false,
@@ -326,6 +326,59 @@
         "unit"
       ],
       "title": "MetricGrid",
+      "type": "object"
+    },
+    "Note": {
+      "additionalProperties": false,
+      "description": "A document-level note that says whose words it is.\n\nA plain string note is the document's own words; a ``Note`` adds the\n``quote`` behind it, who said it (``by``: ``teacher`` | ``reference`` | ...,\nan open vocabulary like ``Cue.attrs``) and how the note relates to the quote\n(``authority``: ``said`` | ``drafted`` | ...), so a renderer can label it\n(\"your coach\") the way it labels a cue (paces#112). ``attrs`` is the open\nbag, as everywhere else.",
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "quote": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Quote"
+        },
+        "by": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "By"
+        },
+        "authority": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Authority"
+        },
+        "attrs": {
+          "additionalProperties": true,
+          "title": "Attrs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Note",
       "type": "object"
     },
     "OpenQuestion": {
@@ -813,7 +866,7 @@
       "type": "string"
     },
     "schemaVersion": {
-      "default": "0.2.0",
+      "default": "0.3.0",
       "title": "Schemaversion",
       "type": "string"
     },
@@ -877,7 +930,14 @@
     },
     "notes": {
       "items": {
-        "type": "string"
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "$ref": "#/$defs/Note"
+          }
+        ]
       },
       "title": "Notes",
       "type": "array"

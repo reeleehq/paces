@@ -519,3 +519,21 @@ def test_one_strings_object_serves_flow_and_card():
     assert "<h2>Stations</h2>" in page
     explicit = card.render_card(_doc(), strings={"stepsCount": "{n} stations", "steps": "Moves"})
     assert "<h2>Moves</h2>" in explicit
+
+
+def test_a_note_can_say_whose_words_it_is_and_round_trips():
+    from paces.model import Note, loads_document
+
+    doc = _doc(
+        notes=[
+            "Own words.",
+            Note(text="Brace first.", by="coach", quote="brace <hard>", authority="said"),
+        ]
+    )
+    again = loads_document(dumps_document(doc))
+    assert again.notes[0] == "Own words."
+    assert again.notes[1] == doc.notes[1]
+    page = card.render_card(again)
+    assert '<p class="note">Own words.</p>' in page
+    assert "<span>coach</span> Brace first." in page
+    assert "brace &lt;hard&gt;" in page
