@@ -535,10 +535,12 @@ def _note_issues(note: "Note", path: str, source_ids: set[str]) -> list[str]:
 
 
 def _version_tuple(version: str) -> tuple[int, ...] | None:
+    """``"0.3"`` as ``(0, 3, 0)``; ``None`` for a version that is not dotted numbers."""
     try:
-        return tuple(int(part) for part in version.split("."))
+        parts = tuple(int(part) for part in version.split("."))
     except ValueError:
         return None
+    return parts + (0,) * (3 - len(parts))
 
 
 def required_schema_version(doc: StepDocument) -> str:
@@ -549,6 +551,16 @@ def required_schema_version(doc: StepDocument) -> str:
     if doc.notes or doc.resources or any(c.label for c in doc.cues):
         return "0.2.0"
     return "0.1.0"
+
+
+def schema_version_needed(doc: StepDocument) -> str | None:
+    """The version ``doc`` needs when it declares an older one (or ``None``): a document
+    must not use a feature of a schema newer than the one it declares (paces#115)."""
+    needed = required_schema_version(doc)
+    declared = _version_tuple(doc.schema_version)
+    if declared is not None and declared < (_version_tuple(needed) or ()):
+        return needed
+    return None
 
 
 def validate_document(doc: StepDocument) -> list[str]:
@@ -564,8 +576,7 @@ def validate_document(doc: StepDocument) -> list[str]:
     (both typed ``Any``, so the schema alone cannot catch this).
     """
     issues: list[str] = _scan_floats(doc.model_dump(mode="python", by_alias=False), "")
-    declared, needed = _version_tuple(doc.schema_version), required_schema_version(doc)
-    if declared is not None and declared < _version_tuple(needed):  # type: ignore[operator]
+    if (needed := schema_version_needed(doc)) is not None:
         issues.append(
             f"/schemaVersion: {doc.schema_version!r} cannot hold this document's "
             f"content (it needs {needed} or later)"

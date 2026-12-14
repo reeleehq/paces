@@ -63,8 +63,7 @@ from typing import Any
 from paces.model import (
     Lock,
     StepDocument,
-    _version_tuple,
-    required_schema_version,
+    schema_version_needed,
 )
 
 #: The ops v1 supports. ``append``/``delete`` arrive at the third real need
@@ -308,9 +307,8 @@ def _at_required_version(doc: StepDocument) -> StepDocument:
     """``doc`` declaring at least the schema version its content needs: an edit that
     writes a note object into a 0.2.0 document must not leave it invalid under its own
     declared schema (paces#115)."""
-    needed = required_schema_version(doc)
-    declared = _version_tuple(doc.schema_version)
-    if declared is not None and declared < _version_tuple(needed):  # type: ignore[operator]
+    needed = schema_version_needed(doc)
+    if needed is not None:
         return doc.model_copy(update={"schema_version": needed})
     return doc
 
@@ -732,6 +730,62 @@ def _union_by_id(committed: list[dict], fresh: list[dict]) -> list[dict]:
     ]
 
 
+def _note_index(path: str) -> "int | None":
+    """``i`` for a lock path under ``/notes/i``, else ``None``."""
+    parts = path.split("/")
+    return (
+        int(parts[2])
+        if len(parts) > 2 and parts[1] == "notes" and parts[2].isdigit()
+        else None
+    )
+
+
+def _renumbered_note_path(path: str, note_at: "dict[int, int]") -> str:
+    parts = path.split("/")
+    parts[2] = str(note_at.get(int(parts[2]), int(parts[2])))
+    return "/".join(parts)
+
+
+def _merge_notes(
+    committed: list, fresh: list, locks: list
+) -> "tuple[list, dict[int, int]]":
+    """The merged notes and where each committed index ended up (paces#115).
+
+    Notes have no id and analysis never writes them. A regeneration without notes keeps
+    the committed ones; a lock on ``/notes`` keeps them all. Otherwise a committed note
+    with a lock under ``/notes/i`` keeps its place (so the lock re-applies to the note it
+    was made on) and the fresh notes fill the other places; a fresh note equal to what a
+    protected note was before its edit (the lock's ``was``) is that note again, not news.
+    """
+    if not fresh or any(lock["path"] == "/notes" for lock in locks):
+        return copy.deepcopy(committed), {i: i for i in range(len(committed))}
+    protected = sorted(
+        {i for lock in locks if (i := _note_index(lock["path"])) is not None}
+    )
+    protected = [i for i in protected if i < len(committed)]
+    superseded = [
+        lock.get("was")
+        for lock in locks
+        if _note_index(lock["path"]) is not None
+        and lock["path"] == f"/notes/{_note_index(lock['path'])}"
+    ]
+    rest = iter(
+        n
+        for n in fresh
+        if n not in superseded and n not in [committed[i] for i in protected]
+    )
+    merged: list = []
+    note_at: dict[int, int] = {}
+    for i in range(max(len(committed), len(fresh))):
+        if i in protected:
+            note_at[i] = len(merged)
+            merged.append(copy.deepcopy(committed[i]))
+        elif (n := next(rest, None)) is not None:
+            merged.append(copy.deepcopy(n))
+    merged.extend(copy.deepcopy(n) for n in rest)
+    return merged, note_at
+
+
 def merge_regenerated(committed: StepDocument, fresh: StepDocument) -> StepDocument:
     """Merge a fresh analysis projection against the committed document.
 
@@ -747,16 +801,15 @@ def merge_regenerated(committed: StepDocument, fresh: StepDocument) -> StepDocum
     3. Committed-only steps survive when protected (locks in their subtree or
        a ``user:`` origin); unprotected ones are superseded analysis output.
     4. Cues, questions, sources and resources are unioned by id (fresh wins on shared
-       ids); committed ``notes`` are always kept, in place, and a fresh note
-       equal to none of them follows — analysis rarely regenerates them, and dropping committed
-       content silently is the failure this module exists to prevent.
+       ids) — analysis rarely regenerates them, and dropping committed content
+       silently is the failure this module exists to prevent. ``notes`` follow
+       :func:`_merge_notes`.
     5. Repeated steps are matched by name and time, not by their generated
        ``-N`` suffix (:func:`_repeat_ids`): a repeat inserted earlier
        does not move a lock onto the wrong occurrence (paces#50).
 
-    Notes (a string, or a ``Note``) have no id, so an edit to ``/notes/0`` is matched by
-    position: lock the whole ``/notes`` list to protect them across a
-    regeneration that reorders them.
+    Notes (a string, or a ``Note``) have no id, so a lock on ``/notes/0`` keeps that
+    note at its place; lock the whole ``/notes`` list to protect them all.
 
     Edits made through :func:`apply_edits` are always locked, so "hand edit"
     and "protected" coincide by construction; edits made by hand-editing the
@@ -773,14 +826,14 @@ def merge_regenerated(committed: StepDocument, fresh: StepDocument) -> StepDocum
     out["steps"] = _merge_steps(committed_dump["steps"], out["steps"])
     for key in ("cues", "questions", "sources", "resources"):
         out[key] = _union_by_id(committed_dump[key], out[key])
-    # notes have no id and analysis never writes them: the committed ones are kept, in
-    # place (a lock on /notes/1/quote/by re-applies to the note it was made on), and a
-    # fresh note that no committed one equals follows them
-    out["notes"] = copy.deepcopy(committed_dump["notes"]) + [
-        n for n in out["notes"] if n not in committed_dump["notes"]
-    ]
+    out["notes"], note_at = _merge_notes(
+        committed_dump["notes"], out["notes"], committed_dump.get("locks", [])
+    )
     out["attrs"] = _merged_attrs(committed_dump.get("attrs", {}), out.get("attrs", {}))
     out["locks"] = copy.deepcopy(committed_dump.get("locks", []))
     for lock in out["locks"]:
-        _apply_lock(out, committed_dump, lock["path"])
+        if _note_index(lock["path"]) is None:  # a note's locks moved with it already
+            _apply_lock(out, committed_dump, lock["path"])
+        else:
+            lock["path"] = _renumbered_note_path(lock["path"], note_at)
     return _at_required_version(StepDocument.model_validate(out))

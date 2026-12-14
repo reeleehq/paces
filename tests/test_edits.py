@@ -149,9 +149,39 @@ def test_a_lock_on_a_note_field_survives_a_regeneration_that_has_notes():
     )
     merged = merge_regenerated(committed, _doc(notes=["Start easy.", note]))
     assert merged.notes[1].quote.by == "learner"
-    # a regeneration that brings a note of its own keeps it after the committed ones
+    # an unprotected note is superseded by the regeneration's; the locked one keeps its place
     merged = merge_regenerated(committed, _doc(notes=["New."]))
-    assert merged.notes[1].quote.by == "learner" and merged.notes[-1] == "New."
+    assert merged.notes[0] == "New." and merged.notes[1].quote.by == "learner"
+    assert [lock.path for lock in merged.locks] == ["/notes/1/quote/by"]
+
+
+def test_an_edited_note_is_not_duplicated_by_a_regeneration_that_still_says_the_original():
+    committed = apply_edits(
+        _doc(notes=["A", "B"]),
+        [{"op": "set", "path": "/notes/0", "value": "A!"}],
+        by="user:thor",
+    )
+    merged = merge_regenerated(committed, _doc(notes=["B", "A"]))
+    assert merged.notes == ["A!", "B"]
+    # nothing protected: the regeneration's notes replace the committed ones
+    plain = merge_regenerated(_doc(notes=["A", "B"]), _doc(notes=["C"]))
+    assert plain.notes == ["C"]
+    # a lock on the whole list keeps every note
+    whole = apply_edits(
+        _doc(notes=["A", "B"]),
+        [{"op": "set", "path": "/notes", "value": ["X", "Y"]}],
+        by="user:thor",
+    )
+    assert merge_regenerated(whole, _doc(notes=["C"])).notes == ["X", "Y"]
+    # a locked note whose neighbours vanish moves up, and its lock moves with it
+    third = apply_edits(
+        _doc(notes=["A", "B", "C"]),
+        [{"op": "set", "path": "/notes/2", "value": "C!"}],
+        by="user:thor",
+    )
+    moved = merge_regenerated(third, _doc(notes=["Z"]))
+    assert moved.notes == ["Z", "C!"]
+    assert all(lock.path == "/notes/1" for lock in moved.locks)
 
 
 def test_an_edit_that_writes_a_note_object_raises_the_declared_schema_version():
