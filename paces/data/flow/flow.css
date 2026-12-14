@@ -228,3 +228,6 @@ body[data-view="overview"] .ribwrap, body[data-view="done"] .ribwrap { display: 
 
 /* rows a host script adds (pace source, extra switches) sit among the player's own, in its type and colours */
 .slot { display: contents; font: inherit; color: inherit; }
+
+.notewho { font-size: .75em; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+.notequote { display: block; font-style: italic; opacity: .8; }

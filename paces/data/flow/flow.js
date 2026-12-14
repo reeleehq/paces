@@ -467,7 +467,16 @@
       }
       if ((doc.notes || []).length) {
         box.appendChild(el("h3", { text: S.notes }));
-        doc.notes.forEach(function (n) { box.appendChild(el("p", { text: n })); });
+        doc.notes.forEach(function (n) {
+          if (typeof n === "string") { box.appendChild(el("p", { text: n })); return; }
+          var who = n.authority === "drafted" ? S.noteDrafted : (n.quote && n.quote.by && (S.noteBy || {})[n.quote.by]) || "";
+          if (who && n.authority === "applied") who = (S.noteApplied || "{who}").split("{who}").join(who);
+          var kids = [];
+          if (who) kids.push(el("span", { class: "notewho", text: who + " " }));
+          kids.push(document.createTextNode(n.text));
+          if (n.quote) kids.push(el("q", { class: "notequote", text: n.quote.text }));
+          box.appendChild(el("p", {}, kids));
+        });
       }
       return box;
     }

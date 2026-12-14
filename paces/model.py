@@ -33,9 +33,12 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
 
+#: 0.3.0 (paces#112): a note may be an object (:class:`Note`) saying whose words it is;
+#: plain-string notes keep their meaning. Additive for writers, but a 0.2.0 reader
+#: (schema or player) sees a note that is no longer always a string.
 #: 0.2.0 (paces#75): additive — ``StepDocument.notes``, ``StepDocument.resources``
 #: and ``Cue.label``, all optional with defaults; every 0.1.0 document is valid.
-SCHEMA_VERSION = "0.2.0"
+SCHEMA_VERSION = "0.3.0"
 
 #: Git-readable stable identifier — deliberately NOT a uuid4.
 Slug = Annotated[str, Field(pattern=r"^[a-z0-9][a-z0-9._-]*$")]
@@ -196,6 +199,41 @@ class Resource(_Base):
     note: str | None = None
 
 
+# ── notes: prose about the whole routine, with whose words it is ────────────
+
+
+#: Whose words a quote is; the same four values the fleet's score format uses.
+QuoteBy = Literal["teacher", "reference", "learner", "agent"]
+
+#: How a note relates to the words behind it: ``said`` (the quoted words, about this),
+#: ``applied`` (a quoted general rule applied to something its author did not name),
+#: ``drafted`` (written by an agent, to confirm). The same three the fleet's score format uses.
+Authority = Literal["said", "applied", "drafted"]
+
+
+class NoteQuote(_Base):
+    """Verbatim words behind a note, whose they are, and (optionally) where they sit in
+    a source. The same shape as a score's quote (``span`` here is a paces
+    :class:`SourceSpan`; a locator into written text is a later, additive step)."""
+
+    text: str
+    by: QuoteBy | None = None
+    span: SourceSpan | None = None
+
+
+class Note(_Base):
+    """A document-level note that says whose words it is.
+
+    A plain string note is the document's own words; a ``Note`` adds the ``quote``
+    behind it (with ``quote.by``: who said it) and ``authority``, so a renderer can label
+    it ("Your coach") the way it labels a cue (paces#112). ``attrs`` is the open bag."""
+
+    text: str
+    quote: NoteQuote | None = None
+    authority: Authority | None = None
+    attrs: dict[str, Any] = Field(default_factory=dict)
+
+
 # ── provenance & edit protection ────────────────────────────────────────────
 
 
@@ -300,7 +338,9 @@ class StepDocument(_Base):
     steps: list[Step] = Field(default_factory=list)  # ORDER IS SEMANTIC
     cues: list[Cue] = Field(default_factory=list)
     resources: list[Resource] = Field(default_factory=list)  # what you need
-    notes: list[str] = Field(default_factory=list)  # prose about the whole routine
+    notes: list[str | Note] = Field(
+        default_factory=list
+    )  # prose about the whole routine (a string, or a Note saying whose words)
     questions: list[OpenQuestion] = Field(default_factory=list)
     credits: str | None = None
     locks: list[Lock] = Field(default_factory=list)  # document-level fields
@@ -474,6 +514,24 @@ def _scan_floats(node: Any, path: str, *, key: str | None = None) -> list[str]:
     return []
 
 
+def _note_issues(note: "Note", path: str, source_ids: set[str]) -> list[str]:
+    """A note's ``authority`` must fit its ``quote`` (the rules a score applies to its
+    notes), and a quote's span must point at a source the document has."""
+    by = note.quote.by if note.quote else None
+    out: list[str] = []
+    if note.authority == "said" and (note.quote is None or by == "agent"):
+        out.append(f"{path}/authority: said means a quote not by an agent")
+    if note.authority == "applied" and (
+        note.quote is None or by not in ("teacher", "reference")
+    ):
+        out.append(f"{path}/authority: applied means a teacher's or reference's rule")
+    if note.authority == "drafted" and note.quote is not None and by != "agent":
+        out.append(f"{path}/authority: drafted means an agent's words, quoting no one else")
+    if note.quote and note.quote.span and note.quote.span.source not in source_ids:
+        out.append(f"{path}/quote/span: unknown source {note.quote.span.source!r}")
+    return out
+
+
 def validate_document(doc: StepDocument) -> list[str]:
     """Semantic checks beyond the schema. Returns human-readable issues
     (empty list = clean); never raises.
@@ -529,6 +587,10 @@ def validate_document(doc: StepDocument) -> list[str]:
 
     for step in doc.steps:
         _walk(step, f"/steps/{step.id}")
+    for i, note in enumerate(doc.notes):
+        if isinstance(note, str):
+            continue
+        issues.extend(_note_issues(note, f"/notes/{i}", source_ids))
     for cue in doc.cues:
         if cue.anchor.step not in step_ids:
             issues.append(f"/cues/{cue.id}: anchor step {cue.anchor.step!r} not found")

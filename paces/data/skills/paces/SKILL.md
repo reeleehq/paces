@@ -58,7 +58,7 @@ Tags the renderers understand on a step: `learner-led` (no fixed length: shown a
 
 When media lives outside the output folder, say where: `--media-from DIR` (what the document's relative uris are relative to; default the document's folder) and `--media-root DIR` (the boundary files may be read from; default `--media-from`; widen it for `../media/...`). The card shows each step's posters, as a start and end pair when there are two.
 
-"What you need" on the card is the document's `resources` (and `notes` are printed too; a cue's `label` is shown beside it). Words the player and the card say that the document does not are in one strings table each, overridable (a translation is a table, not a fork). If a PDF is requested without the extra, the error says what to install.
+"What you need" on the card is the document's `resources` (and `notes` are printed too: a note is a string, or `{text, quote: {text, by}, authority}` to say whose words it is, which the card and player label; a cue's `label` is shown beside it). Words the player and the card say that the document does not are in one strings table each, overridable (a translation is a table, not a fork). If a PDF is requested without the extra, the error says what to install.
 
 ## Honesty rules (do not bend them)
 

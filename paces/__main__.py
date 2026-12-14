@@ -19,7 +19,9 @@ from paces.tools import _dispatch_funcs
 #: difference is the difference between ``paces segment video.mp4`` and
 #: ``paces segment --media video.mp4``. The former is what the docs, the smoke test and
 #: the vertical-slice test all type.
-CONVENTION = dataclasses.replace(cw.ARGH, naming=cw.BY_NAME_IF_KWONLY)
+CONVENTION = dataclasses.replace(
+    cw.ARGH, naming=cw.BY_NAME_IF_KWONLY, resolve_hints=True
+)
 
 
 def main() -> None:
