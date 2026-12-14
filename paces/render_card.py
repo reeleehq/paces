@@ -277,9 +277,9 @@ def _note_label(note, strings: dict) -> str:
         return strings.get("noteDrafted", "")
     by_table = strings.get("noteBy")
     who = note.quote.by if note.quote else None
-    name = by_table.get(who, "") if isinstance(by_table, Mapping) and who else ""
+    name = str(by_table.get(who) or "") if isinstance(by_table, Mapping) and who else ""
     if name and note.authority == "applied":
-        return str(strings.get("noteApplied", "{who}")).replace("{who}", name)
+        return str(strings.get("noteApplied") or "{who}").replace("{who}", name)
     return name
 
 
