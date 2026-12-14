@@ -296,3 +296,44 @@ def test_the_host_can_drive_the_transport_through_the_same_handlers_as_the_butto
     assert page.evaluate("pacesFlow.state().step.index") == 1
     names = page.evaluate("seen")
     assert "play" in names and "step" in names  # the events a button press emits
+
+
+def test_pause_clears_a_held_stillness_and_bad_arguments_are_refused(site, page):
+    page.goto(site + "tap/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("pacesFlow.state().sources === 1")
+    assert page.evaluate("pacesFlow.pause()") is False  # nothing is running
+    for bad in ("''", "null", "' '", "[]", "-1", "1.5", "'0x1'", "99"):
+        assert page.evaluate(f"pacesFlow.goto({bad})") is False  # on the overview, and by value
+    page.evaluate("pacesFlow.play()")
+    page.wait_for_function("player.state.countIn <= 0 && player.state.playing", timeout=15000)
+    page.evaluate("pacesFlow.registerSource({id: 't'}).still(true)")
+    page.wait_for_function("pacesFlow.state().still === true")
+    assert page.evaluate("pacesFlow.pause()") is True
+    assert page.evaluate("pacesFlow.state().still") is False  # the hold is gone: a move does not resume it
+    assert page.evaluate("pacesFlow.goto('1')") is True and page.evaluate("pacesFlow.state().step.index") == 1
+    assert page.evaluate("pacesFlow.goto(1.5)") is False and page.evaluate("pacesFlow.goto('')") is False
+
+
+def test_commands_sent_before_the_player_is_ready_run_in_order_and_one_that_throws_stops_nothing(site, page):
+    page.add_init_script(
+        """
+        let hook;
+        Object.defineProperty(window, 'pacesFlow', {
+          configurable: true,
+          get() { return hook; },
+          set(v) {
+            hook = v;
+            window.queued = [v.play(), v.command('goto', {valueOf() { throw new Error('boom'); }}), v.pause()];
+            window.heard = [];
+            ['play', 'ready'].forEach(n => v.on(n, () => window.heard.push(n)));
+          }
+        });
+        """
+    )
+    page.goto(site + "plain/")
+    page.wait_for_selector(".card")
+    page.wait_for_function("window.heard && window.heard.includes('ready')")
+    assert page.evaluate("window.queued") == [True, True, True]  # kept, not outcomes
+    assert page.evaluate("document.body.innerText").find("Could not show") < 0  # the player survived the throw
+    assert page.evaluate("pacesFlow.state().ready") is True

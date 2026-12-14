@@ -994,12 +994,12 @@
     }
     function beginTimed() {
       if (state.starting || state.playing) return;
-      state.starting = true;
+      state.starting = true; state.cancelStart = false;
       emit("starting", {});                  /* inside the press: a script may unlock its audio now */
       state.mode = "timed"; state.totalSeconds = 0;
       go(0, false, true); state.view = "step";
       ensureAudio();
-      var begin = function () { state.starting = false; if (state.playing) return; beginLeadIn(0, COUNT_IN_SECONDS); startPlaying(true); };
+      var begin = function () { if (state.cancelStart) { state.cancelStart = false; return; } state.starting = false; if (state.playing) return; beginLeadIn(0, COUNT_IN_SECONDS); startPlaying(true); };
       if (voiceOn()) {                       /* the clips are decoded inside this press's audio context */
         status.textContent = S.voiceLoading;
         withTimeout(loadVoice(), 6000).then(function () { status.textContent = ""; begin(); });
@@ -1090,17 +1090,23 @@
     /* the host's transport verbs: each calls what the matching button or key calls */
     function command(name, arg) {
       if (name === "play") {
-        if (state.view === "overview") { beginTimed(); return true; }
+        if (state.starting || state.playing) return state.starting;     /* a second "play" while the voice loads must not skip the count-in */
+        if (state.view === "overview" || state.view === "done") { beginTimed(); return true; }
         if (state.mode !== "timed") return false;
-        if (!state.playing) togglePlay();
-        return true;
+        togglePlay(); return true;
       }
-      if (name === "pause") { if (state.playing) { state.stillHeld = false; stopPlaying(); } return true; }
+      if (name === "pause") {
+        if (state.starting) { state.cancelStart = true; state.starting = false; return true; }
+        var held = state.stillHeld;
+        if (held) { state.stillHeld = false; emit("still", { still: false }); }   /* the host's pause wins over a held stillness */
+        if (state.playing) { stopPlaying(); return true; }
+        return !!held;
+      }
       if (state.view !== "step") return false;
       if (name === "next") return advance(1, true) !== false;   /* false at the last step */
       if (name === "prev") { pressPrevious(); return true; }
       if (name === "goto") {
-        var i = Number(arg);
+        var i = typeof arg === "number" ? arg : (typeof arg === "string" && /^[0-9]+$/.test(arg) ? Number(arg) : NaN);
         if (!isFinite(i) || i % 1 !== 0 || i < 0 || i >= stops.length) return false;
         go(i, true); return true;
       }
@@ -1171,7 +1177,9 @@
 
     window.player = { advance: advance, go: go, state: state, stops: stops, spoken: spoken, prefs: prefs };
     render();
+    commandQueue.splice(0).forEach(function (c) {      /* in order, before "ready", each on its own: one that throws stops nothing */
+      try { command(c[0], c[1]); } catch (e) { if (window.console) console.error(e); }
+    });
     emit("ready", snapshot());
-    commandQueue.splice(0).forEach(function (c) { command(c[0], c[1]); });
   }
 })();
