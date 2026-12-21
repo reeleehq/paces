@@ -69,7 +69,7 @@ region” is right when the routine starts on bar one, and wrong by an intro.
 
 Earned when the declared routine length fits inside the music region.
 
-### *class* paces.measure.GridMeasurement(, grid, confidence, flags=(), evidence=dict())
+### *class* paces.measure.GridMeasurement(`*`, grid, confidence, flags=(), evidence=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -89,7 +89,7 @@ The file exists but could not be read as audio.
 
 A caller tempo further than this (relative) from the measured one is flagged.
 
-### paces.measure.measure_grid(media, , unit='eight', subdivisions=8, tempo_bpm=None, origin=None, total_units=None, sample_rate=22050)
+### paces.measure.measure_grid(media, `*`, unit='eight', subdivisions=8, tempo_bpm=None, origin=None, total_units=None, sample_rate=22050)
 
 Measure tempo, macro-structure and (estimated) origin from *media*.
 

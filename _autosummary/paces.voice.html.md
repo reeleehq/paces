@@ -82,7 +82,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 One thing to say: `id` is the clip id the player looks up.
 
-### paces.voice.pending_characters(plan, , backend, voice=None, model=None, takes=None)
+### paces.voice.pending_characters(plan, `*`, backend, voice=None, model=None, takes=None)
 
 Characters a render with a paid `backend` would bill: the plan’s texts
 with no take yet in `takes` (default voxy’s store). Zero for free backends.
@@ -90,7 +90,7 @@ with no take yet in `takes` (default voxy’s store). Zero for free backends.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### paces.voice.synthesize(plan, folder, , backend='auto', voice=None, speed=1.0, tts=None, lang='en', model=None, takes=None)
+### paces.voice.synthesize(plan, folder, `*`, backend='auto', voice=None, speed=1.0, tts=None, lang='en', model=None, takes=None)
 
 Write one audio file per utterance into `folder/voice/` and the manifest.
 
@@ -112,7 +112,7 @@ backend’s model (default the one in [`PREPARED_BACKENDS`](#paces.voice.PREPARE
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.voice.voice_plan(doc, , strings=None)
+### paces.voice.voice_plan(doc, `*`, strings=None)
 
 The utterances `doc` needs, in speaking order and without duplicates.
 

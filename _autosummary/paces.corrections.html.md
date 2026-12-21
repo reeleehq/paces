@@ -63,7 +63,7 @@ infeasible, is reported in `Segmentation.flags`.
 |---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
 | [`CorrectionMigration`](#paces.corrections.CorrectionMigration)(corrections[, dropped, ...]) | What [`migrate_corrections()`](#paces.corrections.migrate_corrections) did: the new log, and what it could not move. |
 
-### *class* paces.corrections.Correction(, verb, anchor_t, span=None, step_id=None, author='', at='', media_key=None, reason='', migrated_from=None)
+### *class* paces.corrections.Correction(`*`, verb, anchor_t, span=None, step_id=None, author='', at='', media_key=None, reason='', migrated_from=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -143,7 +143,7 @@ Merge — “those are one step”: remove the cut nearest `at_t` (K -= 1).
 * **Return type:**
   [`Correction`](#paces.corrections.Correction)
 
-### paces.corrections.migrate_corrections(corrections, , cuts, from_media_key, to_media_key, remap=None)
+### paces.corrections.migrate_corrections(corrections, `*`, cuts, from_media_key, to_media_key, remap=None)
 
 Move the corrections made against `from_media_key` onto the rendering
 `to_media_key`, which is that media with `cuts` removed.
@@ -187,7 +187,7 @@ ValueError: corrections must be a list of corrections, got a single mapping; wra
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Correction`](#paces.corrections.Correction), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### paces.corrections.pin(span, , anchor_t=None, \*\*meta)
+### paces.corrections.pin(span, `*`, anchor_t=None, \*\*meta)
 
 Pin — “the step is HERE”: the step covering `anchor_t` (default: the span’s
 midpoint) occupies exactly `span`.
@@ -195,7 +195,7 @@ midpoint) occupies exactly `span`.
 * **Return type:**
   [`Correction`](#paces.corrections.Correction)
 
-### paces.corrections.replay(seg, corrections, , merge_tolerance_s=1.5, min_step_s=0.25, media_key=None)
+### paces.corrections.replay(seg, corrections, `*`, merge_tolerance_s=1.5, min_step_s=0.25, media_key=None)
 
 Apply a correction log to a segmentation, in log order.
 

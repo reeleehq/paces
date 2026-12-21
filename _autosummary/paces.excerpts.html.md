@@ -49,7 +49,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The updated document plus the honesty flags.
 
-### paces.excerpts.suggest_excerpts(document, , units=None, role='performance', overwrite=False)
+### paces.excerpts.suggest_excerpts(document, `*`, units=None, role='performance', overwrite=False)
 
 Fill each step’s first *role* span with a suggested `excerpt`.
 

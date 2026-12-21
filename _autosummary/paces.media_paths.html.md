@@ -56,7 +56,7 @@ Steps that have artifacts, none of which has a role a renderer knows, as
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]]
 
-### paces.media_paths.warn_unshowable(doc, renderer, , stacklevel=2)
+### paces.media_paths.warn_unshowable(doc, renderer, `*`, stacklevel=2)
 
 Warn, naming steps and roles, about artifacts `renderer` cannot show.
 

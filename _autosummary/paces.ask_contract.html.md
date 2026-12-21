@@ -35,7 +35,7 @@ decimal strings, as everywhere on paces’ wire.
 | [`ProposedStep`](#paces.ask_contract.ProposedStep)(\*, id[, name])                       | A step as the machine found it: its spans, as `[start, end]` time strings.                                                                     |
 | [`Snap`](#paces.ask_contract.Snap)(\*, windowS, targets)                         | Where a tap lands: within `window_s` of a target (a cut, or a grid tick).                                                                      |
 
-### *class* paces.ask_contract.AnswersDocument(, kind='', version, k=None, corrections=[], boundaries=None, proposal=None)
+### *class* paces.ask_contract.AnswersDocument(`*`, kind='', version, k=None, corrections=[], boundaries=None, proposal=None)
 
 Bases: `_Wire`
 
@@ -55,7 +55,7 @@ Configuration for the model, should be a dictionary conforming to [`ConfigDict`]
 The proposal/answers contract version. Both documents carry it; a reader
 refuses any other, so a page and a loader of different ages fail loudly.
 
-### *class* paces.ask_contract.Proposal(, kind='PacesAskProposal', version=1, answersKind='PacesAskAnswers', title='', media=None, method=None, flags=[], k, kEvidence, extent, cuts, cutMeets=[], steps, minStepS, timePlaces=3, snap)
+### *class* paces.ask_contract.Proposal(`*`, kind='PacesAskProposal', version=1, answersKind='PacesAskAnswers', title='', media=None, method=None, flags=[], k, kEvidence, extent, cuts, cutMeets=[], steps, minStepS, timePlaces=3, snap)
 
 Bases: `_Wire`
 
@@ -74,7 +74,7 @@ Configuration for the model, should be a dictionary conforming to [`ConfigDict`]
 
 The decimal places every time here keeps (the page writes its own the same way).
 
-### *class* paces.ask_contract.ProposedStep(, id, name=None, spans)
+### *class* paces.ask_contract.ProposedStep(`*`, id, name=None, spans)
 
 Bases: `_Wire`
 
@@ -84,7 +84,7 @@ A step as the machine found it: its spans, as `[start, end]` time strings.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.ask_contract.Snap(, windowS, targets)
+### *class* paces.ask_contract.Snap(`*`, windowS, targets)
 
 Bases: `_Wire`
 

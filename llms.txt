@@ -2,11 +2,10 @@
 
 > Turn instructional media into structured, interactive learning material
 
-
 ## Pages
 
 - [paces](index.html.md): Turn instructional media into structured, interactive learning material.
-- [API reference](api.html.md): | &#96;paces&#96;   | Turn instructional media into structured, interactive learning material.   |
+- [API reference](api.html.md): | paces | Turn instructional media into structured, interactive learning material. |
 - [paces](_autosummary/paces.html.md): Turn instructional media into structured, interactive learning material.
 - [paces.ask](_autosummary/paces.ask.html.md): The ask segmenter’s interaction half: what the machine proposes, and the page
 - [paces.ask_contract](_autosummary/paces.ask_contract.html.md): The ask contract as types: the proposal a machine writes and the answers a human returns.
@@ -16,23 +15,23 @@
 - [paces.edits](_autosummary/paces.edits.html.md): Document-layer edit protection: typed patches write Locks; regeneration
 - [paces.excerpts](_autosummary/paces.excerpts.html.md): Excerpt suggestion: mark the loopable sub-window each step’s clip is cut
 - [paces.known_k](_autosummary/paces.known_k.html.md): Known-K change points: the step count a human gave turns peak-picking into exact change-point detect...
-- [paces.landmarks](_autosummary/paces.landmarks.html.md): A &#96;subject_locator&#96; built from landmarks the caller already holds.
-- [paces.measure](_autosummary/paces.measure.html.md): Measure a &#96;MetricGrid&#96; from the media itself.
+- [paces.landmarks](_autosummary/paces.landmarks.html.md): A subject_locator built from landmarks the caller already holds.
+- [paces.measure](_autosummary/paces.measure.html.md): Measure a MetricGrid from the media itself.
 - [paces.media_paths](_autosummary/paces.media_paths.html.md): Where a document’s relative media lives, and the one boundary it is read within.
-- [paces.model](_autosummary/paces.model.html.md): The paces intermediate representation: the &#96;StepDocument&#96;.
-- [paces.pose](_autosummary/paces.pose.html.md): The pointable &#96;subject_locator&#96;: person boxes from rtmlib pose keypoints.
-- [paces.projection](_autosummary/paces.projection.html.md): The projection from analysis result to document: &#96;to_document&#96;.
-- [paces.render](_autosummary/paces.render.html.md): Render a &#96;StepDocument&#96; into learning material.
+- [paces.model](_autosummary/paces.model.html.md): The paces intermediate representation: the StepDocument.
+- [paces.pose](_autosummary/paces.pose.html.md): The pointable subject_locator: person boxes from rtmlib pose keypoints.
+- [paces.projection](_autosummary/paces.projection.html.md): The projection from analysis result to document: to_document.
+- [paces.render](_autosummary/paces.render.html.md): Render a StepDocument into learning material.
 - [paces.render_card](_autosummary/paces.render_card.html.md): The card renderer: one routine on a printable card, as HTML or PDF.
 - [paces.render_flow](_autosummary/paces.render_flow.html.md): The flow renderer: a static step-through player for any document.
-- [paces.schema](_autosummary/paces.schema.html.md): The JSON Schema of a &#96;StepDocument&#96;, for other languages.
-- [paces.segmentation](_autosummary/paces.segmentation.html.md): What a segmenter returns: &#96;Segmentation&#96;, its &#96;SegStep&#96; records and
+- [paces.schema](_autosummary/paces.schema.html.md): The JSON Schema of a StepDocument, for other languages.
+- [paces.segmentation](_autosummary/paces.segmentation.html.md): What a segmenter returns: Segmentation, its SegStep records and
 - [paces.segmenters](_autosummary/paces.segmenters.html.md): Segmentation is a seam, not a stage (ADR-0003).
-- [paces.timed_text](_autosummary/paces.timed_text.html.md): Timed-text normalisation: any subtitle/transcript shape → &#96;{start, end, text}&#96; rows.
-- [paces.tools](_autosummary/paces.tools.html.md): Agent-callable tool surface over &#96;paces&#96; — plain functions with JSON-able
+- [paces.timed_text](_autosummary/paces.timed_text.html.md): Timed-text normalisation: any subtitle/transcript shape → {start, end, text} rows.
+- [paces.tools](_autosummary/paces.tools.html.md): Agent-callable tool surface over paces — plain functions with JSON-able
 - [paces.voice](_autosummary/paces.voice.html.md): Eyes-free voice for the flow player: what to say, and the audio for it.
-- [For AI agents](ai-agents.html.md): &#96;paces&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-12-14 16:57 UTC&#42;&#42; from commit &lt;a href="https://github.com/ree...
+- [For AI agents](ai-agents.html.md): paces ships artifacts for coding agents alongside its code. This page lists
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 14:43 UTC from commit 7b785c2 on branch main, for paces 0...
 
 ## Optional
 

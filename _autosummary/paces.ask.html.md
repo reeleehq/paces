@@ -91,7 +91,7 @@ Answers(k=4, corrections=(Correction(verb='split', anchor_t=15.0, span=None, ste
 * **Return type:**
   [`Answers`](#paces.ask.Answers)
 
-### paces.ask.propose(seg, , media=None, title='', snap_s=1.5, min_step_s=0.25, max_grid_ticks=2000)
+### paces.ask.propose(seg, `*`, media=None, title='', snap_s=1.5, min_step_s=0.25, max_grid_ticks=2000)
 
 What the machine pre-computes for a human to confirm — a JSON-ready dict.
 
@@ -111,7 +111,7 @@ closer than that to a cut, as replay would.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.ask.render_ask_page(proposal, , author='')
+### paces.ask.render_ask_page(proposal, `*`, author='')
 
 The default `ask` UI: a self-contained static HTML page.
 

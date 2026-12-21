@@ -36,7 +36,7 @@ The player’s one strings table, as shipped (English).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.render_flow.render_flow(doc, output_dir, , media_from=None, media_root=None, strings=None, voice=None, companions=None)
+### paces.render_flow.render_flow(doc, output_dir, `*`, media_from=None, media_root=None, strings=None, voice=None, companions=None)
 
 Write the player folder for `doc` into `output_dir` and return it.
 

@@ -23,7 +23,7 @@ segmenter re-run without touching hand-edited captions
 Decimal places kept when converting computed seconds to wire decimals —
 matches the POC’s 0.1 s working resolution with headroom.
 
-### paces.projection.to_document(seg, , doc_id='guide', title='', source=None, domain='generic', lang='en')
+### paces.projection.to_document(seg, `*`, doc_id='guide', title='', source=None, domain='generic', lang='en')
 
 Project a segmentation into a fresh step document.
 

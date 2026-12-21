@@ -181,7 +181,7 @@ Two-channel media preflight (ADR-0005 §2), reported distinctly:
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.derivation.derive_document(document, , media, doc_path=None, media_store=None, recipes_path=None, subject_locator=None, aspect=0.8, pad=0.16, roles=('clip', 'gif', 'poster'))
+### paces.derivation.derive_document(document, `*`, media, doc_path=None, media_store=None, recipes_path=None, subject_locator=None, aspect=0.8, pad=0.16, roles=('clip', 'gif', 'poster'))
 
 Derive media for every excerpt-bearing span and return the updated
 document (the caller persists it; media and recipes are written here).
@@ -227,7 +227,7 @@ Read the sidecar (missing file → an empty one).
 * **Return type:**
   [`RecipesFile`](#paces.derivation.RecipesFile)
 
-### paces.derivation.resolve_crop_box(observation, , frame_size, aspect=0.8, pad=0.16, lo=4, hi=96)
+### paces.derivation.resolve_crop_box(observation, `*`, frame_size, aspect=0.8, pad=0.16, lo=4, hi=96)
 
 The locator-agnostic crop policy: observation → ONE static box.
 

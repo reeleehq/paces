@@ -26,7 +26,7 @@ a JSON file, so the same function serves the library, the shell, and an agent.
 | [`to_document`](#paces.tools.to_document)(segmentation, \*[, doc_id, ...])         | Project a segmentation into a step document (the committed artifact).                                        |
 | [`validate`](#paces.tools.validate)(document)                                   | Schema + semantic check of a step document; returns `{"issues": [...]}`.                                     |
 
-### paces.tools.ask(segmentation, , media=None, title='', author='', output=None)
+### paces.tools.ask(segmentation, `*`, media=None, title='', author='', output=None)
 
 Write the page a human answers a segmentation on (the ask segmenter).
 
@@ -41,7 +41,7 @@ page itself.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### paces.tools.derive(document, , media, output=None, subject_locator=None, roles='clip,gif,poster', aspect=None, pad=None)
+### paces.tools.derive(document, `*`, media, output=None, subject_locator=None, roles='clip,gif,poster', aspect=None, pad=None)
 
 Derive real media (clip + gif + poster) for every excerpt-bearing
 span and write the refs into the document. Needs the [media] extra.
@@ -61,7 +61,7 @@ pointing at them must not go out of sync); the returned payload carries
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.tools.edit(document, edits, , by, reason=None, output=None)
+### paces.tools.edit(document, edits, `*`, by, reason=None, output=None)
 
 Apply typed patches to a document; every edit writes a Lock.
 
@@ -80,7 +80,7 @@ The registered segmentation capabilities: name → what it needs/gives.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.tools.measure_grid(media, , unit='eight', subdivisions=8, total_units=None, output=None)
+### paces.tools.measure_grid(media, `*`, unit='eight', subdivisions=8, total_units=None, output=None)
 
 Measure a metric grid (tempo, macro-structure, estimated origin) from
 a local media file. Needs the [audio] extra.
@@ -92,7 +92,7 @@ with an explicit `grid=` on `segment` when it is wrong.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.tools.merge(committed, fresh, , output=None)
+### paces.tools.merge(committed, fresh, `*`, output=None)
 
 Merge a fresh analysis projection against the committed document.
 
@@ -103,7 +103,7 @@ analysis never eats a hand edit.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.tools.render(document, , output=None, renderer='html', paper=None, media_from=None, media_root=None, strings=None, voice=None, pdf_engine=None)
+### paces.tools.render(document, `*`, output=None, renderer='html', paper=None, media_from=None, media_root=None, strings=None, voice=None, pdf_engine=None)
 
 Render a step document into learning material.
 
@@ -144,7 +144,7 @@ Compute absolute offsets and wall-clock times for a document’s steps.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.tools.schema(, output=None)
+### paces.tools.schema(`*`, output=None)
 
 The JSON Schema of a step document (for other languages and agents).
 
@@ -155,7 +155,7 @@ against the model by the test suite.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### paces.tools.segment(media=None, , steps=None, boundaries=None, grid=None, metadata=None, transcript=None, segmenter=None, k=None, corrections=None, rendering=None, answers=None, output=None)
+### paces.tools.segment(media=None, `*`, steps=None, boundaries=None, grid=None, metadata=None, transcript=None, segmenter=None, k=None, corrections=None, rendering=None, answers=None, output=None)
 
 Cut media into steps using whatever else is present (ADR-0003).
 
@@ -184,7 +184,7 @@ boundaries (tapped on a page that had no cuts to correct) fill
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.tools.suggest_excerpts(document, , units=None, role='performance', overwrite=False, output=None)
+### paces.tools.suggest_excerpts(document, `*`, units=None, role='performance', overwrite=False, output=None)
 
 Mark each step’s loopable sub-window (the `excerpt` derive cuts).
 
@@ -196,7 +196,7 @@ existing excerpt unless `overwrite` (and never a locked one). Returns
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.tools.to_document(segmentation, , doc_id='guide', title='', source=None, domain='generic', lang='en', output=None)
+### paces.tools.to_document(segmentation, `*`, doc_id='guide', title='', source=None, domain='generic', lang='en', output=None)
 
 Project a segmentation into a step document (the committed artifact).
 

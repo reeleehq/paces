@@ -54,7 +54,7 @@ is the marker, stripped from the step’s name. Deliberately narrow: bare
 “then”, “and then”, “let’s” and leading numerals (“2.”) were dropped as
 too false-positive-prone in running speech.
 
-### paces.cues.detect_cues(cues, , patterns=('(?:(?:and|so|ok(?:ay)?|alright)[,\\\\s]+)?(now|next|first\\\\s+of\\\\s+all|first(?:ly)?|second(?:ly)?|third(?:ly)?|finally|lastly)\\\\b[,\\\\s]\*', '((?:step|number|part)\\\\s+(?:\\\\d+|one|two|three|four|five|six|seven|eight|nine|ten))\\\\b[\\\\s:.,)-]\*', '(to\\\\s+start|to\\\\s+begin|moving\\\\s+on|after\\\\s+that)\\\\b[,\\\\s]\*'), min_gap_s=8.0, max_name_chars=60)
+### paces.cues.detect_cues(cues, `*`, patterns=('(?:(?:and|so|ok(?:ay)?|alright)[,\\\\s]+)?(now|next|first\\\\s+of\\\\s+all|first(?:ly)?|second(?:ly)?|third(?:ly)?|finally|lastly)\\\\b[,\\\\s]\*', '((?:step|number|part)\\\\s+(?:\\\\d+|one|two|three|four|five|six|seven|eight|nine|ten))\\\\b[\\\\s:.,)-]\*', '(to\\\\s+start|to\\\\s+begin|moving\\\\s+on|after\\\\s+that)\\\\b[,\\\\s]\*'), min_gap_s=8.0, max_name_chars=60)
 
 Cue rows that open a step: `{start, name, cue}` (the matched marker).
 

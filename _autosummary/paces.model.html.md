@@ -63,7 +63,7 @@ Design decisions, each argued in `docs/07-annotation-model.md`:
 | [`Step`](#paces.model.Step)(\*, id, name, duration[, description, ...])   | One named piece of the routine — the unit a learner practises.                                                                                                                                                                                                                 |
 | [`StepDocument`](#paces.model.StepDocument)(\*[, kind, schemaVersion, lang, ...]) | The committed, hand-editable, git-diffable step document — the AST.                                                                                                                                                                                                            |
 
-### *class* paces.model.Anchor(, step, offset=None)
+### *class* paces.model.Anchor(`*`, step, offset=None)
 
 Bases: `_Base`
 
@@ -114,7 +114,7 @@ Exact decimal number as a string (“231.3”) — no float representation drift
 
 alias of `Annotated`[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), FieldInfo(annotation=NoneType, required=True, metadata=[_PydanticGeneralMetadata(pattern=’^-?\\d+(\\.\\d+)?$’)])]
 
-### *class* paces.model.Lock(, path, by, at, was=None, reason=None)
+### *class* paces.model.Lock(`*`, path, by, at, was=None, reason=None)
 
 Bases: `_Base`
 
@@ -124,7 +124,7 @@ A human (or approved-AI) decision that regeneration MUST NOT overwrite.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.model.Measure(, value, unit)
+### *class* paces.model.Measure(`*`, value, unit)
 
 Bases: `_Base`
 
@@ -135,7 +135,7 @@ unit is seconds.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.model.MetricGrid(, unit, subdivisions=1, tempoBpm=None, origin=None, originSource=None)
+### *class* paces.model.MetricGrid(`*`, unit, subdivisions=1, tempoBpm=None, origin=None, originSource=None)
 
 Bases: `_Base`
 
@@ -167,7 +167,7 @@ it (“Your coach”) the way it labels a cue (paces#112). `attrs` is the open b
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.model.NoteQuote(, text, by=None, span=None)
+### *class* paces.model.NoteQuote(`*`, text, by=None, span=None)
 
 Bases: `_Base`
 
@@ -190,7 +190,7 @@ first-class content, not scratch.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.model.Origin(, annotationId=None, valueDigest=None, generatedBy=None, confidence=None)
+### *class* paces.model.Origin(`*`, annotationId=None, valueDigest=None, generatedBy=None, confidence=None)
 
 Bases: `_Base`
 
@@ -207,7 +207,7 @@ Whose words a quote is; the same four values the fleet’s score format uses.
 
 alias of [`Literal`](https://docs.python.org/3/library/typing.html#typing.Literal)[‘teacher’, ‘reference’, ‘learner’, ‘agent’]
 
-### *class* paces.model.Resource(, id, name, kind='item', quantity=None, optional=False, note=None)
+### *class* paces.model.Resource(`*`, id, name, kind='item', quantity=None, optional=False, note=None)
 
 Bases: `_Base`
 
@@ -288,7 +288,7 @@ The committed, hand-editable, git-diffable step document — the AST.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### paces.model.decimal_str(value, , places=3)
+### paces.model.decimal_str(value, `*`, places=3)
 
 A clean wire decimal from a number (‘95.78’, never ‘95.78000000001’).
 

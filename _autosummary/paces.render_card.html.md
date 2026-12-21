@@ -61,7 +61,7 @@ then the cautions, then every other kind in first-seen order.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]]
 
-### paces.render_card.render_card(doc, , paper='a4', media_from=None, media_root=None, strings=None)
+### paces.render_card.render_card(doc, `*`, paper='a4', media_from=None, media_root=None, strings=None)
 
 The print-styled card page for `doc` (self-contained HTML).
 
@@ -72,7 +72,7 @@ embedded. `strings` overrides entries of the default strings table.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### paces.render_card.write_card_pdf(page, output, , paper='a4', engine=None)
+### paces.render_card.write_card_pdf(page, output, `*`, paper='a4', engine=None)
 
 Convert a card page to a PDF at `output` through `pdfdol`.
 

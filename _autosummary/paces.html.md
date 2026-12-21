@@ -79,7 +79,7 @@ html = render_html(doc)
 | [`LocateQuery`](#paces.LocateQuery)(media_path, start_s, end_s, ...)         | What a `subject_locator` is asked: one excerpt window of one media file, with read-only hints.                                                                                                                                                                                 |
 | [`SubjectObservation`](#paces.SubjectObservation)(samples)                          | Timed raw region evidence: `samples[i] = (t_s, (box, box, ...))` — one region tuple per probed instant.                                                                                                                                                                        |
 
-### *class* paces.Anchor(, step, offset=None)
+### *class* paces.Anchor(`*`, step, offset=None)
 
 Bases: `_Base`
 
@@ -103,7 +103,7 @@ which stay in step: both are keyed by the same span address.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.Capability(, name, gives, summary, target, needs=frozenset({}), reads=frozenset({}), boosts=dict(), requires=(), licence='MIT', base=0.0, s_per_min=0.0, usd_per_hour=0.0, device='cpu', fixed_s=0.0, resolution_s=1.0, calibrated_on=None)
+### *class* paces.Capability(`*`, name, gives, summary, target, needs=frozenset({}), reads=frozenset({}), boosts=dict(), requires=(), licence='MIT', base=0.0, s_per_min=0.0, usd_per_hour=0.0, device='cpu', fixed_s=0.0, resolution_s=1.0, calibrated_on=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -149,7 +149,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The updated document plus the honesty flags.
 
-### *class* paces.GridMeasurement(, grid, confidence, flags=(), evidence=dict())
+### *class* paces.GridMeasurement(`*`, grid, confidence, flags=(), evidence=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -163,7 +163,7 @@ What a `subject_locator` is asked: one excerpt window of one media
 file, with read-only hints. Times are float seconds — a computed view,
 like [`paces.model.resolve()`](paces.model.html.md#paces.model.resolve)’s output, never the stored document.
 
-### *class* paces.Lock(, path, by, at, was=None, reason=None)
+### *class* paces.Lock(`*`, path, by, at, was=None, reason=None)
 
 Bases: `_Base`
 
@@ -173,7 +173,7 @@ A human (or approved-AI) decision that regeneration MUST NOT overwrite.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.Measure(, value, unit)
+### *class* paces.Measure(`*`, value, unit)
 
 Bases: `_Base`
 
@@ -184,7 +184,7 @@ unit is seconds.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.MetricGrid(, unit, subdivisions=1, tempoBpm=None, origin=None, originSource=None)
+### *class* paces.MetricGrid(`*`, unit, subdivisions=1, tempoBpm=None, origin=None, originSource=None)
 
 Bases: `_Base`
 
@@ -227,7 +227,7 @@ first-class content, not scratch.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.Origin(, annotationId=None, valueDigest=None, generatedBy=None, confidence=None)
+### *class* paces.Origin(`*`, annotationId=None, valueDigest=None, generatedBy=None, confidence=None)
 
 Bases: `_Base`
 
@@ -238,7 +238,7 @@ and what a regeneration may replace.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* paces.SegStep(, id, name='', spans=(), confidence=0.0, children=(), source='', evidence=dict())
+### *class* paces.SegStep(`*`, id, name='', spans=(), confidence=0.0, children=(), source='', evidence=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -248,7 +248,7 @@ One named piece of the media, as an analysis result.
 `spans` is a tuple because a step legitimately appears in several places
 (run-through AND breakdown).
 
-### *class* paces.Segmentation(, steps=(), boundaries=(), unit='seconds', grid=None, confidence=0.0, method='', flags=(), elapsed_s=0.0, spent_usd=0.0)
+### *class* paces.Segmentation(`*`, steps=(), boundaries=(), unit='seconds', grid=None, confidence=0.0, method='', flags=(), elapsed_s=0.0, spent_usd=0.0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -316,7 +316,7 @@ one region tuple per probed instant. Deliberately not person-shaped: one
 box for a dancer, two for judo, hands + workpiece for cooking. Samples
 are transient locator output; only the resolved box is ever persisted.
 
-### paces.apply_edits(doc, edits, , by, at=None, reason=None)
+### paces.apply_edits(doc, edits, `*`, by, at=None, reason=None)
 
 Apply typed patches to a document, recording a Lock per edit.
 
@@ -360,7 +360,7 @@ Two-channel media preflight (ADR-0005 §2), reported distinctly:
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.derive_document(document, , media, doc_path=None, media_store=None, recipes_path=None, subject_locator=None, aspect=0.8, pad=0.16, roles=('clip', 'gif', 'poster'))
+### paces.derive_document(document, `*`, media, doc_path=None, media_store=None, recipes_path=None, subject_locator=None, aspect=0.8, pad=0.16, roles=('clip', 'gif', 'poster'))
 
 Derive media for every excerpt-bearing span and return the updated
 document (the caller persists it; media and recipes are written here).
@@ -416,7 +416,7 @@ Parse a document from its wire form (accepts camelCase or snake_case).
 * **Return type:**
   [`StepDocument`](paces.model.html.md#paces.model.StepDocument)
 
-### paces.measure_grid(media, , unit='eight', subdivisions=8, tempo_bpm=None, origin=None, total_units=None, sample_rate=22050)
+### paces.measure_grid(media, `*`, unit='eight', subdivisions=8, tempo_bpm=None, origin=None, total_units=None, sample_rate=22050)
 
 Measure tempo, macro-structure and (estimated) origin from *media*.
 
@@ -498,7 +498,7 @@ a computed view, not the stored document.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.resolve_crop_box(observation, , frame_size, aspect=0.8, pad=0.16, lo=4, hi=96)
+### paces.resolve_crop_box(observation, `*`, frame_size, aspect=0.8, pad=0.16, lo=4, hi=96)
 
 The locator-agnostic crop policy: observation → ONE static box.
 
@@ -529,7 +529,7 @@ Seconds one domain unit lasts under *grid*, or None without a tempo.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### paces.segment(media=None, , segmenter=None, steps=None, boundaries=None, grid=None, metadata=None, transcript=None, k=None, corrections=None, media_key=None, catalog=None)
+### paces.segment(media=None, `*`, segmenter=None, steps=None, boundaries=None, grid=None, metadata=None, transcript=None, k=None, corrections=None, media_key=None, catalog=None)
 
 Cut *media* into named steps, using whatever else is present.
 
@@ -558,7 +558,7 @@ is held back from both paths and flagged `correction-stale` until
 * **Return type:**
   [`Segmentation`](paces.segmentation.html.md#paces.segmentation.Segmentation)
 
-### paces.suggest_excerpts(document, , units=None, role='performance', overwrite=False)
+### paces.suggest_excerpts(document, `*`, units=None, role='performance', overwrite=False)
 
 Fill each step’s first *role* span with a suggested `excerpt`.
 
@@ -581,7 +581,7 @@ Fill each step’s first *role* span with a suggested `excerpt`.
 * **Return type:**
   [`ExcerptResult`](paces.excerpts.html.md#paces.excerpts.ExcerptResult)
 
-### paces.to_document(seg, , doc_id='guide', title='', source=None, domain='generic', lang='en')
+### paces.to_document(seg, `*`, doc_id='guide', title='', source=None, domain='generic', lang='en')
 
 Project a segmentation into a fresh step document.
 

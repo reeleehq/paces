@@ -61,7 +61,7 @@ by an exception.
 | [`Capability`](#paces.segmenters.Capability)(\*, name, gives, summary, target)   | What one method needs, gives, and costs.   |
 |-------------------------------------------------------------------------------------------------|--------------------------------------------|
 
-### *class* paces.segmenters.Capability(, name, gives, summary, target, needs=frozenset({}), reads=frozenset({}), boosts=dict(), requires=(), licence='MIT', base=0.0, s_per_min=0.0, usd_per_hour=0.0, device='cpu', fixed_s=0.0, resolution_s=1.0, calibrated_on=None)
+### *class* paces.segmenters.Capability(`*`, name, gives, summary, target, needs=frozenset({}), reads=frozenset({}), boosts=dict(), requires=(), licence='MIT', base=0.0, s_per_min=0.0, usd_per_hour=0.0, device='cpu', fixed_s=0.0, resolution_s=1.0, calibrated_on=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -84,7 +84,7 @@ The registered capability catalog (read-only view).
 * **Return type:**
   [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Capability`](#paces.segmenters.Capability)]
 
-### paces.segmenters.check_step_durations(rows, , who='place_on_grid')
+### paces.segmenters.check_step_durations(rows, `*`, who='place_on_grid')
 
 Raise `ValueError` unless every (nested) row has a positive, finite
 duration — the precondition for placing a step list on a grid. `rows`
@@ -123,7 +123,7 @@ Register a segmentation capability; returns it for assignment.
 * **Return type:**
   [`Capability`](#paces.segmenters.Capability)
 
-### paces.segmenters.segment(media=None, , segmenter=None, steps=None, boundaries=None, grid=None, metadata=None, transcript=None, k=None, corrections=None, media_key=None, catalog=None)
+### paces.segmenters.segment(media=None, `*`, segmenter=None, steps=None, boundaries=None, grid=None, metadata=None, transcript=None, k=None, corrections=None, media_key=None, catalog=None)
 
 Cut *media* into named steps, using whatever else is present.
 
@@ -152,7 +152,7 @@ is held back from both paths and flagged `correction-stale` until
 * **Return type:**
   [`Segmentation`](paces.segmentation.html.md#paces.segmentation.Segmentation)
 
-### paces.segmenters.steps_on_boundaries(boundaries, step_rows, , confidence, source)
+### paces.segmenters.steps_on_boundaries(boundaries, step_rows, `*`, confidence, source)
 
 `(steps, flags)` for the spans between `boundaries`: the names of
 `step_rows` zipped on when there is one per span, else honestly unnamed
@@ -168,7 +168,7 @@ disagrees, `step-count-mismatch`. Never invented.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`SegStep`](paces.segmentation.html.md#paces.segmentation.SegStep), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)], [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]]
 
-### paces.segmenters.unique_slug_ids(names, , fallback='step', taken=())
+### paces.segmenters.unique_slug_ids(names, `*`, fallback='step', taken=())
 
 One unique, git-readable id per name; unnamed ones get `{fallback}-{i}`.
 

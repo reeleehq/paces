@@ -2,7 +2,6 @@
 
 > Turn instructional media into structured, interactive learning material
 
-
 ## Pages in this subsection
 
 - [paces](paces.html.md): Turn instructional media into structured, interactive learning material.
@@ -14,20 +13,20 @@
 - [paces.edits](paces.edits.html.md): Document-layer edit protection: typed patches write Locks; regeneration
 - [paces.excerpts](paces.excerpts.html.md): Excerpt suggestion: mark the loopable sub-window each step’s clip is cut
 - [paces.known_k](paces.known_k.html.md): Known-K change points: the step count a human gave turns peak-picking into exact change-point detect...
-- [paces.landmarks](paces.landmarks.html.md): A &#96;subject_locator&#96; built from landmarks the caller already holds.
-- [paces.measure](paces.measure.html.md): Measure a &#96;MetricGrid&#96; from the media itself.
+- [paces.landmarks](paces.landmarks.html.md): A subject_locator built from landmarks the caller already holds.
+- [paces.measure](paces.measure.html.md): Measure a MetricGrid from the media itself.
 - [paces.media_paths](paces.media_paths.html.md): Where a document’s relative media lives, and the one boundary it is read within.
-- [paces.model](paces.model.html.md): The paces intermediate representation: the &#96;StepDocument&#96;.
-- [paces.pose](paces.pose.html.md): The pointable &#96;subject_locator&#96;: person boxes from rtmlib pose keypoints.
-- [paces.projection](paces.projection.html.md): The projection from analysis result to document: &#96;to_document&#96;.
-- [paces.render](paces.render.html.md): Render a &#96;StepDocument&#96; into learning material.
+- [paces.model](paces.model.html.md): The paces intermediate representation: the StepDocument.
+- [paces.pose](paces.pose.html.md): The pointable subject_locator: person boxes from rtmlib pose keypoints.
+- [paces.projection](paces.projection.html.md): The projection from analysis result to document: to_document.
+- [paces.render](paces.render.html.md): Render a StepDocument into learning material.
 - [paces.render_card](paces.render_card.html.md): The card renderer: one routine on a printable card, as HTML or PDF.
 - [paces.render_flow](paces.render_flow.html.md): The flow renderer: a static step-through player for any document.
-- [paces.schema](paces.schema.html.md): The JSON Schema of a &#96;StepDocument&#96;, for other languages.
-- [paces.segmentation](paces.segmentation.html.md): What a segmenter returns: &#96;Segmentation&#96;, its &#96;SegStep&#96; records and
+- [paces.schema](paces.schema.html.md): The JSON Schema of a StepDocument, for other languages.
+- [paces.segmentation](paces.segmentation.html.md): What a segmenter returns: Segmentation, its SegStep records and
 - [paces.segmenters](paces.segmenters.html.md): Segmentation is a seam, not a stage (ADR-0003).
-- [paces.timed_text](paces.timed_text.html.md): Timed-text normalisation: any subtitle/transcript shape → &#96;{start, end, text}&#96; rows.
-- [paces.tools](paces.tools.html.md): Agent-callable tool surface over &#96;paces&#96; — plain functions with JSON-able
+- [paces.timed_text](paces.timed_text.html.md): Timed-text normalisation: any subtitle/transcript shape → {start, end, text} rows.
+- [paces.tools](paces.tools.html.md): Agent-callable tool surface over paces — plain functions with JSON-able
 - [paces.voice](paces.voice.html.md): Eyes-free voice for the flow player: what to say, and the audio for it.
 
 ## Optional

@@ -119,7 +119,7 @@ envelope to shrug off a stray frame, cheap enough to run on CPU.
 
 The extra that carries this locator, and the stem of its recorded identity.
 
-### *class* paces.pose.RtmlibPoseLocator(, probe_fps=5.0, mode='balanced', device='cpu', keypoint_confidence=0.3, min_keypoints=4, pose_estimator=None)
+### *class* paces.pose.RtmlibPoseLocator(`*`, probe_fps=5.0, mode='balanced', device='cpu', keypoint_confidence=0.3, min_keypoints=4, pose_estimator=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -195,7 +195,7 @@ Downloads nothing: weights arrive on first inference, not on this check.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### paces.pose.person_boxes(keypoints, scores, , frame_size, keypoint_confidence=0.3, min_keypoints=4)
+### paces.pose.person_boxes(keypoints, scores, `*`, frame_size, keypoint_confidence=0.3, min_keypoints=4)
 
 One box per person, spanning that person’s *confident* keypoints.
 
@@ -221,7 +221,7 @@ instant (the core unions them), so no person-identity claim is made here.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int), [`int`](https://docs.python.org/3/builtins/functions.html#int)], [`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis)]
 
-### paces.pose.probe_times(start_s, end_s, , probe_fps=5.0)
+### paces.pose.probe_times(start_s, end_s, `*`, probe_fps=5.0)
 
 The instants to look at: ~\`\`probe_fps\`\` samples spread inside the window.
 

@@ -82,7 +82,7 @@ MFCC coefficients per frame.
 
 The sample rate audio is decoded at for the features.
 
-### paces.known_k.audio_features(path, , hop_s=0.1, n_mfcc=13, sample_rate=22050)
+### paces.known_k.audio_features(path, `*`, hop_s=0.1, n_mfcc=13, sample_rate=22050)
 
 `(features, frame_s, duration_s)` of the audio of `path`: per frame,
 its MFCCs and spectral contrast, each dimension standardised over the
@@ -91,7 +91,7 @@ media (so no one dimension’s scale decides the cuts).
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any), [`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### paces.known_k.known_k_cuts(features, k, , frame_s, min_step_s=2.0, kernel='rbf')
+### paces.known_k.known_k_cuts(features, k, `*`, frame_s, min_step_s=2.0, kernel='rbf')
 
 The `k - 1` interior cut times (s) that best split `features` (one
 row per frame, `frame_s` apart) into `k` steps, by kernel

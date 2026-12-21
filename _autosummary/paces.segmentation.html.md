@@ -30,7 +30,7 @@ working.
 |----------------------------------------------------------------------------------------------------|--------------------------------------------------------|
 | [`Segmentation`](#paces.segmentation.Segmentation)(\*[, steps, boundaries, unit, ...])  | What every segmenter returns.                          |
 
-### *class* paces.segmentation.SegStep(, id, name='', spans=(), confidence=0.0, children=(), source='', evidence=dict())
+### *class* paces.segmentation.SegStep(`*`, id, name='', spans=(), confidence=0.0, children=(), source='', evidence=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -40,7 +40,7 @@ One named piece of the media, as an analysis result.
 `spans` is a tuple because a step legitimately appears in several places
 (run-through AND breakdown).
 
-### *class* paces.segmentation.Segmentation(, steps=(), boundaries=(), unit='seconds', grid=None, confidence=0.0, method='', flags=(), elapsed_s=0.0, spent_usd=0.0)
+### *class* paces.segmentation.Segmentation(`*`, steps=(), boundaries=(), unit='seconds', grid=None, confidence=0.0, method='', flags=(), elapsed_s=0.0, spent_usd=0.0)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -66,7 +66,7 @@ Every span start and end of `steps` (top level).
 * **Return type:**
   [`set`](https://docs.python.org/3/builtins/stdtypes.html#set)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### paces.segmentation.inconsistencies(seg, , max_overlap_flags=20)
+### paces.segmentation.inconsistencies(seg, `*`, max_overlap_flags=20)
 
 What no segmentation may contain, as `inconsistent:` flags — never
 repaired, never raised: empty spans, spans of different steps that

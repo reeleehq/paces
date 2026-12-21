@@ -29,7 +29,7 @@ Producing the landmarks is the caller’s analysis and out of scope here.
 | [`LandmarkLocator`](#paces.landmarks.LandmarkLocator)(\*, landmarks[, kind, ...])   | The locator [`from_landmarks()`](#paces.landmarks.from_landmarks) returns: callable per the seam contract.   |
 |------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
 
-### *class* paces.landmarks.LandmarkLocator(, landmarks, kind='points', margin=0.0, min_points=1)
+### *class* paces.landmarks.LandmarkLocator(`*`, landmarks, kind='points', margin=0.0, min_points=1)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -45,7 +45,7 @@ The policy identity the crop recipe records. A table’s content digest is
 in it, so changed landmarks re-locate rather than silently reusing a box
 measured from other data; a callable names itself.
 
-### paces.landmarks.from_landmarks(landmarks, , kind='points', margin=0.0, min_points=1)
+### paces.landmarks.from_landmarks(landmarks, `*`, kind='points', margin=0.0, min_points=1)
 
 A `subject_locator` that boxes landmarks the caller supplies.
 

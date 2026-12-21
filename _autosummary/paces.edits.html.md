@@ -69,7 +69,7 @@ work and belongs with the rest of issue #12.
 The ops v1 supports. `append`/`delete` arrive at the third real need
 (they require tombstone semantics in the merge — see issue #5).
 
-### paces.edits.apply_edits(doc, edits, , by, at=None, reason=None)
+### paces.edits.apply_edits(doc, edits, `*`, by, at=None, reason=None)
 
 Apply typed patches to a document, recording a Lock per edit.
 
