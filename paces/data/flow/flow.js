@@ -786,9 +786,7 @@
       var now = audio.currentTime;
       voice.active.forEach(function (h) {
         if (h.layer !== "cues") return;
-        h.gain.gain.cancelScheduledValues(now);
-        h.gain.gain.setTargetAtTime(V.VOICE.duck, now, 0.02);
-        h.gain.gain.setTargetAtTime(1, now + seconds, 0.05);
+        V.applyDuck(h.gain.gain, V.duckSteps({ now: now, seconds: seconds, running: true }));
       });
     }
     function say(id, layer, event, onend) {
@@ -799,8 +797,7 @@
       src.buffer = buffer; src.connect(g); g.connect(audio.destination);
       spoken.push({ id: id, layer: layer, at: performance.now() / 1000, dur: buffer.duration });
       if (event && event.duck) {                 /* starts under a count: dip, then come up */
-        g.gain.setValueAtTime(V.VOICE.duck, audio.currentTime);
-        g.gain.setTargetAtTime(1, audio.currentTime + (event.duckFor || 0.5), 0.05);
+        V.applyDuck(g.gain, V.duckSteps({ now: audio.currentTime, seconds: event.duckFor, running: false }));
       }
       var h = { src: src, gain: g, layer: layer };
       voice.active.push(h);

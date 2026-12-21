@@ -483,3 +483,43 @@ def test_a_paid_voice_renders_each_line_once_across_documents(tmp_path):
     synthesize(plan, tmp_path / "b", backend="elevenlabs", takes=takes)
     assert len(calls) == len(plan)
     assert pending_characters(plan, backend="elevenlabs", takes=takes) == 0
+
+
+# ── ducking as data (paces#93) ──────────────────────────────────────────────
+
+
+@needs_node
+def test_a_running_cue_dips_for_the_count_then_comes_back():
+    steps = _js("V.duckSteps({now: 10, seconds: 0.4, running: true})")
+    duck = _js("V.VOICE.duck")
+    assert steps[0] == {"at": 10, "target": duck, "tau": 0.02, "cancel": True}
+    assert steps[1]["at"] == pytest.approx(10.4) and steps[1]["target"] == 1
+    assert len(steps) == 2
+
+
+@needs_node
+def test_a_cue_that_starts_under_a_count_starts_low_and_a_missing_length_has_a_default():
+    steps = _js("V.duckSteps({now: 2, running: false})")
+    assert steps[0] == {"at": 2, "set": _js("V.VOICE.duck")}
+    assert steps[1]["at"] == pytest.approx(2 + _js("V.VOICE.duckFor"))
+
+
+@needs_node
+def test_applying_the_steps_calls_an_audio_param_in_order():
+    calls = _js(
+        "(() => { const c = [], p = {"
+        "cancelScheduledValues: (t) => c.push(['cancel', t]),"
+        "setValueAtTime: (v, t) => c.push(['set', v, t]),"
+        "setTargetAtTime: (v, t, k) => c.push(['target', v, t, k])};"
+        "V.applyDuck(p, V.duckSteps({now: 1, seconds: 2, running: true}));"
+        "V.applyDuck(p, V.duckSteps({now: 5, seconds: 1, running: false}));"
+        "return c; })()"
+    )
+    duck = _js("V.VOICE.duck")
+    assert calls == [
+        ["cancel", 1],
+        ["target", duck, 1, 0.02],
+        ["target", 1, 3, 0.05],
+        ["set", duck, 5],
+        ["target", 1, 6, 0.05],
+    ]

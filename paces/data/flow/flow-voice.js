@@ -20,7 +20,10 @@
     countFrom: 3,        /* "three, two, one" before a count-in or a timed end */
     firstCountIn: 5, readyCountIn: 3, maxCountIn: 9,
     maxCues: 3,          /* in-step cues per stop: the voice is not a chatterbox */
-    duck: 0.35           /* gain of a cue while a count is spoken over it */
+    duck: 0.35,          /* gain of a cue while a count is spoken over it */
+    duckIn: 0.02,        /* time constant of the dip: quick, so the count is heard at once */
+    duckOut: 0.05,       /* time constant of the return: a little slower, so it is not a pop */
+    duckFor: 0.5         /* how long a cue that starts under a count stays low if the plan does not say */
   };
 
   function countId(k) { return "n:" + k; }
@@ -160,6 +163,33 @@
     return { events: events, dropped: dropped };
   }
 
+  /* Ducking as DATA (paces#93): the gain automation that keeps a count audible over a
+   * cue, so a player only applies it to an AudioParam and node tests can run it.
+   *   duckSteps({now, seconds, running})
+   *     running  true: the clip is already sounding, so cancel what was scheduled and dip
+   *              (`target`, `tau` = the exponential approach of setTargetAtTime);
+   *     running  false: the clip is about to start under a count, so it starts low (`set`)
+   *     seconds  how long the count sounds; then the gain comes back to 1.
+   * Returns [{at, set}] and [{at, target, tau}] in order, `at` on the clock `now` is on;
+   * the first step of a running clip carries `cancel: true`. */
+  function duckSteps(o) {
+    var now = o.now || 0, seconds = o.seconds > 0 ? o.seconds : VOICE.duckFor, steps = [];
+    if (o.running) steps.push({ at: now, target: VOICE.duck, tau: VOICE.duckIn, cancel: true });
+    else steps.push({ at: now, set: VOICE.duck });
+    steps.push({ at: now + seconds, target: 1, tau: VOICE.duckOut });
+    return steps;
+  }
+
+  /* Apply duckSteps to anything shaped like an AudioParam (cancelScheduledValues,
+   * setValueAtTime, setTargetAtTime). */
+  function applyDuck(param, steps) {
+    steps.forEach(function (s) {
+      if (s.cancel) param.cancelScheduledValues(s.at);
+      if (s.set !== undefined) param.setValueAtTime(s.set, s.at);
+      else param.setTargetAtTime(s.target, s.at, s.tau);
+    });
+  }
+
   /* The lead-in of a stop that has no stop before it to announce it (the first
    * one, or the one after a rest the learner ends): announcement items one after
    * another, then "three, two, one". Returns {countIn, events, dropped}; the count-in
@@ -185,7 +215,8 @@
   }
 
   var api = { VOICE: VOICE, countId: countId, nameId: nameId, roundId: roundId, cueId: cueId,
-    pickCues: pickCues, planStop: planStop, planLeadIn: planLeadIn, countEvents: countEvents };
+    pickCues: pickCues, planStop: planStop, planLeadIn: planLeadIn, countEvents: countEvents,
+    duckSteps: duckSteps, applyDuck: applyDuck };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PacesFlowVoice = api;
 })(typeof self !== "undefined" ? self : this);
