@@ -23,7 +23,9 @@
     duck: 0.35,          /* gain of a cue while a count is spoken over it */
     duckIn: 0.02,        /* time constant of the dip: quick, so the count is heard at once */
     duckOut: 0.05,       /* time constant of the return: a little slower, so it is not a pop */
-    duckFor: 0.5         /* how long a cue that starts under a count stays low if the plan does not say */
+    duckForDefault: 0.5, /* how long a cue that starts under a count stays low if the plan does not say */
+    countPad: 0.15,      /* a unit must hold the longest count clip plus this to say every number */
+    leadTail: 0.4        /* silence kept after "three, two, one" in a lead-in */
   };
 
   function countId(k) { return "n:" + k; }
@@ -63,7 +65,7 @@
     if (unit) {
       var longest = 0;
       for (var q = 1; q <= n; q++) longest = Math.max(longest, dur(o.clips || {}, countId(q)));
-      var roomy = unit >= Math.max(VOICE.minCountUnit, longest + 0.15);
+      var roomy = unit >= Math.max(VOICE.minCountUnit, longest + VOICE.countPad);
       for (var k = 0; k < n; k++) {
         if (roomy || (k + 1) % VOICE.sparseEvery === 0 || k >= n - VOICE.countFrom)
           out.push({ t: k * unit, id: countId(k + 1) });
@@ -169,11 +171,12 @@
    *     running  true: the clip is already sounding, so cancel what was scheduled and dip
    *              (`target`, `tau` = the exponential approach of setTargetAtTime);
    *     running  false: the clip is about to start under a count, so it starts low (`set`)
-   *     seconds  how long the count sounds; then the gain comes back to 1.
+   *     seconds  how long the count sounds; then the gain comes back to 1. Missing, zero or
+   *              negative: VOICE.duckForDefault (a dip that ended at once would be no dip).
    * Returns [{at, set}] and [{at, target, tau}] in order, `at` on the clock `now` is on;
    * the first step of a running clip carries `cancel: true`. */
   function duckSteps(o) {
-    var now = o.now || 0, seconds = o.seconds > 0 ? o.seconds : VOICE.duckFor, steps = [];
+    var now = o.now || 0, seconds = o.seconds > 0 ? o.seconds : VOICE.duckForDefault, steps = [];
     if (o.running) steps.push({ at: now, target: VOICE.duck, tau: VOICE.duckIn, cancel: true });
     else steps.push({ at: now, set: VOICE.duck });
     steps.push({ at: now + seconds, target: 1, tau: VOICE.duckOut });
@@ -196,7 +199,7 @@
    * is as long as the words need, at least `minLength`, at most VOICE.maxCountIn. */
   function planLeadIn(o) {
     var clips = o.clips || {}, events = [], dropped = [], t = VOICE.gap;
-    var tail = VOICE.countFrom + 0.4;
+    var tail = VOICE.countFrom + VOICE.leadTail;
     (o.items || []).forEach(function (a) {
       var d = dur(clips, a.id);
       if (!d) { dropped.push({ id: a.id, why: "no clip" }); return; }

@@ -501,7 +501,7 @@ def test_a_running_cue_dips_for_the_count_then_comes_back():
 def test_a_cue_that_starts_under_a_count_starts_low_and_a_missing_length_has_a_default():
     steps = _js("V.duckSteps({now: 2, running: false})")
     assert steps[0] == {"at": 2, "set": _js("V.VOICE.duck")}
-    assert steps[1]["at"] == pytest.approx(2 + _js("V.VOICE.duckFor"))
+    assert steps[1]["at"] == pytest.approx(2 + _js("V.VOICE.duckForDefault"))
 
 
 @needs_node
@@ -523,3 +523,11 @@ def test_applying_the_steps_calls_an_audio_param_in_order():
         ["set", duck, 5],
         ["target", 1, 6, 0.05],
     ]
+
+
+@needs_node
+def test_a_zero_or_negative_length_is_the_default_not_an_instant_return():
+    default = _js("V.VOICE.duckForDefault")
+    for seconds in (0, -1):
+        steps = _js(f"V.duckSteps({{now: 4, seconds: {seconds}, running: true}})")
+        assert steps[1]["at"] == pytest.approx(4 + default)
