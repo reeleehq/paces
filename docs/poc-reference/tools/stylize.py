@@ -33,7 +33,9 @@ DEVICE = "mps"
 ORT_PROVIDERS = ["CoreMLExecutionProvider", "CPUExecutionProvider"]
 BLUR_ANIME_FACES = os.environ.get("BLUR_ANIME_FACES", "1") == "1"
 ANIME_EVERY, SEG_EVERY = 12, 2
-N_PEOPLE = 1  # with fewer heads placed: the dancer blurred whole, or the frame (--bg keep)
+N_PEOPLE = (
+    1  # with fewer heads placed: the dancer blurred whole, or the frame (--bg keep)
+)
 
 
 def load_models():
@@ -204,9 +206,7 @@ def _hide(comp, mask, sigma):
     if not mask.any():
         return comp
     feather = 3
-    wide = cv2.dilate(
-        mask.astype(np.uint8), np.ones((6 * feather + 1,) * 2, np.uint8)
-    )
+    wide = cv2.dilate(mask.astype(np.uint8), np.ones((6 * feather + 1,) * 2, np.uint8))
     m = cv2.GaussianBlur(wide.astype(np.float32), (0, 0), feather)[..., None]
     blurred = cv2.GaussianBlur(comp, (0, 0), max(4.0, sigma))
     return (comp * (1 - m) + blurred * m).astype(np.uint8)

@@ -39,9 +39,18 @@ SHOW_CONF = 0.5
 #: the longest estimate wins.
 _HEAD_CM = 18.0
 _LENGTH_CM = {
-    "eyes": 6.3, "ears": 15.0, "shoulders": 38.0, "torso": 50.0,
-    (5, 7): 28.0, (6, 8): 28.0, (7, 9): 25.0, (8, 10): 25.0,
-    (11, 13): 42.0, (12, 14): 42.0, (13, 15): 42.0, (14, 16): 42.0,
+    "eyes": 6.3,
+    "ears": 15.0,
+    "shoulders": 38.0,
+    "torso": 50.0,
+    (5, 7): 28.0,
+    (6, 8): 28.0,
+    (7, 9): 25.0,
+    (8, 10): 25.0,
+    (11, 13): 42.0,
+    (12, 14): 42.0,
+    (13, 15): 42.0,
+    (14, 16): 42.0,
 }
 #: How far from a bone the body may stay visible, in head radii: torso, limb, hand/foot.
 _TORSO_REACH, _LIMB_REACH, _END_REACH = 1.2, 0.8, 1.4
@@ -107,7 +116,11 @@ def _head_radius(pose, conf):
         return float(np.hypot(*(pose[i, :2] - pose[j, :2])))
 
     seen = {k: length(*k) for k in _LENGTH_CM if isinstance(k, tuple)}
-    seen |= {"eyes": length(*_EYES), "ears": length(*_EARS), "shoulders": length(*_SHOULDERS)}
+    seen |= {
+        "eyes": length(*_EYES),
+        "ears": length(*_EARS),
+        "shoulders": length(*_SHOULDERS),
+    }
     neck, hips = _middle(pose, _SHOULDERS, conf), _middle(pose, _HIPS, conf)
     if neck is not None and hips is not None:
         seen["torso"] = float(np.hypot(*(neck - hips)))
@@ -138,8 +151,10 @@ def _above_neck(pose, r):
     if neck is None or hips is None or not (length := np.hypot(*(neck - hips))):
         return []
     up = neck - hips
-    return [Head(*(neck + up / length * _NECK_TO_HEAD * r), r),
-            Head(*(neck + up * _NECK_TO_HEAD_TORSOS), 0.9 * r)]
+    return [
+        Head(*(neck + up / length * _NECK_TO_HEAD * r), r),
+        Head(*(neck + up * _NECK_TO_HEAD_TORSOS), 0.9 * r),
+    ]
 
 
 def _visible(shape, pose, r):
@@ -174,7 +189,9 @@ def _owned(pose, people):
         return set()
     held = np.array([np.mean(m[pts[:, 1], pts[:, 0]]) for m in people])
     best = int(np.argmax(held))
-    return {best, *np.flatnonzero(held >= _HOLDS).tolist()} if held[best] >= 0.5 else set()
+    return (
+        {best, *np.flatnonzero(held >= _HOLDS).tolist()} if held[best] >= 0.5 else set()
+    )
 
 
 def _count_people(placed):
@@ -195,7 +212,9 @@ def _count_people(placed):
     largest = max((head.r for head, _ in placed), default=0.0)
     out = []
     for one in placed:
-        if one[0].r >= _BYSTANDER * largest and not any(same(one, other) for other in out):
+        if one[0].r >= _BYSTANDER * largest and not any(
+            same(one, other) for other in out
+        ):
             out.append(one)
     return len(out)
 
