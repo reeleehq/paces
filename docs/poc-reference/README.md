@@ -18,7 +18,7 @@ containing `source.mp4`.
 | `mkclip.py` | Cut + auto-crop + encode one clip as gif/mp4/webp. Holds `crop_box()`: YOLO person boxes → robust percentile envelope → forced aspect → clamp. | **Yes** — `crop_box()` especially. |
 | `track.py` | Whole-video person tracking at 5 fps into `boxes.npz`. | **No.** Abandoned: far too slow (>45 min on CPU). Kept as a record of the dead end. |
 | `bg.py` | Empty-room plate as an 88th-percentile-per-pixel composite. | Only for *compositing*. Do not use it to *find* the subject — see `../02-technical-recipes.md §7`. |
-| `stylize.py` | The anonymisation pipeline, adapted from kodokan and made streaming. Contains the narrowed head-band fix. | **Yes**, with the licensing caveat. |
+| `stylize.py` | The anonymisation pipeline, adapted from kodokan and made streaming. Heads are placed from body keypoints by `head_regions.py`. | **Yes**, with the licensing caveat. |
 | `build_media.py` / `build_media_styl.py` / `restyle_clips.py` | Batch drivers: manifest → mp4 + gif + poster for every clip. Three generations of the same script. | As a spec for what the render stage does. |
 | `build_page.py` | Renderer. Splices a `MEDIA` map into the source document's own JS and patches its HTML by string surgery. | **Read it, then do the opposite.** It is the clearest possible argument for a real template contract. |
 | `shot.py` | Playwright screenshot + console/HTTP error capture. | **Yes.** Verification, and image generation from the page's own CSS. |

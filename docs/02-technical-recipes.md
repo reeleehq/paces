@@ -235,20 +235,9 @@ Parameters that matter:
 | detection hold | 6 frames | bridges brief detection dropouts |
 | `BLUR_ANIME_FACES` | **1** | kodokan's ADR: *"the cartoon face is a stylized version of the real face, so identity partially leaks."* They re-rendered 372 clips to add this. Do not ship without it. |
 
-**The one deliberate departure from kodokan.** Their safety net blurs the top 28 % of the
-person mask, full width, wherever no AnimeGAN face landed. Correct for overlapping judoka;
-wrong here, because it smeared the raised arm in exactly the blocks about raised arms.
-Narrowed to a horizontal window derived from the *shoulder* columns (rows 28–48 % of the mask
-extent), which stay under the head even when the arms are up:
+**The head cover** (`poc-reference/tools/head_regions.py`, the same file as kodokan's `examples/head_regions.py`). The head is placed from the body keypoints (RTMPose, COCO-17), whichever way up the dancer is, and blurred in a circle whose size and blur follow the dancer's size in the picture; the cartoon face goes on top. RetinaFace also looks at the frame's three quarter turns, and a box it finds only ever adds. What the keypoints do not account for is blurred too: the dancer stays visible along the torso and the limbs, so raised arms show, and a frame without a placed head shows the dancer blurred whole. With `--bg keep`, a frame without a placed head is blurred whole, and a face found anywhere in the frame is hidden; somebody else in the background whose face is not found still shows, so use it on videos of one person.
 
-```python
-sh   = mask[y0+int(ph*0.28) : y0+int(ph*0.48)]
-cx   = int(np.median(np.where(sh)[1]))
-halfw = max(int(W*0.09), int((cols[-1]-cols[0]) * 0.70))
-band = top_28_percent_band * window(cx ± halfw)
-```
-
-Cost: **~28 s per 4-second 560×700 clip**, ~3.5–4 s of compute per second of video. The
+Cost: **~28 s per 4-second 560×700 clip** (measured before the pose model and the face search at the quarter turns, which add to it), ~3.5–4 s of compute per second of video. The
 2:46 run-through at 854×480 took 23 minutes.
 
 Weights (all local, none auto-fetched for the first):
@@ -357,4 +346,5 @@ media: `deploy.py`'s conflated-data guard explicitly sanctions *tracked* media.
 - The AnimeGANv2 weight has no automated fetch and a non-commercial license. Either vendor a
   replacement or make the stylizer a pluggable seam with a permissive default.
 - Everything here assumes **one subject**. Two people (a partner dance, a two-handed craft
-  demo) breaks the slot logic, the crop envelope, and the head-band safety net at once.
+  demo) breaks the slot logic and the crop envelope at once, and needs `N_PEOPLE` in
+  `stylize.py` raised for the head cover.

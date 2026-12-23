@@ -148,7 +148,7 @@ Its docstring is the spec:
 >    hold; **AnimeGANv2 `face_paint` on a context-padded crop**, composited into a feathered
 >    ellipse) — a cartoon face, not a blur"
 
-Functions: `_load_models`, `_b1(frame)`, `_person_instances(fr, seg)`, `_head_band(mask)`,
+Functions: `_load_models`, `_b1(frame)`, `_person_instances(fr, seg)`, `head_regions.head_cover(...)`,
 `_flat_bg(frames, seg)`, `_faces(det, seg, fr, pm)`, `_anime_face(anime)`,
 `_ellipse(shape, box, pad=0.12, feather=0.14)`, `_blur_bands(...)`,
 `process_clip(models, src_video, start, dur, out_path, mode="animegan")`, `main()`.

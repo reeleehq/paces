@@ -43,7 +43,7 @@ requirement and is flagged **⚠**.
 | 2 | **segmentation signal** — how a machine finds it | `segmenter=` | notes-as-prior + beat grid + LLM on contact sheets |
 | 3 | **duration unit** | `Measure.unit` + `MetricGrid` | `"eight"`, grid = 129 bpm / 8 subdivisions / origin 51.2 s |
 | 4 | **span roles** — the passes over the material | `SourceSpan.role` | `performance` (at-tempo) / `instruction` (slow demo) |
-| 5 | **subject + privacy** | `subject_locator=`, `stylizer=` | YOLO11s person box; cv2 stylize + narrowed head band |
+| 5 | **subject + privacy** | `subject_locator=`, `stylizer=` | YOLO11s person box; cv2 stylize + head cover from keypoints |
 | 6 | **per-step payload** — what the learner looks at | `ArtifactRef.role` | a 2.5–6 s auto-cropped looping clip |
 | 7 | **renderer / transport** — how the guide is "played" | `renderer=` | one page, 8-count metronome at measured tempo |
 

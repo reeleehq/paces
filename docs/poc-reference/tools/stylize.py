@@ -9,16 +9,21 @@ STREAMING frame loop so the 2:46 run-through doesn't have to fit in RAM.
     face            RetinaFace (gated to the person mask, 6-frame hold)
                     -> AnimeGANv2 face_paint_512_v2 in a feathered ellipse
                     -> plus a soft blur on top  (BLUR=1: AnimeGAN alone leaks identity)
-    safety net      any head band with no anime face on it gets blurred anyway
+    head cover      body keypoints (RTMPose) + faces found any way up -> head_regions.py:
+                    every head is blurred under its anime face, and so is any part of
+                    the dancer that the keypoints do not account for
 """
 
-import argparse, json, os, subprocess, sys
+import argparse, os, subprocess, sys
 from pathlib import Path
 
 os.environ.setdefault("YOLO_VERBOSE", "False")
 os.environ.setdefault("GLOG_minloglevel", "3")
 import cv2
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # the sibling module
+from head_regions import head_cover  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ANIMEGAN = Path.home() / "kodokan_data" / "style_models" / "face_paint_512_v2_0.onnx"
@@ -28,13 +33,14 @@ DEVICE = "mps"
 ORT_PROVIDERS = ["CoreMLExecutionProvider", "CPUExecutionProvider"]
 BLUR_ANIME_FACES = os.environ.get("BLUR_ANIME_FACES", "1") == "1"
 ANIME_EVERY, SEG_EVERY = 12, 2
-NARROW_HEAD_BAND = os.environ.get("NARROW_HEAD_BAND", "1") == "1"
+N_PEOPLE = 1  # with fewer heads placed: the dancer blurred whole, or the frame (--bg keep)
 
 
 def load_models():
     from ultralytics import YOLO
     import onnxruntime as ort
     from insightface.app import FaceAnalysis
+    from rtmlib import Body
 
     seg = YOLO(str(YOLOSEG))
     anime = ort.InferenceSession(str(ANIMEGAN), providers=ORT_PROVIDERS)
@@ -42,10 +48,19 @@ def load_models():
         name="buffalo_l", allowed_modules=["detection"], providers=ORT_PROVIDERS
     )
     det.prepare(ctx_id=0, det_size=(640, 640), det_thresh=0.35)
-    return seg, anime, det
+    body = Body(mode="balanced", backend="onnxruntime", device="cpu")
+
+    def pose(frame):
+        """COCO-17 keypoints ``(n, 17, 3)``: x, y, confidence."""
+        kpts, scores = body(frame)
+        if kpts is None or len(kpts) == 0:
+            return np.zeros((0, 17, 3), np.float32)
+        return np.concatenate([kpts, scores[..., None]], axis=-1).astype(np.float32)
+
+    return seg, anime, det, pose
 
 
-# ── per-frame ops (verbatim from kodokan) ──────────────────────────────────
+# ── per-frame ops (from kodokan) ──────────────────────────────────
 def _b1(frame):
     h, w = frame.shape[:2]
     small = cv2.resize(frame, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
@@ -72,36 +87,6 @@ def _person_instances(fr, seg):
         else np.zeros((h, w), np.uint8)
     )
     return union, inst
-
-
-def _head_band(mask):
-    """The head region of a person mask: kodokan's top-28%-of-row-extent band, but
-    narrowed horizontally to a window above the shoulders.
-
-    Kodokan blurred the full-width band because two judoka overlap and a head can be
-    anywhere in it. Here there is one dancer, and several blocks are ARMS-ABOVE-THE-HEAD
-    (bloc 3's droites, bloc 7's bras alternés, bloc 9's lancer) — a full-width band
-    smears the very thing the clip exists to show. The shoulder columns sit under the
-    head even when the arms are up, so they give a stable window; it is widened by 0.7x
-    the shoulder width so a tilted head stays covered."""
-    ys = np.where(mask.any(axis=1))[0]
-    if len(ys) == 0:
-        return np.zeros_like(mask)
-    y0, y1 = ys[0], ys[-1]
-    ph = max(1, y1 - y0)
-    band = mask.copy()
-    band[y0 + int(ph * 0.28) :] = 0
-    if not NARROW_HEAD_BAND:
-        return band
-    sh = mask[y0 + int(ph * 0.28) : y0 + int(ph * 0.48)]
-    cols = np.where(sh.any(axis=0))[0]
-    if len(cols) == 0:
-        return band
-    cx = int(np.median(np.where(sh)[1]))
-    halfw = max(int(mask.shape[1] * 0.09), int((cols[-1] - cols[0]) * 0.70))
-    win = np.zeros_like(band)
-    win[:, max(0, cx - halfw) : cx + halfw] = 1
-    return band * win
 
 
 def _flat_bg(frames, seg):
@@ -134,6 +119,29 @@ def _faces(det, fr, pm):
         cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
         if 0 <= cy < h and 0 <= cx < w and big[cy, cx]:
             out.append((x0, y0, x1, y1))
+    return out
+
+
+def _faces_any_way_up(det, fr, pm, upright=None):
+    """The boxes of `_faces` on the frame (or `upright`, when they are known) and on its
+    three quarter turns, in frame coordinates: the detector is made for upright faces, and a dancer may be lying or
+    upside down."""
+    h, w = fr.shape[:2]
+    back = (  # a point of the frame after k quarter turns (np.rot90) -> where it was
+        lambda x, y: (x, y),
+        lambda x, y: (w - y, x),
+        lambda x, y: (w - x, h - y),
+        lambda x, y: (y, h - x),
+    )
+    out = []
+    for k, undo in enumerate(back):
+        if k == 0 and upright is not None:
+            out += upright
+            continue
+        turned = [np.ascontiguousarray(np.rot90(a, k)) for a in (fr, pm)]
+        for x0, y0, x1, y1 in _faces(det, *turned):
+            (ax, ay), (bx, by) = undo(x0, y0), undo(x1, y1)
+            out.append((min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)))
     return out
 
 
@@ -182,12 +190,26 @@ def _clamp(box, w, h, pad):
     )
 
 
-def _blur_bands(comp, bands, h, w):
+def _blur_bands(comp, bands, h, w, faces=()):
     if bands.max() <= 0:
         return comp
     m = cv2.GaussianBlur(bands, (0, 0), 4)[..., None]
-    k = max(9, int(min(h, w) * 0.05) | 1)
+    widest = max((x1 - x0 for x0, _, x1, _ in faces), default=0)
+    k = max(9, int(max(min(h, w) * 0.05, widest * 0.6)) | 1)
     return (comp * (1 - m) + cv2.GaussianBlur(comp, (k, k), 0) * m).astype(np.uint8)
+
+
+def _hide(comp, mask, sigma):
+    """Blur the pixels of `mask` with `sigma`; the soft edge lies outside of it."""
+    if not mask.any():
+        return comp
+    feather = 3
+    wide = cv2.dilate(
+        mask.astype(np.uint8), np.ones((6 * feather + 1,) * 2, np.uint8)
+    )
+    m = cv2.GaussianBlur(wide.astype(np.float32), (0, 0), feather)[..., None]
+    blurred = cv2.GaussianBlur(comp, (0, 0), max(4.0, sigma))
+    return (comp * (1 - m) + blurred * m).astype(np.uint8)
 
 
 # ── driver ────────────────────────────────────────────────────────────────
@@ -215,7 +237,7 @@ def _cut(src, start, dur, vf, out, crf="18"):
 
 
 def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
-    seg, anime_sess, det = models
+    seg, anime_sess, det, pose = models
     anime = _anime_face(anime_sess)
     cap = cv2.VideoCapture(str(tmp_src))
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
@@ -284,6 +306,7 @@ def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
     )
 
     ker = np.ones((7, 7), np.uint8)
+    everywhere = np.ones((h, w), np.uint8)
     slot_cache, pm, insts, faces, hold, fi = {}, None, [], [], 0, 0
     while True:
         ok, f = cap.read()
@@ -301,6 +324,19 @@ def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
         )
 
         d = _faces(det, f, pm)
+        if flat is not None:
+            faces_to_hide = _faces_any_way_up(det, f, pm, upright=d)
+        else:  # the background is kept: whoever stands in it shows
+            faces_to_hide = _faces_any_way_up(det, f, everywhere)
+        cover = head_cover(
+            insts, pose(f), faces_to_hide, shape=(h, w), n_people=N_PEOPLE, area=pm
+        )
+        if flat is None and cover.n_heads < N_PEOPLE:
+            # The dancer's head was not placed, so it could be anywhere in the frame.
+            cover = head_cover([everywhere], [], [], shape=(h, w), n_people=N_PEOPLE)
+        # The cartoon face goes on top of the blur, so that its soft rim shows no more of
+        # the head than the blur does.
+        comp = _hide(comp, cover.mask, cover.sigma)
         if d:
             faces, hold = d, 0
         elif hold < 6:
@@ -325,14 +361,8 @@ def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
                 np.uint8
             )
             anime_cov = np.maximum(anime_cov, ell)
-        safety = np.zeros((h, w), np.float32)
-        for im in insts:
-            safety = np.maximum(
-                safety, _head_band(im).astype(np.float32) * (anime_cov < 0.4)
-            )
-        comp = _blur_bands(comp, safety, h, w)
         if BLUR_ANIME_FACES:
-            comp = _blur_bands(comp, anime_cov, h, w)
+            comp = _blur_bands(comp, anime_cov, h, w, faces)
         proc.stdin.write(np.ascontiguousarray(comp).tobytes())
         fi += 1
     cap.release()

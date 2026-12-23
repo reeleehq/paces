@@ -4,7 +4,6 @@ import json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.environ.setdefault("BLUR_ANIME_FACES", "1")
-os.environ.setdefault("NARROW_HEAD_BAND", "1")
 import stylize as S
 
 OUT = "media"
