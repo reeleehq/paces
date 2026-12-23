@@ -112,7 +112,7 @@ class FakeAnime:
         return [np.zeros((1, 3, 512, 512), np.float32)]
 
 
-def render(st, monkeypatch, frame, figs, *, poses=None, masks=None, flat_bg=True):
+def render(st, monkeypatch, frame, figs, *, poses=None, masks=None, flat_bg=True, faces=()):
     """The frames ``stylize`` writes for two copies of ``frame``."""
     import cv2
 
@@ -160,7 +160,8 @@ def render(st, monkeypatch, frame, figs, *, poses=None, masks=None, flat_bg=True
     models = (
         FakeSeg(masks),
         FakeAnime(),
-        FakeDetector(),
+        # the boxes lie in the frame as it is, not in its quarter turns
+        FakeDetector(lambda fr: [FakeFace(*b) for b in faces] if np.array_equal(fr, frame) else []),
         lambda frame: np.array(poses).reshape(-1, 17, 3),
     )
     assert st.stylize(models, "in.mp4", "out.mp4", flat_bg=flat_bg) == 2
@@ -241,3 +242,34 @@ def test_faces_are_found_whichever_way_up(st, turn):
     boxes = st._faces_any_way_up(FakeDetector(find), frame, everywhere)
     ys, xs = np.where(frame[..., 2] > 0)
     assert boxes == [(xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)]
+
+
+@pytest.mark.parametrize("found", ["a chair", "the legs"])
+def test_a_kept_background_is_blurred_whole_without_a_placed_head(st, monkeypatch, found):
+    fig = Figure()
+    mask = disc((100, 400), 40) if found == "a chair" else fig.mask & (np.mgrid[:480, :854][0] > 260)
+    for out in render(
+        st, monkeypatch, textured_frame(), [fig], poses=[], masks=[mask], flat_bg=False
+    ):
+        assert detail(out, np.ones(SHAPE, bool)) < 20
+
+
+def test_a_face_in_a_kept_background_is_hidden(st, monkeypatch):
+    fig, other = Figure(at=(230, 260)), Figure(at=(620, 260))
+    x, y = other.pose[0, :2].astype(int)
+    box = (x - 10, y - 13, x + 10, y + 13)
+    for out in render(
+        st, monkeypatch, textured_frame(), [fig], flat_bg=False, faces=[box]
+    ):
+        assert detail(out, disc((x, y), 14)) < 12
+        assert detail(out, disc(fig.torso_at, 12)) > 40
+
+
+def test_the_cartoon_face_lies_on_top_of_the_blur(st, monkeypatch):
+    fig = Figure()
+    x, y = fig.pose[0, :2].astype(int)
+    for out in render(
+        st, monkeypatch, textured_frame(), [fig], faces=[(x - 11, y - 11, x + 11, y + 11)]
+    ):
+        assert abs(out[..., 0][disc((x, y), 5)].mean() - 127) < 12  # the grey tile
+        assert detail(out, fig.head & ~disc((x, y), 17)) < 20  # around it

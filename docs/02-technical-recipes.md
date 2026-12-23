@@ -235,9 +235,9 @@ Parameters that matter:
 | detection hold | 6 frames | bridges brief detection dropouts |
 | `BLUR_ANIME_FACES` | **1** | kodokan's ADR: *"the cartoon face is a stylized version of the real face, so identity partially leaks."* They re-rendered 372 clips to add this. Do not ship without it. |
 
-**The head cover** (`poc-reference/tools/head_regions.py`, the same file as kodokan's `examples/head_regions.py`). A head without a cartoon face on it is placed from the body keypoints (RTMPose, COCO-17), whichever way up the dancer is, and hidden in a circle whose size and blur follow the dancer's size in the picture. RetinaFace also looks at the frame's three quarter turns, and a box it finds only ever adds. What the keypoints do not account for is blurred too: the dancer stays visible along the torso and the limbs, so raised arms show, and a frame without a placed head shows the dancer blurred whole. With `--bg keep` and nobody found, the whole frame is blurred.
+**The head cover** (`poc-reference/tools/head_regions.py`, the same file as kodokan's `examples/head_regions.py`). The head is placed from the body keypoints (RTMPose, COCO-17), whichever way up the dancer is, and blurred in a circle whose size and blur follow the dancer's size in the picture; the cartoon face goes on top. RetinaFace also looks at the frame's three quarter turns, and a box it finds only ever adds. What the keypoints do not account for is blurred too: the dancer stays visible along the torso and the limbs, so raised arms show, and a frame without a placed head shows the dancer blurred whole. With `--bg keep`, a frame without a placed head is blurred whole, and a face found anywhere in the frame is hidden; somebody else in the background whose face is not found still shows, so use it on videos of one person.
 
-Cost: **~28 s per 4-second 560×700 clip**, ~3.5–4 s of compute per second of video. The
+Cost: **~28 s per 4-second 560×700 clip** (measured before the pose model and the face search at the quarter turns, which add to it), ~3.5–4 s of compute per second of video. The
 2:46 run-through at 854×480 took 23 minutes.
 
 Weights (all local, none auto-fetched for the first):

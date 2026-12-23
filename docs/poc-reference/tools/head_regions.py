@@ -7,9 +7,9 @@ down, and its size follows the person's size in the picture, so a close-up gets 
 larger region and a stronger blur.
 
 What cannot be placed is hidden, not guessed at. A pixel of a person stays visible only
-when it lies along the torso or a limb of somebody whose head was placed; everything
-else that belongs to a person is covered. With fewer heads placed than people expected,
-the people are covered whole for that frame.
+when it lies along the torso or a limb of that same person, and only if their head was
+placed; everything else that belongs to a person is covered. With fewer heads placed than
+people expected, the people are covered whole for that frame.
 
 numpy only, no model and no OpenCV, so it is tested on drawn figures. Used by
 ``generate_stylized_clips.py``.
@@ -43,6 +43,12 @@ _LENGTH_CM = {
 _TORSO_REACH, _LIMB_REACH, _END_REACH = 1.2, 0.8, 1.4
 #: A head lies within this many head radii of the middle of the shoulders.
 _NECK_REACH = 2.5
+#: From the middle of the shoulders to the middle of the head, in head radii.
+_NECK_TO_HEAD = 1.3
+#: A head smaller than this part of the largest one is a bystander's, not one of the people.
+_BYSTANDER = 0.5
+#: A person mask is explained by a pose when it holds this part of the pose's keypoints.
+_HOLDS = 0.8
 #: Blur sigma in head radii: features the size of an eye or a mouth are gone.
 _SIGMA = 0.4
 #: A face box spans brow to chin; the head around it is this much larger (half side).
@@ -120,6 +126,14 @@ def _place(pose, conf):
     return Head(float(x), float(y), r)
 
 
+def _above_neck(pose, r):
+    """Where the spine of ``pose`` points to: the head is there unless the neck is bent."""
+    neck, hips = _middle(pose, _SHOULDERS, SHOW_CONF), _middle(pose, _HIPS, SHOW_CONF)
+    if neck is None or hips is None or not (length := np.hypot(*(neck - hips))):
+        return None
+    return neck + (neck - hips) / length * _NECK_TO_HEAD * r
+
+
 def _visible(shape, pose, r):
     """The pixels along the sure torso and limbs of ``pose``."""
     out = np.zeros(shape, bool)
@@ -127,7 +141,10 @@ def _visible(shape, pose, r):
     sure = pose[:, 2] >= SHOW_CONF
     neck, hips = _middle(pose, _SHOULDERS, SHOW_CONF), _middle(pose, _HIPS, SHOW_CONF)
     if neck is not None and hips is not None:
-        _paint_capsule(out, neck, hips, _TORSO_REACH * r)
+        # from below the neck, so that the round end does not reach over the head
+        reach, length = _TORSO_REACH * r, np.hypot(*(hips - neck))
+        if length > reach:
+            _paint_capsule(out, neck + (hips - neck) * reach / length, hips, reach)
     for i, j in _LIMBS:
         if sure[i] and sure[j]:
             _paint_capsule(out, p[i], p[j], _LIMB_REACH * r)
@@ -137,25 +154,41 @@ def _visible(shape, pose, r):
     return out
 
 
-def _owner(pose, people):
-    """The index of the person mask that holds most of the sure keypoints of ``pose``, or None."""
+def _owned(pose, people):
+    """The indices of the person masks that are masks of ``pose``: the one that holds most of
+    its sure keypoints, and any other that holds nearly all of them."""
+    if not people:
+        return set()
     h, w = people[0].shape
     pts = pose[pose[:, 2] >= SHOW_CONF, :2].astype(int)
     pts = pts[(pts[:, 0] >= 0) & (pts[:, 0] < w) & (pts[:, 1] >= 0) & (pts[:, 1] < h)]
     if len(pts) == 0:
-        return None
-    held = [int(np.count_nonzero(m[pts[:, 1], pts[:, 0]])) for m in people]
+        return set()
+    held = np.array([np.mean(m[pts[:, 1], pts[:, 0]]) for m in people])
     best = int(np.argmax(held))
-    return best if held[best] * 2 >= len(pts) else None
+    return {best, *np.flatnonzero(held >= _HOLDS).tolist()} if held[best] >= 0.5 else set()
 
 
-def _distinct(heads):
-    """``heads`` without the ones that repeat an earlier one."""
+def _count_people(placed):
+    """How many people the ``placed`` ``(head, pose)`` pairs are, bystanders not counted.
+
+    Two poses with the same head or the same shoulders and hips are one person found twice.
+    """
+
+    def same(a, b):
+        near = 0.5 * min(a[0].r, b[0].r)
+        both = [i for i in (*_SHOULDERS, *_HIPS) if min(a[1][i, 2], b[1][i, 2]) >= SHOW_CONF]
+        apart = [np.hypot(*(a[1][i, :2] - b[1][i, :2])) for i in both]
+        return np.hypot(a[0].x - b[0].x, a[0].y - b[0].y) <= near or (
+            bool(apart) and np.mean(apart) <= near
+        )
+
+    largest = max((head.r for head, _ in placed), default=0.0)
     out = []
-    for a in heads:
-        if all(np.hypot(a.x - b.x, a.y - b.y) > 0.5 * min(a.r, b.r) for b in out):
-            out.append(a)
-    return out
+    for one in placed:
+        if one[0].r >= _BYSTANDER * largest and not any(same(one, other) for other in out):
+            out.append(one)
+    return len(out)
 
 
 def _short_side(mask):
@@ -172,8 +205,9 @@ def head_cover(people, poses, faces, *, shape, n_people, area=None):
         poses: ``(n, 17, 3)`` COCO-17 keypoints ``(x, y, confidence)``, one row per person.
         faces: Face boxes ``(x0, y0, x1, y1)``. A box only ever adds to the region.
         shape: ``(height, width)`` of the frame.
-        n_people: How many people the clip shows. With fewer heads placed than this,
-            all of ``area`` is covered. A mask without a placed head is always covered.
+        n_people: How many people the clip shows. With fewer heads placed than this
+            (one much smaller than the largest is a bystander's and does not count), all
+            of ``area`` is covered. A mask without a placed head is always covered.
         area: The pixels where people are drawn, when that is more than the union of
             ``people`` (closed or widened masks).
 
@@ -188,8 +222,8 @@ def head_cover(people, poses, faces, *, shape, n_people, area=None):
     poses = np.where(np.isfinite(poses).all(axis=-1, keepdims=True), poses, 0.0)
 
     hidden = np.zeros(shape, bool)
-    visible = np.zeros(shape, bool)
-    radii, placed, owned = [], [], set()
+    explained = [np.zeros(shape, bool) for _ in people]  # by the poses of that person
+    radii, placed = [], []
 
     def hide(x, y, r):
         _paint_capsule(hidden, (x, y), (x, y), r)
@@ -199,7 +233,8 @@ def head_cover(people, poses, faces, *, shape, n_people, area=None):
         doubtful = _place(pose, HIDE_CONF)
         if doubtful:
             hide(*doubtful)
-        # The head keypoints can be wrong while the shoulders are right: hide around the neck too.
+        # The head keypoints can be wrong while the shoulders are right: hide around the neck
+        # too, or where the spine points to.
         neck, r = _middle(pose, _SHOULDERS, SHOW_CONF), _head_radius(pose, SHOW_CONF)
         head = _place(pose, SHOW_CONF)
         if neck is not None and r > 0 and head is None:
@@ -207,21 +242,23 @@ def head_cover(people, poses, faces, *, shape, n_people, area=None):
         if head is None:
             continue
         hide(*head)
-        owner = _owner(pose, people) if people else None
-        if owner is None:
-            continue
-        placed.append(head)
-        owned.add(owner)
-        visible |= _visible(shape, pose, head.r)
+        if (above := _above_neck(pose, head.r)) is not None:
+            hide(*above, head.r)
+        if owned := _owned(pose, people):
+            placed.append((head, pose))
+            along = _visible(shape, pose, head.r)
+            for i in owned:
+                explained[i] |= along
     for x0, y0, x1, y1 in faces:
         hide((x0 + x1) / 2, (y0 + y1) / 2, _FACE_TO_HEAD * max(x1 - x0, y1 - y0) / 2)
 
-    n_heads = len(_distinct(placed))
-    if n_heads < n_people:
-        visible[:] = False
-    for i, m in enumerate(people):
-        if i not in owned:
-            visible &= ~m
+    n_heads = _count_people(placed)
+    visible = np.zeros(shape, bool)
+    if n_heads >= n_people:
+        for along in explained:
+            visible |= along
+        for m, along in zip(people, explained):
+            visible &= ~m | along
     unexplained = drawn & ~visible
     if unexplained.any():
         # Whose head this may be is not known, so neither is its size: at most the short side.

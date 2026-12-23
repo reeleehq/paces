@@ -10,8 +10,8 @@ STREAMING frame loop so the 2:46 run-through doesn't have to fit in RAM.
                     -> AnimeGANv2 face_paint_512_v2 in a feathered ellipse
                     -> plus a soft blur on top  (BLUR=1: AnimeGAN alone leaks identity)
     head cover      body keypoints (RTMPose) + faces found any way up -> head_regions.py:
-                    every head with no anime face on it is blurred, and so is any part
-                    of the dancer that the keypoints do not account for
+                    every head is blurred under its anime face, and so is any part of
+                    the dancer that the keypoints do not account for
 """
 
 import argparse, os, subprocess, sys
@@ -33,7 +33,7 @@ DEVICE = "mps"
 ORT_PROVIDERS = ["CoreMLExecutionProvider", "CPUExecutionProvider"]
 BLUR_ANIME_FACES = os.environ.get("BLUR_ANIME_FACES", "1") == "1"
 ANIME_EVERY, SEG_EVERY = 12, 2
-N_PEOPLE = 1  # a frame where fewer heads are placed shows the dancer blurred whole
+N_PEOPLE = 1  # with fewer heads placed: the dancer blurred whole, or the frame (--bg keep)
 
 
 def load_models():
@@ -60,7 +60,7 @@ def load_models():
     return seg, anime, det, pose
 
 
-# ── per-frame ops (verbatim from kodokan) ──────────────────────────────────
+# ── per-frame ops (from kodokan) ──────────────────────────────────
 def _b1(frame):
     h, w = frame.shape[:2]
     small = cv2.resize(frame, (w // 2, h // 2), interpolation=cv2.INTER_AREA)
@@ -122,9 +122,9 @@ def _faces(det, fr, pm):
     return out
 
 
-def _faces_any_way_up(det, fr, pm):
-    """The boxes of `_faces` on the frame and on its three quarter turns, in frame
-    coordinates: the detector is made for upright faces, and a dancer may be lying or
+def _faces_any_way_up(det, fr, pm, upright=None):
+    """The boxes of `_faces` on the frame (or `upright`, when they are known) and on its
+    three quarter turns, in frame coordinates: the detector is made for upright faces, and a dancer may be lying or
     upside down."""
     h, w = fr.shape[:2]
     back = (  # a point of the frame after k quarter turns (np.rot90) -> where it was
@@ -135,6 +135,9 @@ def _faces_any_way_up(det, fr, pm):
     )
     out = []
     for k, undo in enumerate(back):
+        if k == 0 and upright is not None:
+            out += upright
+            continue
         turned = [np.ascontiguousarray(np.rot90(a, k)) for a in (fr, pm)]
         for x0, y0, x1, y1 in _faces(det, *turned):
             (ax, ay), (bx, by) = undo(x0, y0), undo(x1, y1)
@@ -302,6 +305,7 @@ def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
     )
 
     ker = np.ones((7, 7), np.uint8)
+    everywhere = np.ones((h, w), np.uint8)
     slot_cache, pm, insts, faces, hold, fi = {}, None, [], [], 0, 0
     while True:
         ok, f = cap.read()
@@ -310,11 +314,6 @@ def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
         if pm is None or fi % SEG_EVERY == 0:
             union, insts = _person_instances(f, seg)
             pm = cv2.morphologyEx(union, cv2.MORPH_CLOSE, ker)
-            if flat is None and not insts:
-                # The background is kept and nobody was found in it: anybody could be
-                # anywhere, so the whole frame counts as the dancer.
-                pm = np.ones((h, w), np.uint8)
-                insts = [pm]
         pmf = cv2.GaussianBlur(pm.astype(np.float32), (0, 0), 2)[..., None]
         styl = _b1(f)
         comp = (
@@ -324,6 +323,19 @@ def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
         )
 
         d = _faces(det, f, pm)
+        if flat is not None:
+            faces_to_hide = _faces_any_way_up(det, f, pm, upright=d)
+        else:  # the background is kept: whoever stands in it shows
+            faces_to_hide = _faces_any_way_up(det, f, everywhere)
+        cover = head_cover(
+            insts, pose(f), faces_to_hide, shape=(h, w), n_people=N_PEOPLE, area=pm
+        )
+        if flat is None and cover.n_heads < N_PEOPLE:
+            # The dancer's head was not placed, so it could be anywhere in the frame.
+            cover = head_cover([everywhere], [], [], shape=(h, w), n_people=N_PEOPLE)
+        # The cartoon face goes on top of the blur, so that its soft rim shows no more of
+        # the head than the blur does.
+        comp = _hide(comp, cover.mask, cover.sigma)
         if d:
             faces, hold = d, 0
         elif hold < 6:
@@ -348,15 +360,6 @@ def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
                 np.uint8
             )
             anime_cov = np.maximum(anime_cov, ell)
-        cover = head_cover(
-            insts,
-            pose(f),
-            _faces_any_way_up(det, f, pm),
-            shape=(h, w),
-            n_people=N_PEOPLE,
-            area=pm,
-        )
-        comp = _hide(comp, cover.mask & (anime_cov < 0.4), cover.sigma)
         if BLUR_ANIME_FACES:
             comp = _blur_bands(comp, anime_cov, h, w)
         proc.stdin.write(np.ascontiguousarray(comp).tobytes())
