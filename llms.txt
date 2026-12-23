@@ -31,7 +31,7 @@
 - [paces.tools](_autosummary/paces.tools.html.md): Agent-callable tool surface over paces — plain functions with JSON-able
 - [paces.voice](_autosummary/paces.voice.html.md): Eyes-free voice for the flow player: what to say, and the audio for it.
 - [For AI agents](ai-agents.html.md): paces ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 14:43 UTC from commit 7b785c2 on branch main, for paces 0...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 16:38 UTC from commit 12da7fc on branch main, for paces 0...
 
 ## Optional
 
