@@ -190,11 +190,12 @@ def _clamp(box, w, h, pad):
     )
 
 
-def _blur_bands(comp, bands, h, w):
+def _blur_bands(comp, bands, h, w, faces=()):
     if bands.max() <= 0:
         return comp
     m = cv2.GaussianBlur(bands, (0, 0), 4)[..., None]
-    k = max(9, int(min(h, w) * 0.05) | 1)
+    widest = max((x1 - x0 for x0, _, x1, _ in faces), default=0)
+    k = max(9, int(max(min(h, w) * 0.05, widest * 0.6)) | 1)
     return (comp * (1 - m) + cv2.GaussianBlur(comp, (k, k), 0) * m).astype(np.uint8)
 
 
@@ -361,7 +362,7 @@ def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
             )
             anime_cov = np.maximum(anime_cov, ell)
         if BLUR_ANIME_FACES:
-            comp = _blur_bands(comp, anime_cov, h, w)
+            comp = _blur_bands(comp, anime_cov, h, w, faces)
         proc.stdin.write(np.ascontiguousarray(comp).tobytes())
         fi += 1
     cap.release()

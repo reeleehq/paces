@@ -11,8 +11,12 @@ when it lies along the torso or a limb of that same person, and only if their he
 placed; everything else that belongs to a person is covered. With fewer heads placed than
 people expected, the people are covered whole for that frame.
 
-numpy only, no model and no OpenCV, so it is tested on drawn figures. Used by
-``generate_stylized_clips.py``.
+It rests on the poses being roughly right, and cannot tell a sure pose that is not: a
+skeleton placed upside down on a body, or two people in one mask of whom one has no pose
+while a bystander of about their size has one, can leave a head visible. A face box still
+covers it when the detector finds the face.
+
+numpy only, no model and no OpenCV, so it is tested on drawn figures.
 """
 
 from typing import NamedTuple
@@ -43,8 +47,9 @@ _LENGTH_CM = {
 _TORSO_REACH, _LIMB_REACH, _END_REACH = 1.2, 0.8, 1.4
 #: A head lies within this many head radii of the middle of the shoulders.
 _NECK_REACH = 2.5
-#: From the middle of the shoulders to the middle of the head, in head radii.
-_NECK_TO_HEAD = 1.3
+#: From the middle of the shoulders to the middle of the head: in head radii, and in torso
+#: lengths, which hold when the body leans to or from the camera.
+_NECK_TO_HEAD, _NECK_TO_HEAD_TORSOS = 1.3, 0.48
 #: A head smaller than this part of the largest one is a bystander's, not one of the people.
 _BYSTANDER = 0.5
 #: A person mask is explained by a pose when it holds this part of the pose's keypoints.
@@ -127,11 +132,14 @@ def _place(pose, conf):
 
 
 def _above_neck(pose, r):
-    """Where the spine of ``pose`` points to: the head is there unless the neck is bent."""
+    """Where the spine of ``pose`` points to, as circles for a head of radius ``r``: the head
+    is there unless the neck is bent."""
     neck, hips = _middle(pose, _SHOULDERS, SHOW_CONF), _middle(pose, _HIPS, SHOW_CONF)
     if neck is None or hips is None or not (length := np.hypot(*(neck - hips))):
-        return None
-    return neck + (neck - hips) / length * _NECK_TO_HEAD * r
+        return []
+    up = neck - hips
+    return [Head(*(neck + up / length * _NECK_TO_HEAD * r), r),
+            Head(*(neck + up * _NECK_TO_HEAD_TORSOS), 0.9 * r)]
 
 
 def _visible(shape, pose, r):
@@ -172,12 +180,13 @@ def _owned(pose, people):
 def _count_people(placed):
     """How many people the ``placed`` ``(head, pose)`` pairs are, bystanders not counted.
 
-    Two poses with the same head or the same shoulders and hips are one person found twice.
+    Two poses with the same head or the same shoulders are one person found twice. (The same
+    hips are not enough: a hip throw brings those of two people together.)
     """
 
     def same(a, b):
         near = 0.5 * min(a[0].r, b[0].r)
-        both = [i for i in (*_SHOULDERS, *_HIPS) if min(a[1][i, 2], b[1][i, 2]) >= SHOW_CONF]
+        both = [i for i in _SHOULDERS if min(a[1][i, 2], b[1][i, 2]) >= SHOW_CONF]
         apart = [np.hypot(*(a[1][i, :2] - b[1][i, :2])) for i in both]
         return np.hypot(a[0].x - b[0].x, a[0].y - b[0].y) <= near or (
             bool(apart) and np.mean(apart) <= near
@@ -242,8 +251,8 @@ def head_cover(people, poses, faces, *, shape, n_people, area=None):
         if head is None:
             continue
         hide(*head)
-        if (above := _above_neck(pose, head.r)) is not None:
-            hide(*above, head.r)
+        for above in _above_neck(pose, head.r):
+            hide(*above)
         if owned := _owned(pose, people):
             placed.append((head, pose))
             along = _visible(shape, pose, head.r)

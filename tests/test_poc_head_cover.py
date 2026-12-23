@@ -273,3 +273,34 @@ def test_the_cartoon_face_lies_on_top_of_the_blur(st, monkeypatch):
     ):
         assert abs(out[..., 0][disc((x, y), 5)].mean() - 127) < 12  # the grey tile
         assert detail(out, fig.head & ~disc((x, y), 17)) < 20  # around it
+
+
+def test_the_cover_gets_the_closed_masks_and_the_upright_faces(st, monkeypatch):
+    fig = Figure()
+    x, y = fig.torso_at
+    seen = []
+
+    def spy(people, poses, faces, **kwargs):
+        seen.append((faces, kwargs["area"]))
+        return head_cover(people, poses, faces, **kwargs)
+
+    head_cover = st.head_cover
+    monkeypatch.setattr(st, "head_cover", spy)
+    split = fig.mask.copy()
+    split[200:203] = False
+    box = (x - 9, y - 9, x + 9, y + 9)
+    render(st, monkeypatch, textured_frame(), [fig], masks=[split], faces=[box])
+    for faces, area in seen:
+        assert faces == [box]
+        assert area[200:203][fig.mask[200:203]].any()
+
+
+def test_the_blur_on_a_cartoon_face_grows_with_the_face(st):
+    ys, xs = np.mgrid[: SHAPE[0], : SHAPE[1]]
+    stripes = np.repeat((((xs // 30) % 2) * 200 + 20).astype(np.uint8)[..., None], 3, 2)
+    everywhere = np.ones(SHAPE, np.float32)
+    left = [
+        detail(st._blur_bands(stripes, everywhere, *SHAPE, faces), disc((400, 240), 80))
+        for faces in ([], [(280, 120, 520, 360)])
+    ]
+    assert left[1] < 25 < left[0] < detail(stripes, disc((400, 240), 80))
