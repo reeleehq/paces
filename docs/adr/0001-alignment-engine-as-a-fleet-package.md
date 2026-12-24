@@ -222,7 +222,7 @@ In the order the survey implies — note that none of them start with a blank fi
    onto a timeline, maximising evidence — rather than for shot selection.
 4. **Push the two cheap wins upstream to `mixing`**: the sub-bass ratio as a fifth
    `find_segments` strategy, and the duration sanity check.
-5. **Read `t/muvid/misc/docs/alignment_references.md` first.** The literature review is written.
+5. **Read `$PP/r/muvid/misc/docs/alignment_references.md` first.** The literature review is written.
 
 ## Open questions
 

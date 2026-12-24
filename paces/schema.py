@@ -23,8 +23,8 @@ from paces.model import SCHEMA_VERSION, StepDocument
 SCHEMA_FILENAME = "step-document.schema.json"
 #: The draft the schema is written in (it uses ``prefixItems``).
 JSON_SCHEMA_DRAFT = "https://json-schema.org/draft/2020-12/schema"
-#: An identifier, not a link: it keeps the host it was first published under, so
-#: that one schema version never goes by two ids.
+#: An identifier, not a link: every version keeps the host the first one was
+#: published under, so that no schema version ever goes by two ids.
 SCHEMA_ID = (
     f"https://thorwhalen.github.io/paces/schema/{SCHEMA_VERSION}/step-document.json"
 )

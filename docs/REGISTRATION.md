@@ -63,7 +63,7 @@ change, not a `paces` one.
 
 ## When there is code
 
-From the fleet survey — every member is its own `thorwhalen/*` repo on `main` with a `ci.yml`.
+From the fleet survey — every member is its own repo on `main` with a `ci.yml`.
 `t/scribed` (9 commits) is the most recent worked example; `git log --reverse` it to see the
 initial-commit shape. Creating a GitHub remote is outward-facing — get consent first.
 
