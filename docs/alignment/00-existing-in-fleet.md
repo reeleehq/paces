@@ -78,7 +78,7 @@ The brief's starter list, plus what the POC actually used, against what is impor
 
 ### 3.1 `muvid.align` — the registry that already exists
 
-`$PP/t/muvid/muvid/align.py` **[verified: imported and ran]**
+`$PP/r/muvid/muvid/align.py` **[verified: imported and ran]**
 
 ```
 >>> import muvid.align as A
@@ -165,7 +165,7 @@ so `import mixing.audio` stays light.
 
 ### 3.3 `muvid.footage.select_score` — the order-prior solver, aimed at the dual problem
 
-`$PP/t/muvid/muvid/footage/select_score.py` **[verified]**
+`$PP/r/muvid/muvid/footage/select_score.py` **[verified]**
 
 Its own docstring: *"a beat-snapped semi-Markov Viterbi DP … choose which clip is on-air over
 each span of the song so that the weighted composite reward is maximized, cuts land only on

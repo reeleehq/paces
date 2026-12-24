@@ -11,7 +11,7 @@ The sections below are kept as the reasoning of record.*
 ## Do now — one command
 
 ```bash
-priv group add av $PP/t/paces
+priv group add av $PP/r/paces
 ```
 
 That is the whole registration for a docs-only package. It edits the **SSOT**
@@ -53,7 +53,7 @@ Nothing imports `paces` yet, so nothing is lost by waiting.
 
 ## Also outstanding (optional, and not about `paces`)
 
-`$PP/tt/reelee/docs/video_gen_manifest.json` is a **hand-maintained copy** of the group manifest
+`$PP/r/reelee/docs/video_gen_manifest.json` is a **hand-maintained copy** of the group manifest
 and is **6 packages stale** — missing `acture`, `zodal`, `reelee-web`, `burns`, `walkthru`,
 `illustration`, `braidio`, and still carrying `t/wrapex`, which the SSOT dropped. Its only
 consumer is `resolve_reelee_web_root()` (`reelee/storybook_planner.py:190`), a third-tier

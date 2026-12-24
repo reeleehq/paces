@@ -53,7 +53,7 @@ alone. The fleet integrations are *consumers and optional layers*, not the core:
 
 ## Consequences
 
-- paces registers in the fleet like any member: `$PP/t/paces`, own GitHub repo, wads CI,
+- paces registers in the fleet like any member: `$PP/r/paces`, own GitHub repo, wads CI,
   PyPI on merge. Done in the same session as this ADR.
 - The `step_by_step` genre + `dance_moves` template is a **named next step**, one file,
   modelled on `muvid/genre_music_video.py` — deferred until the reelee surface is asked for.
