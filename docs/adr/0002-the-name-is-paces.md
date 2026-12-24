@@ -46,8 +46,8 @@ register, `-ing` matches `lacing`, but a very common word and npm is taken); `wo
 ## Consequences
 
 - Package name, import name and repo name are all `paces`.
-- The package lives at `~/Dropbox/py/proj/t/paces` and joins the `video_gen` federation.
-- These docs moved from `pocs/stepped/docs/` to `t/paces/docs/`. Any prose still saying
+- The package lives at `$PP/r/paces` and joins the `video_gen` federation.
+- These docs moved from `pocs/stepped/docs/` to `$PP/r/paces/docs/`. Any prose still saying
   "stepped" is stale — treat `paces` as authoritative.
 - `../08-naming-candidates.md` stays in the repo as the record of how the decision was reached
   and as a name pool for the sub-packages this work may spawn (the alignment engine of

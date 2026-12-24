@@ -18,7 +18,7 @@ it), the fleet already has the two levels:
 
 | level | fleet type | where | this project |
 |---|---|---|---|
-| genre | `nw.Genre` (frozen dataclass, `$PP/t/nw/nw/genres.py`) | one-file registration from *your* package | `step_by_step` |
+| genre | `nw.Genre` (frozen dataclass, `$PP/r/nw/nw/genres.py`) | one-file registration from *your* package | `step_by_step` |
 | **subgenre** | **`nw.Template`** (`slug`, `title`, `description`, `params`) | `Genre.templates` | `dance_moves`, `judo_throw`, `recipe`, … |
 
 `Template.params` is **opaque to nw** — the owning package validates and interprets it. So a
@@ -299,11 +299,11 @@ A `role="code"` / `role="diff"` payload with a copy-to-clipboard button in the r
 different rendering contract.
 
 **The reason this is "later" and not "now": `walkthru` may already own it.**
-`$PP/t/walkthru/walkthru/core/schema.py` is a Pydantic v2 SSOT of
+`$PP/r/walkthru/walkthru/core/schema.py` is a Pydantic v2 SSOT of
 ~30 models (`DemoDocument, Section, CommandStep, Beat, Tracks, Timing, Anchor,
 NarrationAnchor, WordTiming, CameraKeyframe, AssetRef, Locator, Target, Rect`, five `*Cue`
 types) with `resolve_timeline(document) -> Timeline` in `core/timeline.py`, JSON/WebVTT/SRT
-exporters, and a committed JSON Schema at `$PP/t/walkthru/schema/`
+exporters, and a committed JSON Schema at `$PP/r/walkthru/schema/`
 [reported verified in `05-fleet-inventory.md` §4.6]. Its conventions —
 "**relative, anchor-based time**, no absolute timestamps", "**separate tracks**… associated to
 steps **by anchor**", "discriminated unions, not flag soup" — are the conventions
