@@ -234,6 +234,7 @@ Parameters that matter:
 | `SEG_EVERY` | 2 | segmentation is cheap (~40 ms) |
 | detection hold | 6 frames | bridges brief detection dropouts |
 | `BLUR_ANIME_FACES` | **1** | kodokan's ADR: *"the cartoon face is a stylized version of the real face, so identity partially leaks."* They re-rendered 372 clips to add this. Do not ship without it. |
+| `--face` / `face=` | `cartoon` | `blur` is a mode that only blurs: the head cover alone, without AnimeGAN, so its weight is not needed. |
 
 **The head cover** (`poc-reference/tools/head_regions.py`, the same file as kodokan's `examples/head_regions.py`). The head is placed from the body keypoints (RTMPose, COCO-17), whichever way up the dancer is, and blurred in a circle whose size and blur follow the dancer's size in the picture; the cartoon face goes on top. RetinaFace also looks at the frame's three quarter turns, and a box it finds only ever adds. What the keypoints do not account for is blurred too: the dancer stays visible along the torso and the limbs, so raised arms show, and a frame without a placed head shows the dancer blurred whole. With `--bg keep`, a frame without a placed head is blurred whole, and a face found anywhere in the frame is hidden; somebody else in the background whose face is not found still shows, so use it on videos of one person.
 
