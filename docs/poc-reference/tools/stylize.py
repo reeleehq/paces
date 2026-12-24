@@ -9,7 +9,7 @@ STREAMING frame loop so the 2:46 run-through doesn't have to fit in RAM.
     face            RetinaFace (gated to the person mask, 6-frame hold)
                     -> AnimeGANv2 face_paint_512_v2 in a feathered ellipse
                     -> plus a soft blur on top  (BLUR=1: AnimeGAN alone leaks identity)
-                    [--face blur: a mode that only blurs, no AnimeGAN]
+                    [--face blur: heads are only blurred, no AnimeGAN]
     head cover      body keypoints (RTMPose) + faces found any way up -> head_regions.py:
                     every head is blurred under its anime face, and so is any part of
                     the dancer that the keypoints do not account for
@@ -414,7 +414,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--bg", default="flat", choices=["flat", "keep"])
     ap.add_argument(
-        "--face", default="cartoon", choices=FACES, help="blur: a mode that only blurs"
+        "--face", default="cartoon", choices=FACES, help="blur: heads are only blurred, without a cartoon face"
     )
     ap.add_argument("--audio", action="store_true")
     ap.add_argument("--crf", default="26")

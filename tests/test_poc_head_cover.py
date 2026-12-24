@@ -295,6 +295,36 @@ def test_a_mode_that_only_blurs(st, monkeypatch, flat_bg):
         assert (only[disc((x, y), 5)] != both[disc((x, y), 5)]).any()
 
 
+@pytest.mark.parametrize("face", ["blur", "cartoon"])
+def test_the_cartoon_model_is_loaded_when_it_is_used(st, monkeypatch, face):
+    from unittest.mock import MagicMock
+
+    fakes = {name: MagicMock() for name in ("ultralytics", "onnxruntime", "insightface.app", "rtmlib")}
+    for name, fake in {"insightface": MagicMock(), **fakes}.items():
+        monkeypatch.setitem(sys.modules, name, fake)
+    _, anime, _, _ = st.load_models(face=face)
+    assert fakes["onnxruntime"].InferenceSession.called == (face == "cartoon")
+    assert (anime is None) == (face == "blur")
+
+
+@pytest.mark.parametrize("args, face", [([], "cartoon"), (["--face", "blur"], "blur")])
+def test_the_command_line_passes_the_face_on(st, monkeypatch, tmp_path, args, face):
+    out = tmp_path / "out.mp4"
+    got = []
+
+    def stylize(*_, **kwargs):
+        got.append(kwargs["face"])
+        out.touch()
+        return 1
+
+    monkeypatch.setattr(st, "_cut", lambda *a: Path(a[-1]).touch())
+    monkeypatch.setattr(st, "load_models", lambda *, face: got.append(face))
+    monkeypatch.setattr(st, "stylize", stylize)
+    monkeypatch.setattr(sys, "argv", ["stylize.py", "--out", str(out), *args])
+    st.main()
+    assert got == [face, face]
+
+
 def test_the_face_is_one_of_two(st):
     with pytest.raises(ValueError, match="cartoon.*blur"):
         st.stylize((None,) * 4, "in.mp4", "out.mp4", face="none")
