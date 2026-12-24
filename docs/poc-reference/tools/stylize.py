@@ -9,6 +9,7 @@ STREAMING frame loop so the 2:46 run-through doesn't have to fit in RAM.
     face            RetinaFace (gated to the person mask, 6-frame hold)
                     -> AnimeGANv2 face_paint_512_v2 in a feathered ellipse
                     -> plus a soft blur on top  (BLUR=1: AnimeGAN alone leaks identity)
+                    [--face blur: heads are only blurred, no AnimeGAN]
     head cover      body keypoints (RTMPose) + faces found any way up -> head_regions.py:
                     every head is blurred under its anime face, and so is any part of
                     the dancer that the keypoints do not account for
@@ -33,19 +34,31 @@ DEVICE = "mps"
 ORT_PROVIDERS = ["CoreMLExecutionProvider", "CPUExecutionProvider"]
 BLUR_ANIME_FACES = os.environ.get("BLUR_ANIME_FACES", "1") == "1"
 ANIME_EVERY, SEG_EVERY = 12, 2
+FACES = "cartoon", "blur"  # AnimeGAN on top of the head cover, or the head cover alone
 N_PEOPLE = (
     1  # with fewer heads placed: the dancer blurred whole, or the frame (--bg keep)
 )
 
 
-def load_models():
+def _check_face(face):
+    if face not in FACES:
+        raise ValueError(f"face must be one of {FACES}, not {face!r}")
+
+
+def load_models(*, face="cartoon"):
+    """The models of ``stylize``. With ``face="blur"`` AnimeGAN is not loaded (``None``)."""
+    _check_face(face)
     from ultralytics import YOLO
     import onnxruntime as ort
     from insightface.app import FaceAnalysis
     from rtmlib import Body
 
     seg = YOLO(str(YOLOSEG))
-    anime = ort.InferenceSession(str(ANIMEGAN), providers=ORT_PROVIDERS)
+    anime = (
+        ort.InferenceSession(str(ANIMEGAN), providers=ORT_PROVIDERS)
+        if face == "cartoon"
+        else None
+    )
     det = FaceAnalysis(
         name="buffalo_l", allowed_modules=["detection"], providers=ORT_PROVIDERS
     )
@@ -236,9 +249,27 @@ def _cut(src, start, dur, vf, out, crf="18"):
     )
 
 
-def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
+def stylize(
+    models,
+    tmp_src,
+    out_path,
+    flat_bg=True,
+    audio_from=None,
+    crf="26",
+    *,
+    face="cartoon",
+):
+    """Write the stylized ``tmp_src`` to ``out_path``; the number of frames written.
+
+    ``face`` is what goes on a head: ``"cartoon"`` (AnimeGAN on top of the head cover) or
+    ``"blur"`` (the head cover alone).
+    """
+    _check_face(face)
     seg, anime_sess, det, pose = models
-    anime = _anime_face(anime_sess)
+    if face == "cartoon":
+        if anime_sess is None:
+            raise ValueError('face="cartoon" needs load_models(face="cartoon")')
+        anime = _anime_face(anime_sess)
     cap = cv2.VideoCapture(str(tmp_src))
     fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
     n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
@@ -337,6 +368,10 @@ def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
         # The cartoon face goes on top of the blur, so that its soft rim shows no more of
         # the head than the blur does.
         comp = _hide(comp, cover.mask, cover.sigma)
+        fi += 1
+        if face == "blur":
+            proc.stdin.write(np.ascontiguousarray(comp).tobytes())
+            continue
         if d:
             faces, hold = d, 0
         elif hold < 6:
@@ -364,7 +399,6 @@ def stylize(models, tmp_src, out_path, flat_bg=True, audio_from=None, crf="26"):
         if BLUR_ANIME_FACES:
             comp = _blur_bands(comp, anime_cov, h, w, faces)
         proc.stdin.write(np.ascontiguousarray(comp).tobytes())
-        fi += 1
     cap.release()
     proc.stdin.close()
     proc.wait()
@@ -379,12 +413,15 @@ def main():
     ap.add_argument("--vf", default="")
     ap.add_argument("--out", required=True)
     ap.add_argument("--bg", default="flat", choices=["flat", "keep"])
+    ap.add_argument(
+        "--face", default="cartoon", choices=FACES, help="blur: heads are only blurred, without a cartoon face"
+    )
     ap.add_argument("--audio", action="store_true")
     ap.add_argument("--crf", default="26")
     a = ap.parse_args()
     tmp = a.out + ".src.mp4"
     _cut(a.video, a.start, a.dur, a.vf, tmp)
-    models = load_models()
+    models = load_models(face=a.face)
     n = stylize(
         models,
         tmp,
@@ -392,6 +429,7 @@ def main():
         flat_bg=(a.bg == "flat"),
         audio_from=tmp if a.audio else None,
         crf=a.crf,
+        face=a.face,
     )
     os.remove(tmp)
     print(f"{a.out}  {n} frames  {os.path.getsize(a.out) / 1024:.0f} KB")

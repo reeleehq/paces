@@ -112,7 +112,9 @@ class FakeAnime:
         return [np.zeros((1, 3, 512, 512), np.float32)]
 
 
-def render(st, monkeypatch, frame, figs, *, poses=None, masks=None, flat_bg=True, faces=()):
+def render(
+    st, monkeypatch, frame, figs, *, poses=None, masks=None, flat_bg=True, faces=(), **kwargs
+):
     """The frames ``stylize`` writes for two copies of ``frame``."""
     import cv2
 
@@ -159,12 +161,12 @@ def render(st, monkeypatch, frame, figs, *, poses=None, masks=None, flat_bg=True
     masks = [f.mask for f in figs] if masks is None else masks
     models = (
         FakeSeg(masks),
-        FakeAnime(),
+        None if kwargs.get("face") == "blur" else FakeAnime(),
         # the boxes lie in the frame as it is, not in its quarter turns
         FakeDetector(lambda fr: [FakeFace(*b) for b in faces] if np.array_equal(fr, frame) else []),
         lambda frame: np.array(poses).reshape(-1, 17, 3),
     )
-    assert st.stylize(models, "in.mp4", "out.mp4", flat_bg=flat_bg) == 2
+    assert st.stylize(models, "in.mp4", "out.mp4", flat_bg=flat_bg, **kwargs) == 2
     return [np.frombuffer(b, np.uint8).reshape(frame.shape) for b in written]
 
 
@@ -273,6 +275,61 @@ def test_the_cartoon_face_lies_on_top_of_the_blur(st, monkeypatch):
     ):
         assert abs(out[..., 0][disc((x, y), 5)].mean() - 127) < 12  # the grey tile
         assert detail(out, fig.head & ~disc((x, y), 17)) < 20  # around it
+
+
+@pytest.mark.parametrize("flat_bg", [True, False])
+def test_a_mode_that_only_blurs(st, monkeypatch, flat_bg):
+    """The same picture as with a cartoon face, without the tile (the fake one is flat grey)."""
+    fig = Figure()
+    x, y = fig.pose[0, :2].astype(int)
+    box = (x - 11, y - 11, x + 11, y + 11)
+    blurred, cartoon = (
+        render(st, monkeypatch, textured_frame(), [fig], flat_bg=flat_bg, faces=[box], face=face)
+        for face in ("blur", "cartoon")
+    )
+    tile = disc((x, y), 60)
+    for only, both in zip(blurred, cartoon, strict=True):
+        assert detail(only, fig.head) < 12
+        assert detail(only, disc(fig.torso_at, 12)) > 40
+        assert (only[~tile] == both[~tile]).all()
+        assert (only[disc((x, y), 5)] != both[disc((x, y), 5)]).any()
+
+
+@pytest.mark.parametrize("face", ["blur", "cartoon"])
+def test_the_cartoon_model_is_loaded_when_it_is_used(st, monkeypatch, face):
+    from unittest.mock import MagicMock
+
+    fakes = {name: MagicMock() for name in ("ultralytics", "onnxruntime", "insightface.app", "rtmlib")}
+    for name, fake in {"insightface": MagicMock(), **fakes}.items():
+        monkeypatch.setitem(sys.modules, name, fake)
+    _, anime, _, _ = st.load_models(face=face)
+    assert fakes["onnxruntime"].InferenceSession.called == (face == "cartoon")
+    assert (anime is None) == (face == "blur")
+
+
+@pytest.mark.parametrize("args, face", [([], "cartoon"), (["--face", "blur"], "blur")])
+def test_the_command_line_passes_the_face_on(st, monkeypatch, tmp_path, args, face):
+    out = tmp_path / "out.mp4"
+    got = []
+
+    def stylize(*_, **kwargs):
+        got.append(kwargs["face"])
+        out.touch()
+        return 1
+
+    monkeypatch.setattr(st, "_cut", lambda *a: Path(a[-1]).touch())
+    monkeypatch.setattr(st, "load_models", lambda *, face: got.append(face))
+    monkeypatch.setattr(st, "stylize", stylize)
+    monkeypatch.setattr(sys, "argv", ["stylize.py", "--out", str(out), *args])
+    st.main()
+    assert got == [face, face]
+
+
+def test_the_face_is_one_of_two(st):
+    with pytest.raises(ValueError, match="cartoon.*blur"):
+        st.stylize((None,) * 4, "in.mp4", "out.mp4", face="none")
+    with pytest.raises(ValueError, match="load_models"):
+        st.stylize((None,) * 4, "in.mp4", "out.mp4", face="cartoon")
 
 
 def test_the_cover_gets_the_closed_masks_and_the_upright_faces(st, monkeypatch):
