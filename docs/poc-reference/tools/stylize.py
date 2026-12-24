@@ -414,7 +414,10 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--bg", default="flat", choices=["flat", "keep"])
     ap.add_argument(
-        "--face", default="cartoon", choices=FACES, help="blur: heads are only blurred, without a cartoon face"
+        "--face",
+        default="cartoon",
+        choices=FACES,
+        help="blur: heads are only blurred, without a cartoon face",
     )
     ap.add_argument("--audio", action="store_true")
     ap.add_argument("--crf", default="26")
