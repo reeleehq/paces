@@ -22,8 +22,8 @@ is barred is that distribution, not the word YOLO.
 `tests/test_pose.py` guards that perimeter as the packaging fact it is. kodokan’s
 `pose`/`track` split is the fleet’s worked example of the same quarantine.
 
-\*\*The closure is NOT uniformly permissive, and the wheel’s own notice file will not
-tell you so.\*\* opencv — which rtmlib pulls, and which `[media]`’s mixing already
+**The closure is NOT uniformly permissive, and the wheel’s own notice file will not
+tell you so.** opencv — which rtmlib pulls, and which `[media]`’s mixing already
 declares — bundles FFmpeg whose licence tier is **platform-dependent** and must be
 read off the binary, because `LICENSE-3RD-PARTY.txt` never mentions x264 on any
 platform. Measured per wheel (see the PR for #15 for the commands):

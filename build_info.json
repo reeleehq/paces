@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T16:38:02Z",
+  "built_at": "2026-12-24T01:15:50Z",
   "package": {
     "name": "paces",
     "version": "0.0.63",
@@ -9,28 +9,28 @@
   },
   "git": {
     "available": true,
-    "commit": "12da7fc0db3c4751c644ef883f4ae46479545305",
-    "short_commit": "12da7fc",
+    "commit": "1c94aa7324219f4add8c3755e7909eb3be0c62df",
+    "short_commit": "1c94aa7",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/paces",
-    "commit_url": "https://github.com/reeleehq/paces/commit/12da7fc0db3c4751c644ef883f4ae46479545305",
+    "commit_url": "https://github.com/reeleehq/paces/commit/1c94aa7324219f4add8c3755e7909eb3be0c62df",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/paces",
-    "sha": "ae9a2bebcbd02e90180d905e90ebd0e8ac5ffe63",
+    "sha": "1c94aa7324219f4add8c3755e7909eb3be0c62df",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51380130005",
-    "run_url": "https://github.com/reeleehq/paces/actions/runs/51380130005",
+    "run_id": "51480180363",
+    "run_url": "https://github.com/reeleehq/paces/actions/runs/51480180363",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.29",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.63",
-    "relation": "same",
+    "latest": "0.0.64",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout 12da7fc0db3c4751c644ef883f4ae46479545305\npip install \"epythet==0.2.29\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout 1c94aa7324219f4add8c3755e7909eb3be0c62df\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.63) is behind the latest release on PyPI (0.0.64): `pip install paces` gives newer code than these docs describe."
+    ]
   }
 }

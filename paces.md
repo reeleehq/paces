@@ -1,4 +1,4 @@
-> built 2026-12-23 16:38 UTC from 12da7fc (main) · paces 0.0.63. Details: build_info.json
+> built 2026-12-24 01:15 UTC from 1c94aa7 (main) · paces 0.0.63. Details: build_info.json
 
 # index.html.md
 
@@ -1130,8 +1130,8 @@ How the log is honoured is a seam on the segmenter, not here: a capability
 that lists `"corrections"` in `reads` receives the log as an input and
 treats it as solver constraints (the alignment engine, issue #9, will). For
 every other segmenter, `segment()` falls back to [`replay()`](_autosummary/paces.corrections.html.md#paces.corrections.replay), which
-applies the log to the result in order. A correction is \*\*never silently
-dropped\*\*: one that finds nothing to act on, or that would make the result
+applies the log to the result in order. A correction is **never silently
+dropped**: one that finds nothing to act on, or that would make the result
 infeasible, is reported in `Segmentation.flags`.
 
 ```pycon
@@ -1496,8 +1496,8 @@ returning a [`SubjectObservation`](_autosummary/paces.derivation.html.md#paces.d
 `None`, which means “no crop” and is both the default locator’s honest
 answer ([`full_frame()`](_autosummary/paces.derivation.html.md#paces.derivation.full_frame)) and the zero-detections fallback. The *core*
 owns the one policy pipeline ([`resolve_crop_box()`](_autosummary/paces.derivation.html.md#paces.derivation.resolve_crop_box)): union regions per
-sample → robust percentile envelope → pad → force aspect → clamp → \*\*one
-static box per excerpt window\*\* (measured on 2.5–6 s loops; per-frame crops
+sample → robust percentile envelope → pad → force aspect → clamp → **one
+static box per excerpt window** (measured on 2.5–6 s loops; per-frame crops
 are unstable). A `None` observation gets no policy: no crop means
 genuinely uncropped, not letterboxed.
 
@@ -1874,8 +1874,8 @@ from.
 
 A [`SourceSpan`](_autosummary/paces.model.html.md#paces.model.SourceSpan) with an `excerpt` is what media
 derivation (ADR-0005) cuts; nothing upstream sets one. This module holds the
-v1 heuristic (issue #3’s cost note): \*\*a step’s excerpt is its own grid
-window\*\* — the span itself — or, with `units=`, its first N metric units.
+v1 heuristic (issue #3’s cost note): **a step’s excerpt is its own grid
+window** — the span itself — or, with `units=`, its first N metric units.
 Editorial window-picking (the POC spent ~11 min of LLM agents over contact
 sheets choosing windows by eye) is a later capability that replaces this
 default behind the same seam; corrections meanwhile are ordinary document
@@ -2713,8 +2713,8 @@ is barred is that distribution, not the word YOLO.
 `tests/test_pose.py` guards that perimeter as the packaging fact it is. kodokan’s
 `pose`/`track` split is the fleet’s worked example of the same quarantine.
 
-\*\*The closure is NOT uniformly permissive, and the wheel’s own notice file will not
-tell you so.\*\* opencv — which rtmlib pulls, and which `[media]`’s mixing already
+**The closure is NOT uniformly permissive, and the wheel’s own notice file will not
+tell you so.** opencv — which rtmlib pulls, and which `[media]`’s mixing already
 declares — bundles FFmpeg whose licence tier is **platform-dependent** and must be
 read off the binary, because `LICENSE-3RD-PARTY.txt` never mentions x264 on any
 platform. Measured per wheel (see the PR for #15 for the commands):
@@ -3975,16 +3975,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 16:38 UTC** from commit 12da7fc on branch main, for **paces 0.0.63** (from pyproject.toml).
+This documentation was built on **2026-12-24 01:15 UTC** from commit 1c94aa7 on branch main, for **paces 0.0.63** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.63) is behind the latest release on PyPI (0.0.64): `pip install paces` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 12da7fc0db3c4751c644ef883f4ae46479545305 |
+| Commit              | 1c94aa7324219f4add8c3755e7909eb3be0c62df |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -3995,15 +3997,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/paces                                                                |
-| Run          | 51380130005                                                                   |
+| Run          | 51480180363                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | ae9a2bebcbd02e90180d905e90ebd0e8ac5ffe63 (in the history of the built commit) |
+| Event commit | 1c94aa7324219f4add8c3755e7909eb3be0c62df (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.29  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -4022,14 +4024,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.63, the same as the documented version.
+Latest release: 0.0.64, newer than the documented version (0.0.63).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 12da7fc0db3c4751c644ef883f4ae46479545305
-pip install "epythet==0.2.29"
+git checkout 1c94aa7324219f4add8c3755e7909eb3be0c62df
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

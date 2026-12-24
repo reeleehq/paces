@@ -22,8 +22,8 @@ How the log is honoured is a seam on the segmenter, not here: a capability
 that lists `"corrections"` in `reads` receives the log as an input and
 treats it as solver constraints (the alignment engine, issue #9, will). For
 every other segmenter, `segment()` falls back to [`replay()`](#paces.corrections.replay), which
-applies the log to the result in order. A correction is \*\*never silently
-dropped\*\*: one that finds nothing to act on, or that would make the result
+applies the log to the result in order. A correction is **never silently
+dropped**: one that finds nothing to act on, or that would make the result
 infeasible, is reported in `Segmentation.flags`.
 
 ```pycon

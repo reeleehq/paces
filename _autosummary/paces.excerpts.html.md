@@ -5,8 +5,8 @@ from.
 
 A [`SourceSpan`](paces.model.html.md#paces.model.SourceSpan) with an `excerpt` is what media
 derivation (ADR-0005) cuts; nothing upstream sets one. This module holds the
-v1 heuristic (issue #3’s cost note): \*\*a step’s excerpt is its own grid
-window\*\* — the span itself — or, with `units=`, its first N metric units.
+v1 heuristic (issue #3’s cost note): **a step’s excerpt is its own grid
+window** — the span itself — or, with `units=`, its first N metric units.
 Editorial window-picking (the POC spent ~11 min of LLM agents over contact
 sheets choosing windows by eye) is a later capability that replaces this
 default behind the same seam; corrections meanwhile are ordinary document

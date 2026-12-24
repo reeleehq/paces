@@ -183,8 +183,8 @@ returning a <a class="reference internal" href="#paces.derivation.SubjectObserva
 <code class="docutils literal notranslate"><span class="pre">None</span></code>, which means “no crop” and is both the default locator’s honest
 answer (<a class="reference internal" href="#paces.derivation.full_frame" title="paces.derivation.full_frame"><code class="xref py py-func docutils literal notranslate"><span class="pre">full_frame()</span></code></a>) and the zero-detections fallback. The <em>core</em>
 owns the one policy pipeline (<a class="reference internal" href="#paces.derivation.resolve_crop_box" title="paces.derivation.resolve_crop_box"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_crop_box()</span></code></a>): union regions per
-sample → robust percentile envelope → pad → force aspect → clamp → **one
-static box per excerpt window** (measured on 2.5–6 s loops; per-frame crops
+sample → robust percentile envelope → pad → force aspect → clamp → <strong>one
+static box per excerpt window</strong> (measured on 2.5–6 s loops; per-frame crops
 are unstable). A <code class="docutils literal notranslate"><span class="pre">None</span></code> observation gets no policy: no crop means
 genuinely uncropped, not letterboxed.</p>
 <p><strong>Crop recipes</strong> persist in a sidecar (<code class="docutils literal notranslate"><span class="pre">&lt;document-stem&gt;.recipes.json</span></code>,

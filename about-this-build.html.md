@@ -1,15 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-23 16:38 UTC** from commit 12da7fc on branch main, for **paces 0.0.63** (from pyproject.toml).
+This documentation was built on **2026-12-24 01:15 UTC** from commit 1c94aa7 on branch main, for **paces 0.0.63** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.63) is behind the latest release on PyPI (0.0.64): `pip install paces` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 12da7fc0db3c4751c644ef883f4ae46479545305 |
+| Commit              | 1c94aa7324219f4add8c3755e7909eb3be0c62df |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,15 +22,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/paces                                                                |
-| Run          | 51380130005                                                                   |
+| Run          | 51480180363                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | ae9a2bebcbd02e90180d905e90ebd0e8ac5ffe63 (in the history of the built commit) |
+| Event commit | 1c94aa7324219f4add8c3755e7909eb3be0c62df (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.29  |
+| epythet  | 0.2.32  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -47,14 +49,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.63, the same as the documented version.
+Latest release: 0.0.64, newer than the documented version (0.0.63).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 12da7fc0db3c4751c644ef883f4ae46479545305
-pip install "epythet==0.2.29"
+git checkout 1c94aa7324219f4add8c3755e7909eb3be0c62df
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

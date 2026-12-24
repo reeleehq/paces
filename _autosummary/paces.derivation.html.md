@@ -22,8 +22,8 @@ returning a [`SubjectObservation`](#paces.derivation.SubjectObservation) — tim
 `None`, which means “no crop” and is both the default locator’s honest
 answer ([`full_frame()`](#paces.derivation.full_frame)) and the zero-detections fallback. The *core*
 owns the one policy pipeline ([`resolve_crop_box()`](#paces.derivation.resolve_crop_box)): union regions per
-sample → robust percentile envelope → pad → force aspect → clamp → \*\*one
-static box per excerpt window\*\* (measured on 2.5–6 s loops; per-frame crops
+sample → robust percentile envelope → pad → force aspect → clamp → **one
+static box per excerpt window** (measured on 2.5–6 s loops; per-frame crops
 are unstable). A `None` observation gets no policy: no crop means
 genuinely uncropped, not letterboxed.
 
