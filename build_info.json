@@ -1,32 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-24T01:15:50Z",
+  "built_at": "2026-12-24T02:24:13Z",
   "package": {
     "name": "paces",
-    "version": "0.0.63",
+    "version": "0.0.65",
     "display_name": "paces",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "1c94aa7324219f4add8c3755e7909eb3be0c62df",
-    "short_commit": "1c94aa7",
+    "commit": "074bf945f9ca5dd7cd68453fddd4042795ca9999",
+    "short_commit": "074bf94",
     "branch": "main",
-    "tags": [],
+    "tags": [
+      "0.0.65"
+    ],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/paces",
-    "commit_url": "https://github.com/reeleehq/paces/commit/1c94aa7324219f4add8c3755e7909eb3be0c62df",
+    "commit_url": "https://github.com/reeleehq/paces/commit/074bf945f9ca5dd7cd68453fddd4042795ca9999",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/paces",
-    "sha": "1c94aa7324219f4add8c3755e7909eb3be0c62df",
+    "sha": "6e963b0dae561ab7edf756dbd378c0295779d029",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51480180363",
-    "run_url": "https://github.com/reeleehq/paces/actions/runs/51480180363",
+    "run_id": "51490503762",
+    "run_url": "https://github.com/reeleehq/paces/actions/runs/51490503762",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,20 +58,20 @@
   },
   "site": {
     "modules_documented": 24,
-    "objects_documented": 251
+    "objects_documented": 252
   },
   "pypi": {
     "checked": true,
     "latest": "0.0.64",
-    "relation": "behind",
+    "relation": "ahead",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout 1c94aa7324219f4add8c3755e7909eb3be0c62df\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/paces && cd paces\ngit checkout 074bf945f9ca5dd7cd68453fddd4042795ca9999\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.63) is behind the latest release on PyPI (0.0.64): `pip install paces` gives newer code than these docs describe."
+      "The documented version (0.0.65) is ahead of the latest release on PyPI (0.0.64): these docs describe unreleased code."
     ]
   }
 }

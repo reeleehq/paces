@@ -9,6 +9,7 @@ paces.schema
    .. autosummary::
    
       JSON_SCHEMA_DRAFT
+      SCHEMA_ID
    
    .. rubric:: Functions
 

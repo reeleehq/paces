@@ -17,8 +17,9 @@ can test against the same files.
 
 ### Module Attributes
 
-| [`JSON_SCHEMA_DRAFT`](#paces.schema.JSON_SCHEMA_DRAFT)   | The draft the schema is written in (it uses `prefixItems`).   |
-|----------------------------------------------------------------------|---------------------------------------------------------------|
+| [`JSON_SCHEMA_DRAFT`](#paces.schema.JSON_SCHEMA_DRAFT)   | The draft the schema is written in (it uses `prefixItems`).                                                     |
+|----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
+| [`SCHEMA_ID`](#paces.schema.SCHEMA_ID)           | every version keeps the host the first one was published under, so that no schema version ever goes by two ids. |
 
 ### Functions
 
@@ -31,6 +32,14 @@ can test against the same files.
 ### paces.schema.JSON_SCHEMA_DRAFT *= 'https://json-schema.org/draft/2020-12/schema'*
 
 The draft the schema is written in (it uses `prefixItems`).
+
+### paces.schema.SCHEMA_ID *= 'https://thorwhalen.github.io/paces/schema/0.3.0/step-document.json'*
+
+every version keeps the host the first one was
+published under, so that no schema version ever goes by two ids.
+
+* **Type:**
+  An identifier, not a link
 
 ### paces.schema.dumps_schema(schema=None)
 

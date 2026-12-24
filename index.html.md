@@ -129,7 +129,7 @@ content (`OpenQuestion`), and human edits are protected from regeneration
 The document is the *contract*; the machine evidence behind it — the
 speech/music split, the metric grid, the beats, the transcript, the step
 candidates, the crop recipes, and the lineage between them — lives in a
-[`lacing`](https://github.com/thorwhalen/lacing) store, and the document is a
+[`lacing`](https://github.com/reeleehq/lacing) store, and the document is a
 **projection** of it. The document is derivable from the store; the store is
 not derivable from the document.
 

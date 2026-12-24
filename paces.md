@@ -1,4 +1,4 @@
-> built 2026-12-24 01:15 UTC from 1c94aa7 (main) · paces 0.0.63. Details: build_info.json
+> built 2026-12-24 02:24 UTC from 074bf94 (main) · paces 0.0.65. Details: build_info.json
 
 # index.html.md
 
@@ -133,7 +133,7 @@ content (`OpenQuestion`), and human edits are protected from regeneration
 The document is the *contract*; the machine evidence behind it — the
 speech/music split, the metric grid, the beats, the transcript, the step
 candidates, the crop recipes, and the lineage between them — lives in a
-[`lacing`](https://github.com/thorwhalen/lacing) store, and the document is a
+[`lacing`](https://github.com/reeleehq/lacing) store, and the document is a
 **projection** of it. The document is derivable from the store; the store is
 not derivable from the document.
 
@@ -3189,8 +3189,9 @@ can test against the same files.
 
 ### Module Attributes
 
-| [`JSON_SCHEMA_DRAFT`](_autosummary/paces.schema.html.md#paces.schema.JSON_SCHEMA_DRAFT)   | The draft the schema is written in (it uses `prefixItems`).   |
-|----------------------------------------------------------------------|---------------------------------------------------------------|
+| [`JSON_SCHEMA_DRAFT`](_autosummary/paces.schema.html.md#paces.schema.JSON_SCHEMA_DRAFT)   | The draft the schema is written in (it uses `prefixItems`).                                                     |
+|----------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------|
+| [`SCHEMA_ID`](_autosummary/paces.schema.html.md#paces.schema.SCHEMA_ID)           | every version keeps the host the first one was published under, so that no schema version ever goes by two ids. |
 
 ### Functions
 
@@ -3203,6 +3204,14 @@ can test against the same files.
 ### paces.schema.JSON_SCHEMA_DRAFT *= 'https://json-schema.org/draft/2020-12/schema'*
 
 The draft the schema is written in (it uses `prefixItems`).
+
+### paces.schema.SCHEMA_ID *= 'https://thorwhalen.github.io/paces/schema/0.3.0/step-document.json'*
+
+every version keeps the host the first one was
+published under, so that no schema version ever goes by two ids.
+
+* **Type:**
+  An identifier, not a link
 
 ### paces.schema.dumps_schema(schema=None)
 
@@ -3948,10 +3957,10 @@ Skills are folders holding a `SKILL.md` (the [Agent Skills](https://agentskills.
 Turn instructional media (a video of someone teaching a routine, a recipe, a workout, a kata) into a structured step document, then into learning material: a practice page, a step-through player (flow), or a printable card and PDF. Use when asked to “turn this video into steps”, “make a practice page / step-through / flow from a routine”, “make a printable card or PDF of this routine”, “segment a tutorial”, “add loop clips to the steps”, “export the step document’s JSON Schema”, or when a step document (StepDocument) already exists and needs rendering, editing or validating. Not for extracting poses or scoring movement, and not for editing video.
 
 ```bash
-gh skill install thorwhalen/paces paces --agent claude-code
+gh skill install reeleehq/paces paces --agent claude-code
 ```
 
-Source: [`paces/data/skills/paces`](https://github.com/thorwhalen/paces/tree/HEAD/paces/data/skills/paces) (bundled with the pip package).
+Source: [`paces/data/skills/paces`](https://github.com/reeleehq/paces/tree/HEAD/paces/data/skills/paces) (bundled with the pip package).
 
 The bundled skills are also on disk after `pip install paces`, under the package’s `data/skills/` directory; link them into an agent without network access with `skill link-skills <that directory>`.
 
@@ -3959,36 +3968,36 @@ The bundled skills are also on disk after `pip install paces`, under the package
 
 Files agents read before working in this repository.
 
-- [`.claude/CLAUDE.md`](https://github.com/thorwhalen/paces/tree/HEAD/.claude/CLAUDE.md): read by Claude Code
+- [`.claude/CLAUDE.md`](https://github.com/reeleehq/paces/tree/HEAD/.claude/CLAUDE.md): read by Claude Code
 
 ## Machine-readable documentation
 
 This site publishes the same documentation in forms that fit an agent’s context window:
 
-- [`llms.txt`](https://thorwhalen.github.io/paces/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
-- [`paces.md`](https://thorwhalen.github.io/paces/paces.md): the whole documentation as one Markdown file
+- [`llms.txt`](https://reeleehq.github.io/paces/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
+- [`paces.md`](https://reeleehq.github.io/paces/paces.md): the whole documentation as one Markdown file
 - `<page>.html.md`: a rendered Markdown twin of every page, advertised from each page’s `<head>` with `<link rel="alternate" type="text/markdown">`
-- [`objects.inv`](https://thorwhalen.github.io/paces/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
+- [`objects.inv`](https://reeleehq.github.io/paces/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
 
 
 # about-this-build.html.md
 
 # About this build
 
-This documentation was built on **2026-12-24 01:15 UTC** from commit 1c94aa7 on branch main, for **paces 0.0.63** (from pyproject.toml).
+This documentation was built on **2026-12-24 02:24 UTC** from commit 074bf94 on branch main, for **paces 0.0.65** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.63) is behind the latest release on PyPI (0.0.64): `pip install paces` gives newer code than these docs describe.
+- The documented version (0.0.65) is ahead of the latest release on PyPI (0.0.64): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 1c94aa7324219f4add8c3755e7909eb3be0c62df |
+| Commit              | 074bf945f9ca5dd7cd68453fddd4042795ca9999 |
 | Branch              | main                                     |
-| Tags at this commit | none                                     |
+| Tags at this commit | 0.0.65                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/paces        |
 
@@ -3997,9 +4006,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/paces                                                                |
-| Run          | 51480180363                                                                   |
+| Run          | 51490503762                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 1c94aa7324219f4add8c3755e7909eb3be0c62df (in the history of the built commit) |
+| Event commit | 6e963b0dae561ab7edf756dbd378c0295779d029 (in the history of the built commit) |
 
 ## Tools
 
@@ -4024,13 +4033,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.64, newer than the documented version (0.0.63).
+Latest release: 0.0.64, older than the documented version (0.0.65).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 1c94aa7324219f4add8c3755e7909eb3be0c62df
+git checkout 074bf945f9ca5dd7cd68453fddd4042795ca9999
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
