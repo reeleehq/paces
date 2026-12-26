@@ -279,11 +279,11 @@ def test_committed_cues_and_questions_survive_a_cueless_regeneration():
 
     committed = _doc()
     committed.cues.append(
-        Cue(id="c1", kind="lyric", text="qué calor", anchor=Anchor(step="a"))
+        Cue(id="c1", kind="lyric", text="sunrise, sunrise", anchor=Anchor(step="a"))
     )
     committed.questions.append(OpenQuestion(id="q1", text="Which side first?"))
     merged = merge_regenerated(committed, _doc())
-    assert merged.cues[0].text == "qué calor"
+    assert merged.cues[0].text == "sunrise, sunrise"
     assert merged.questions[0].id == "q1"
 
 

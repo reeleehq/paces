@@ -2,7 +2,7 @@ import glob, numpy as np, torch
 from PIL import Image
 from transformers import AutoModel, AutoProcessor
 
-SP = "/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad"
+SP = "<working-folder>"
 imgs = [Image.open(p).convert("RGB") for p in sorted(glob.glob(f"{SP}/frames/*.jpg"))]
 mid = "google/siglip2-base-patch16-224"
 proc = AutoProcessor.from_pretrained(mid)

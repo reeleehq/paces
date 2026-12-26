@@ -55,16 +55,16 @@ from paces.projection import to_document  # noqa: E402
 ASSET = "a" * 64  # a bare 64-hex asset id, so lineage edges are representable
 GRID = {"unit": "eight", "subdivisions": 8, "tempoBpm": "129.2", "origin": "51.2"}
 STEPS = [
-    {"name": "Mise en place", "duration": 2},
+    {"name": "Révérence d'ouverture", "duration": 2},
     {
         "name": "Déhanchés",
         "duration": 8,
         "children": [
-            {"name": "sur place", "duration": 4},
-            {"name": "en avançant", "duration": 4},
+            {"name": "à gauche", "duration": 4},
+            {"name": "à droite", "duration": 4},
         ],
     },
-    {"name": "Soleil avec les bras", "duration": 4},
+    {"name": "Claquements de doigts", "duration": 4},
 ]
 
 # The speech/music split's own shape: measure_grid puts exactly these triples
@@ -72,8 +72,8 @@ STEPS = [
 PASSES = [(0.0, 51.2, "speech"), (51.2, 400.0, "music")]
 BEATS = ["51.2", "51.664", "52.128"]
 TRANSCRIPT = [
-    {"start": "60.0", "end": "60.4", "text": "se", "speaker": "singer"},
-    {"start": "60.4", "end": "61.0", "text": "hace", "speaker": "singer"},
+    {"start": "60.0", "end": "60.4", "text": "más", "speaker": "singer"},
+    {"start": "60.4", "end": "61.0", "text": "despacio", "speaker": "singer"},
 ]
 RECIPES = {
     "dehanches/source/performance/58.63": {
@@ -95,9 +95,9 @@ def a_segmentation(steps=STEPS):
 
 
 def a_write(store=None, *, seg=None, **kwargs):
-    kwargs.setdefault("doc_id", "que-calor")
-    kwargs.setdefault("title", "Que Calor")
-    kwargs.setdefault("source", "https://youtu.be/q_TUyxUhoEw")
+    kwargs.setdefault("doc_id", "sunrise-shuffle")
+    kwargs.setdefault("title", "Sunrise Shuffle")
+    kwargs.setdefault("source", "https://youtu.be/VIDEO_ID")
     kwargs.setdefault("domain", "dance")
     return to_store(
         seg or a_segmentation(),
@@ -142,9 +142,9 @@ def test_roundtrip_with_every_tier_present():
         store,
         cues=[
             Cue(
-                id="calor",
+                id="chorus",
                 kind="lyric",
-                text="se hace difícil respirar",
+                text="más despacio, señor",
                 label="Chorus",
                 anchor={"step": "dehanches", "offset": {"value": "2", "unit": "eight"}},
                 at_s="60.5",
@@ -167,9 +167,9 @@ def test_the_projection_only_gains_its_evidence_backreferences():
     write = a_write(seg=seg)
     plain = to_document(
         seg,
-        doc_id="que-calor",
-        title="Que Calor",
-        source="https://youtu.be/q_TUyxUhoEw",
+        doc_id="sunrise-shuffle",
+        title="Sunrise Shuffle",
+        source="https://youtu.be/VIDEO_ID",
         domain="dance",
     )
     assert [s.name for s in write.document.steps] == [s.name for s in plain.steps]
@@ -219,7 +219,7 @@ def test_a_step_that_no_longer_exists_is_pruned_not_resurrected():
     store = MemoryStore()
     a_write(store)
     shorter = a_write(store, seg=a_segmentation(STEPS[:2]))
-    assert shorter.removed == 1  # "Soleil avec les bras" is gone
+    assert shorter.removed == 1  # "Claquements de doigts" is gone
     back = from_store(store, asset_id=ASSET)
     assert [step.id for step in back.steps] == [
         step.id for step in shorter.document.steps
@@ -340,9 +340,9 @@ def test_tiers_land_as_the_table_says():
         store,
         cues=[
             Cue(
-                id="calor",
+                id="chorus",
                 kind="lyric",
-                text="se hace difícil respirar",
+                text="más despacio, señor",
                 anchor={"step": "dehanches"},
             )
         ],
@@ -586,9 +586,9 @@ def test_a_step_with_no_spans_is_one_row_not_zero():
 def test_cues_and_recipes_come_back_out():
     store = MemoryStore()
     cue = Cue(
-        id="calor",
+        id="chorus",
         kind="lyric",
-        text="se hace difícil respirar",
+        text="más despacio, señor",
         anchor={"step": "dehanches", "offset": {"value": "2", "unit": "eight"}},
         source="source",
         at_s="60.5",
@@ -657,14 +657,16 @@ def test_the_readme_example_actually_works():
     cannot drift apart silently.
     """
     asset_sha256 = ASSET
-    seg = segment(None, steps=[("Mise en place", 2), ("Déhanchés", 8)], grid=GRID)
+    seg = segment(
+        None, steps=[("Révérence d'ouverture", 2), ("Déhanchés", 8)], grid=GRID
+    )
 
     store = MemoryStore()
     guide = dict(
-        doc_id="que-calor",
-        title="Que Calor",
+        doc_id="sunrise-shuffle",
+        title="Sunrise Shuffle",
         domain="dance",
-        source="https://youtu.be/q_TUyxUhoEw",
+        source="https://youtu.be/VIDEO_ID",
     )
     write = to_store(seg, store=store, asset_id=asset_sha256, **guide)
 

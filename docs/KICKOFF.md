@@ -75,7 +75,7 @@ Don't write code first. Do this:
      That decision is expensive to move later, so we settle it before anything else.
 
   2. Propose the IR schema, and validate it the cheap way: re-express the POC's own
-     docs/poc-reference/artifacts/clips.json in it. If the dance case doesn't round-trip, the
+     tests/data/clips.json in it. If the dance case doesn't round-trip, the
      schema is wrong. Watch for the two things a naive model gets wrong — a step has SEVERAL
      source spans (the at-tempo run-through and the slow explanation are the same step seen
      twice), and duration is domain-specific (8-counts here, not seconds).

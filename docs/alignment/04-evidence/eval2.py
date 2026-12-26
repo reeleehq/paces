@@ -6,12 +6,12 @@ from transformers import AutoModel, AutoProcessor
 
 exec(
     open(
-        "/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad/eval_vlm.py"
+        "<working-folder>/eval_vlm.py"
     )
     .read()
     .split("FRAMES = sorted")[0]
 )
-SP = "/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad"
+SP = "<working-folder>"
 FRAMES = sorted(glob.glob(f"{SP}/frames/*.jpg"))
 T = np.arange(len(FRAMES)) + 0.5
 

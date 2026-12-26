@@ -15,13 +15,13 @@ small *document* type and delegate everything below it.
 ## 1. Ground truth: what the POC's intermediate artifacts actually held
 
 All paths below were read under the session scratchpad
-`/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad/vid/`.
+`<working folder>`.
 I read every one of them.
 
 > **Editor's note (added after this file was written).** That scratchpad has since been
 > cleaned up. The span table and the scripts are in **`poc-reference/`**
 > next to this file — see `poc-reference/README.md`. The transcript, source metadata, crops and rendered
-> page are not in this repository. Map: `clips.json` → `poc-reference/artifacts/`;
+> page are not in this repository. Map: `clips.json` → `tests/data/` (now invented data);
 > `tools/*.py` → `poc-reference/tools/`. The large binaries (`source.mp4`, `audio16k.wav`,
 > `beats.npy`, `feat.npy`, `media/*`) were not copied; they are not reproducible from this repository alone.
 

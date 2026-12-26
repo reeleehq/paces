@@ -7,32 +7,33 @@ import numpy as np, torch
 from PIL import Image
 from transformers import AutoModel, AutoProcessor, AutoTokenizer
 
-SP = "/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad"
+SP = "<working folder>"
 EIGHT = 8 * 60 / 129.2
-CUM = np.cumsum([0, 2, 6, 4, 8, 4, 4, 4, 4, 8])  # block starts in eights
+# The move descriptions and counts below are invented examples.
+CUM = np.cumsum([0, 2, 4, 6, 8, 2, 6, 4, 8, 4])  # block starts in eights
 GT = [(CUM[i] * EIGHT, CUM[i + 1] * EIGHT) for i in range(9)]
 
 FR = [
-    "une personne debout immobile qui se met en place",
-    "une personne qui marche en pointant le pied, les bras ouverts sur les côtés",
-    "une personne qui balaie l'espace avec les deux bras tendus en grand cercle, comme un soleil",
-    "une personne qui bouge les hanches, jambes écartées, en tournant la tête",
-    "une personne qui fait tourner son avant-bras comme un moulinet à partir du coude",
-    "une personne accroupie en grand plié, les genoux qui rentrent vers l'intérieur",
-    "une personne sur place qui lève un bras près de la tête puis l'autre",
-    "une personne qui tape dans les mains d'un voisin, bras tendu vers le haut",
-    "une personne qui court en avant et lance les deux bras en l'air",
+    "une personne qui s'incline pour saluer",
+    "une personne qui se déplace en diagonale à pas glissés",
+    "une personne qui fait rouler ses épaules vers l'arrière",
+    "une personne qui balance les hanches d'un côté à l'autre",
+    "une personne qui claque des doigts à hauteur de la taille",
+    "une personne qui fait un demi-tour en sautillant",
+    "une personne en équilibre sur une jambe qui oscille d'avant en arrière",
+    "une personne qui dessine un carré au sol avec les talons",
+    "une personne immobile en équilibre, les mains jointes dans le dos",
 ]
 EN = [
-    "a person standing still getting into position",
-    "a person walking and pointing the foot, arms open to the sides",
-    "a person sweeping both straight arms through a big circle like a sun",
-    "a person moving their hips with legs apart, turning their head",
-    "a person rotating a forearm like a windmill from the elbow",
-    "a person in a deep squat with knees dropping inward",
-    "a person raising one arm near the head then the other, stepping in place",
-    "a person clapping hands with a partner, arm stretched up",
-    "a person running forward and throwing both arms up in the air",
+    "a person taking a bow",
+    "a person travelling diagonally with gliding steps",
+    "a person rolling their shoulders backwards",
+    "a person swaying their hips from side to side",
+    "a person snapping their fingers at waist height",
+    "a person hopping through a half turn",
+    "a person balancing on one leg and rocking back and forth",
+    "a person tracing a square on the floor with their heels",
+    "a person holding a still balance with hands clasped behind the back",
 ]
 
 FRAMES = sorted(glob.glob(f"{SP}/frames/*.jpg"))

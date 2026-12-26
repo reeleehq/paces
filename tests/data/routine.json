@@ -1,92 +1,182 @@
 {
-  "_provenance": "Transcribed from `const ROUTINE = [...]` in docs/poc-reference/render/rendered-page.html (the POC's step-structure SSOT). Fields: n (ordinal), eights (domain duration), title, subs (sub-steps with their own eights), figs (renderer asset keys), cue (lyric landmark), hideSubs/shownSubs (presentation overrides). Block 9's 8 hand-written subs are the (course, lever) pair repeated 4x; shownSubs was the hand-collapsed view of that repetition.",
-  "tempo_bpm": "129.2",
-  "origin_s": "51.2",
+  "_provenance": "An invented chair routine. Fields: n (ordinal), eights (domain duration), title, subs (sub-steps with their own eights), figs (renderer asset keys), cue (landmark), hideSubs/shownSubs (presentation overrides). Block 9's subs are one pair repeated.",
+  "tempo_bpm": "117.3",
+  "origin_s": "7.4",
   "blocks": [
     {
       "n": 1,
-      "eights": 2,
-      "title": "Mise en place",
-      "figs": [{"k": "place"}],
-      "hideSubs": true,
-      "subs": [{"eights": 2, "label": "Se mettre en place"}]
+      "eights": 4,
+      "title": "Sit tall",
+      "figs": [
+        {
+          "k": "fig-1"
+        }
+      ],
+      "subs": [
+        {
+          "eights": 4,
+          "label": "Settle on the chair"
+        }
+      ],
+      "hideSubs": true
     },
     {
       "n": 2,
-      "eights": 6,
-      "title": "Pas pieds pointe et ronde",
-      "figs": [{"k": "pointe"}],
+      "eights": 4,
+      "title": "Shoulder rolls",
+      "figs": [
+        {
+          "k": "fig-2"
+        }
+      ],
       "subs": [
-        {"eights": 5, "label": "Pas pointe et ronde — « marche, pose, marche, ramène »"},
-        {"eights": 1, "label": "Le dernier 8 pour se placer"}
+        {
+          "eights": 3,
+          "label": "Roll back, then down — « slow, round, soft, rest »"
+        },
+        {
+          "eights": 1,
+          "label": "Let the arms hang"
+        }
       ]
     },
     {
       "n": 3,
-      "eights": 4,
-      "title": "Soleil avec les bras",
-      "figs": [{"k": "soleil"}],
+      "eights": 2,
+      "title": "Ankle circles",
+      "figs": [
+        {
+          "k": "fig-3"
+        }
+      ],
       "subs": [
-        {"eights": 4, "label": "Grandes droites des deux bras — « très net, un peu continu »"}
-      ]
+        {
+          "eights": 2,
+          "label": "One foot, then the other"
+        }
+      ],
+      "cue": "¡más despacio!"
     },
     {
       "n": 4,
-      "eights": 8,
-      "title": "Déhanchés",
-      "figs": [{"k": "tete", "l": "tête"}, {"k": "etoiles", "l": "étoiles"}],
+      "eights": 6,
+      "title": "Seated march",
+      "figs": [
+        {
+          "k": "fig-4"
+        }
+      ],
       "subs": [
-        {"eights": 4, "label": "Déhanchés en bougeant la tête — regard face, puis chaque côté, puis vers le haut : un regard par 8"},
-        {"eights": 4, "label": "Déhanchés en bougeant les bras et les mains (étoiles)"}
+        {
+          "eights": 3,
+          "label": "March lifting the knees"
+        },
+        {
+          "eights": 3,
+          "label": "March swinging both arms"
+        }
       ]
     },
     {
       "n": 5,
-      "eights": 4,
-      "title": "Moulinets de bras, à partir du coude",
-      "figs": [{"k": "moulinets"}],
+      "eights": 8,
+      "title": "Side reach",
+      "figs": [
+        {
+          "k": "fig-5"
+        }
+      ],
       "subs": [
-        {"eights": 2, "label": "D'un côté"},
-        {"eights": 2, "label": "De l'autre côté"}
+        {
+          "eights": 4,
+          "label": "Reach to the window"
+        },
+        {
+          "eights": 4,
+          "label": "Reach to the door"
+        }
       ]
     },
     {
       "n": 6,
-      "eights": 4,
-      "title": "Genou vers le bas",
-      "figs": [{"k": "genou"}],
-      "cue": "se hace difícil respirar",
+      "eights": 2,
+      "title": "Torso twist",
+      "figs": [
+        {
+          "k": "fig-6"
+        }
+      ],
       "subs": [
-        {"eights": 4, "label": "Main sur le genou, puis la main s'essuie le front"}
+        {
+          "eights": 2,
+          "label": "Turn from the ribs, hips still"
+        }
       ]
     },
     {
       "n": 7,
-      "eights": 4,
-      "title": "Pas pieds pointe, bras alternés vers le haut",
-      "figs": [{"k": "pointebras"}],
+      "eights": 6,
+      "title": "Heel raises",
+      "figs": [
+        {
+          "k": "fig-7"
+        }
+      ],
       "subs": [
-        {"eights": 4, "label": "Pointe au sol, un bras monte puis l'autre"}
-      ]
+        {
+          "eights": 6,
+          "label": "Lift both heels and hold"
+        }
+      ],
+      "cue": "plus haut, là-bas"
     },
     {
       "n": 8,
-      "eights": 4,
-      "title": "Taper dans les mains du voisin",
-      "figs": [{"k": "clapA"}, {"k": "clapB"}],
+      "eights": 2,
+      "title": "Neck stretch",
+      "figs": [
+        {
+          "k": "fig-8"
+        }
+      ],
       "subs": [
-        {"eights": 4, "label": "Taper les mains du voisin, puis se placer vers le fond"}
+        {
+          "eights": 2,
+          "label": "Ear toward the shoulder"
+        }
       ]
     },
     {
       "n": 9,
       "eights": 8,
-      "title": "Avancer / reculer sur le refrain",
-      "figs": [{"k": "course"}],
+      "title": "Slow breathing",
+      "figs": [
+        {
+          "k": "fig-9"
+        }
+      ],
       "repeat": 4,
       "cycle": [
-        {"eights": 1, "label": "Avancer, en mode course"},
-        {"eights": 1, "label": "Lever les bras, les descendre et reculer", "cue": "qué calor"}
+        {
+          "eights": 1,
+          "label": "Breathe in"
+        },
+        {
+          "eights": 1,
+          "label": "Breathe out",
+          "cue": "soufflez à côté"
+        }
+      ],
+      "shownSubs": [
+        {
+          "eights": 1,
+          "label": "Breathe in"
+        },
+        {
+          "eights": 1,
+          "label": "Breathe out",
+          "cue": "soufflez à côté"
+        }
       ]
     }
   ]

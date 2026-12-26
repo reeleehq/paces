@@ -4,7 +4,7 @@ music / speech / silence / music test signal with known boundaries."""
 import time, numpy as np, soundfile as sf, torch
 from transformers import ClapModel, ClapProcessor
 
-SP = "/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad"
+SP = "<working-folder>"
 GT = [
     (0, 40, "music"),
     (40, 76.2, "speech"),

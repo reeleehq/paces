@@ -1,7 +1,7 @@
-"""Re-express the POC (que_calor_dance) as a paces ``StepDocument``.
+"""Express a two-layer routine (invented data) as a paces ``StepDocument``.
 
-This is the schema's acceptance test made concrete (kickoff step 2): the POC's
-two hand-maintained layers — ``ROUTINE`` (the step structure, 9 blocks in
+This is the schema's acceptance test made concrete (kickoff step 2): two
+hand-maintained layers — ``ROUTINE`` (the step structure, 9 blocks in
 domain 8-counts) and ``clips.json`` (the span table, 15 rows) — are mapped
 into ONE document. If the dance case does not round-trip, the schema is wrong.
 
@@ -39,12 +39,11 @@ from paces.model import (
 )
 
 TESTS_DIR = Path(__file__).parent
-REPO_DIR = TESTS_DIR.parent
-CLIPS_PATH = REPO_DIR / "docs" / "poc-reference" / "artifacts" / "clips.json"
+CLIPS_PATH = TESTS_DIR / "data" / "clips.json"
 ROUTINE_PATH = TESTS_DIR / "data" / "routine.json"
 
-SOURCE_ID = "celine-yt"
-NOTES_ID = "choregraphie-doc"
+SOURCE_ID = "teacher-video"
+NOTES_ID = "routine-notes"
 
 #: clip id → (block step id, target child id or None = the block step itself)
 CLIP_TARGET = {
@@ -56,9 +55,9 @@ CLIP_TARGET = {
     "b5": ("b5", "b5-1"),
     "b5b": ("b5", "b5-2"),
     "b6": ("b6", None),
-    "b6b": ("b6", "b6-chaleur"),
+    "b6b": ("b6", "b6-extra"),
     "b7": ("b7", None),
-    "b7b": ("b7", "b7-lacher"),
+    "b7b": ("b7", "b7-shake"),
     "b8": ("b8", None),
     "b8b": ("b8", None),
     "b9": ("b9", None),
@@ -67,8 +66,8 @@ CLIP_TARGET = {
 
 #: alt rows that are optional add-on variants → a NEW optional child
 ADDON_CHILDREN = {
-    "b6b": ("b6-chaleur", "La chaleur", "4"),
-    "b7b": ("b7-lacher", "« j'ai chaud »", "4"),
+    "b6b": ("b6-extra", "Extra bounce", "1"),
+    "b7b": ("b7-shake", "« shake it »", "1"),
 }
 
 #: alt rows that are another camera angle on the same move → role override
@@ -205,11 +204,11 @@ def poc_document() -> StepDocument:
     for clip in clips:
         _apply_clip(steps, clip)
 
-    attribution = "Chorégraphie, danse et vidéo : Céline Pradeu"
+    attribution = "Choreography and video: Zoé Exemple"
     return StepDocument(
-        id="que-calor-dance",
-        title="Chorégraphie Que Calor",
-        lang="fr",
+        id="sunrise-shuffle",
+        title="Sunrise Shuffle",
+        lang="en",
         domain="dance",
         metric=MetricGrid(
             unit="eight",
@@ -222,20 +221,19 @@ def poc_document() -> StepDocument:
             Source(
                 id=SOURCE_ID,
                 kind="video",
-                uri="https://youtu.be/q_TUyxUhoEw",
-                title="Chorégraphie Que Calor",
-                duration_s="651",
+                uri="https://youtu.be/VIDEO_ID",
+                title="Sunrise Shuffle",
+                duration_s="600",
                 attribution=attribution,
                 rights=(
-                    "Source video is unlisted and shows an identifiable "
-                    "private person; derived clips were restyled before "
-                    "redistribution."
+                    "Invented rights note: derived clips must credit the "
+                    "author."
                 ),
             ),
             Source(
                 id=NOTES_ID,
                 kind="document",
-                uri="choregraphie.html",
+                uri="routine.html",
                 attrs={"role": "notes"},
             ),
         ],
@@ -243,8 +241,8 @@ def poc_document() -> StepDocument:
         cues=cues,
         questions=[
             OpenQuestion(
-                id="q-b3-soleil",
-                text="À remplacer par les 1ers déhanchés ?",
+                id="q-b9-pause",
+                text="Add a pause before the breathing?",
                 status="settled",
             )
         ],

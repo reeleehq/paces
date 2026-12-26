@@ -79,7 +79,7 @@ def test_a_second_routine_is_only_a_different_document(tmp_path):
 
 
 def test_player_files_name_no_particular_routine():
-    words = re.compile(r"dance|que calor|kettlebell|workout|recipe|choreo", re.I)
+    words = re.compile(r"dance|sunrise shuffle|kettlebell|workout|recipe|choreo", re.I)
     for name in (*PLAYER_FILES, "strings.json"):
         text = (CORE_JS.parent / name).read_text(encoding="utf-8")
         assert not words.search(text), f"{name} names a domain"
