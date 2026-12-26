@@ -4,13 +4,7 @@ import glob, time, numpy as np, torch
 from PIL import Image
 from transformers import AutoModel, AutoProcessor
 
-exec(
-    open(
-        "<working-folder>/eval_vlm.py"
-    )
-    .read()
-    .split("FRAMES = sorted")[0]
-)
+exec(open("<working-folder>/eval_vlm.py").read().split("FRAMES = sorted")[0])
 SP = "<working-folder>"
 FRAMES = sorted(glob.glob(f"{SP}/frames/*.jpg"))
 T = np.arange(len(FRAMES)) + 0.5
