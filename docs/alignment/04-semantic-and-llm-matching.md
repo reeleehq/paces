@@ -77,7 +77,7 @@ The failures below are about pose and action semantics, not about the render.
 **The scripts that produced every number in this file** are kept beside it in
 `$PP/pocs/stepped/docs/alignment/04-evidence/`. They are
 throwaway quality — absolute paths hard-coded, no argument parsing — but they run
-under `p12` once their inputs are supplied, and they are the evidence:
+under `p12` once their inputs are supplied (in `locate.py` and `verify_t0.py`, replace `RT` with your own clip ids and starts), and they are the evidence:
 
 | Script | Produces |
 |---|---|

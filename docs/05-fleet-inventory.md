@@ -70,8 +70,7 @@ now-next, now-title, ribbon, recap, sound` — i.e. a transport with BPM control
 pip row, a block grid and a now/next readout. Three media derivatives per block
 (`mp4` loop, `gif` fallback, `jpg` poster).
 
-`app.toml` is the design brief for the whole POC, in the author's own words. Quoted in
-full because it settles several questions you would otherwise re-litigate:
+`app.toml` is the design brief for the whole POC, in the author's own words. Quoted, with identifying details removed, because it settles several questions you would otherwise re-litigate:
 
 > "Static, frontend-only: an index.html plus ~3 MB of short looping mp4 extracts and one
 > 4.7 MB full run-through. No backend, no npm build — auto-discovered through platform.toml

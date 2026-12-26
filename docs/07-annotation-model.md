@@ -23,8 +23,8 @@ I read every one of them.
 > next to this file — see `poc-reference/README.md`. The transcript, source metadata, crops and rendered
 > page are not in this repository. Map: `clips.json` → `poc-reference/artifacts/`;
 > `tools/*.py` → `poc-reference/tools/`. The large binaries (`source.mp4`, `audio16k.wav`,
-> `beats.npy`, `feat.npy`, `media/*`) were not copied; the video is re-downloadable and
-> `02-technical-recipes.md §1` has the exact command.
+> `beats.npy`, `feat.npy`, `media/*`) were not copied; the link to the source video is
+> not in this repository.
 
 | file | shape | what it really is |
 |---|---|---|
@@ -40,10 +40,10 @@ I read every one of them.
 ### 1.1 `ROUTINE` — the step structure (an illustrative row, same shape as the real ones)
 
 ```js
-{ n:6, eights:4, title:"Knee down",
-  figs:[{k:"coude"}],
-  subs:[{eights:4, label:"Hand on the knee, then wipe the forehead"}],
-  cue:"here comes the chorus" },
+{ n:2, eights:4, title:"Knead the dough",
+  figs:[{k:"knead"}],
+  subs:[{eights:4, label:"Push with the heel of the hand, fold, turn"}],
+  cue:"when it turns smooth" },
 ```
 
 Nine entries. `sum(eights) == 44`, `44*8 == 352` beats — matches the page copy "44 × 8 temps,
@@ -55,9 +55,9 @@ Nine entries. `sum(eights) == 44`, `44*8 == 352` beats — matches the page copy
 ### 1.2 `clips.json` — one row per (step, source-span)
 
 ```json
-{"id":"b4a","block":4,"kind":"main","src":"RT","start":103.3,"dur":5.2,
- "cap":"Legs wide, hips pulsing on the spot…",
- "yt_expl":305,"yt_run":96,"tab":"hanches + regard","fig":"tete"}
+{"id":"b4a","block":4,"kind":"main","src":"RT","start":100.0,"dur":5.0,
+ "cap":"One sentence saying what is visible in this extract.",
+ "yt_expl":300,"yt_run":90,"tab":"short label","fig":"figure-key"}
 ```
 
 **This is the file that proves the multi-span requirement.** Verified numerically:
@@ -425,7 +425,7 @@ class SourceSpan(_Base):
         None  # loopable sub-window, chosen for looks
     )
     marks: list[Decimal] | None = None  # start of each repetition inside `excerpt`, source seconds
-    label: str | None = None  # POC `tab`: "hanches + regard"
+    label: str | None = None  # POC `tab`: "short label"
     caption: str | None = None  # POC `cap`: prose about THIS span
     confidence: float | None = None
     attrs: dict[str, Any] = {}

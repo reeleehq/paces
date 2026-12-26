@@ -12,8 +12,8 @@ Everything marked [verified] was measured against a 7.2 s French utterance synth
 macOS `say -v Thomas`, transcript
 *"Puis on avance de deux pas. Les hanches tournent lentement. Un petit saut sur place. Les mains
 claquent au-dessus de nos têtes."*. **Every French example sentence in this file is invented.** The numbers
-were measured on other sentences, from the prototype's recording, so read them as the size of an effect, not as
-output for these words. Scratch scripts:
+were measured on other sentences (the utterance was synthesized from lines of the prototype's recording), so read
+them as the size of an effect, not as output for these words. Scratch scripts:
 `/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad/`.
 
 ---
@@ -227,7 +227,7 @@ official companion). An NFKD accent-strip is a workable stand-in for French spec
 
 **A silent corruption in the `MMS_FA` path** [verified]: `-` is the *blank* token at index 0,
 and it is also an ordinary hyphen in text. `tokenizer(["après-midi"])` happily returns
-`[12, 25, 1, 21, 1, 4, 7, **0**, 17, 9, 1, 8]` — a blank embedded mid-word. No error, wrong
+a list with a `0` in the middle — a blank embedded mid-word. No error, wrong
 alignment. **Strip or split on hyphens before tokenizing.**
 
 **Use `VOXPOPULI_*` when the language is one of the five.** Smaller, faster, more accurate,
@@ -322,7 +322,7 @@ Stage (b) is a similarity matrix. Stage (c) is where most of the accuracy comes 
 ### 3.1 Benchmark
 
 Five hand-written French step descriptions against eight timed transcript lines, all wording
-taken from or modelled on the POC's real transcript. Ground truth assigned by hand.
+based on the POC's transcript (the examples shown in this file are invented stand-ins). Ground truth assigned by hand.
 
 | Method | Correct | Cost | Notes |
 |---|---|---|---|
@@ -334,7 +334,8 @@ taken from or modelled on the POC's real transcript. Ground truth assigned by ha
 ### 3.2 String matching: use it, but not for this
 
 `rapidfuzz` (MIT, **installed**, 3.14.5) is superb at what it does, and what it does is
-surface overlap. Measured on four real artifact/transcript pairs [verified]:
+surface overlap. Measured on four artifact/transcript pairs [verified]; the pairs shown are invented stand-ins, so the
+scores belong to the originals, not to these words:
 
 | Artifact → transcript line | `ratio` | `token_set` | `partial_token_set` |
 |---|---|---|---|

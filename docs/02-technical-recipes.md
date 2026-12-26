@@ -143,12 +143,11 @@ lyrics) is a coin flip.
 near-empty segments and invented counting numbers. Gate ASR to the non-music spans found in
 §2 rather than trying to clean it up afterwards.
 
-The breakdown transcript is where step *names* and *cues* come from. Invented examples, of the same kind as the lines
-that became captions:
+The breakdown transcript is where step *names* and *cues* come from. Invented examples (from a kitchen, not a dance) of the kind of line that became a caption:
 
-- `[40.0–45.0] "and now the knee goes in, one, two"` ← a step name
-- `[52.0–57.0] "an arm that rolls in towards you"` ← a step name
-- `[66.0–73.0] "when the song says it is hot"` ← a lyric cue
+- `[12.0–17.0] "now fold the flour in, slowly"` ← a step name
+- `[20.0–24.0] "this is the part where you knead"` ← a step name
+- `[31.0–36.0] "when it smells of toast, take it out"` ← a landmark cue
 
 ## 6. Looking at video with an LLM: contact sheets
 
