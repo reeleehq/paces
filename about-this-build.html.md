@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-26 12:29 UTC** from commit 2621e31 on branch main, for **paces 0.0.66** (from pyproject.toml).
+This documentation was built on **2026-12-26 13:19 UTC** from commit 5369146 on branch main, for **paces 0.0.67** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,9 +9,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2621e31fbf8f9f917f96d85d86b5212a915ebe3e |
+| Commit              | 53691461518c59f7986acbd922cc2686f49fa05b |
 | Branch              | main                                     |
-| Tags at this commit | 0.0.66                                   |
+| Tags at this commit | none                                     |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/paces        |
 
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/paces                                                                |
-| Run          | 51947490617                                                                   |
+| Run          | 51953111267                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 87f405921e0f7048f0efb851acca3b3ce04248be (in the history of the built commit) |
+| Event commit | 4ff263a8bca6805f0b7e26f0feafc5bf3fded496 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.66, the same as the documented version.
+Latest release: 0.0.67, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 2621e31fbf8f9f917f96d85d86b5212a915ebe3e
+git checkout 53691461518c59f7986acbd922cc2686f49fa05b
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
