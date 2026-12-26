@@ -21,10 +21,10 @@ containing `source.mp4`.
 | `build_media.py` / `build_media_styl.py` / `restyle_clips.py` | Batch drivers: manifest → mp4 + gif + poster for every clip. Three generations of the same script. | As a spec for what the render stage does. |
 | `shot.py` | Playwright screenshot + console/HTTP error capture. | **Yes.** Verification, and image generation from the page's own CSS. |
 
-## `artifacts/` — the intermediate representation
+## The intermediate representation
 
 | file | what it is |
 |---|---|
-| `clips.json` | **The POC's entire AST.** 15 entries. `src: "RT" \| "BD"` is run-through vs breakdown — the two-passes-over-the-same-material idea in its crudest form. Analysed in `../07-annotation-model.md`. |
+| `tests/data/clips.json` | The shape of the POC's AST, with invented rows. 15 entries. `src: "RT" \| "BD"` is run-through vs breakdown — the two-passes-over-the-same-material idea in its crudest form. Analysed in `../07-annotation-model.md`. |
 
 The rendered page, its pictures and the media are not part of this repository.

@@ -142,7 +142,7 @@ These are the expensive lessons. Each one is a requirement in disguise.
 ## 5. The shape of the intermediate representation, as it actually was
 
 `clips.json` — 15 entries. This is the POC's whole AST and it is worth reading
-(`tests/data/clips.json`; the row below is invented):
+(`tests/data/clips.json` now holds invented rows of the same shape; the row below is invented):
 
 ```json
 {

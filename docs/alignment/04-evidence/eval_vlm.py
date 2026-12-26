@@ -7,7 +7,7 @@ import numpy as np, torch
 from PIL import Image
 from transformers import AutoModel, AutoProcessor, AutoTokenizer
 
-SP = "/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad"
+SP = "<working folder>"
 EIGHT = 8 * 60 / 129.2
 CUM = np.cumsum([0, 2, 6, 4, 8, 4, 4, 4, 4, 8])  # block starts in eights
 GT = [(CUM[i] * EIGHT, CUM[i + 1] * EIGHT) for i in range(9)]

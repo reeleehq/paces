@@ -72,8 +72,8 @@ STEPS = [
 PASSES = [(0.0, 51.2, "speech"), (51.2, 400.0, "music")]
 BEATS = ["51.2", "51.664", "52.128"]
 TRANSCRIPT = [
-    {"start": "60.0", "end": "60.4", "text": "se", "speaker": "singer"},
-    {"start": "60.4", "end": "61.0", "text": "hace", "speaker": "singer"},
+    {"start": "60.0", "end": "60.4", "text": "más", "speaker": "singer"},
+    {"start": "60.4", "end": "61.0", "text": "despacio", "speaker": "singer"},
 ]
 RECIPES = {
     "dehanches/source/performance/58.63": {
@@ -144,7 +144,7 @@ def test_roundtrip_with_every_tier_present():
             Cue(
                 id="chorus",
                 kind="lyric",
-                text="se hace difícil respirar",
+                text="más despacio, señor",
                 label="Chorus",
                 anchor={"step": "dehanches", "offset": {"value": "2", "unit": "eight"}},
                 at_s="60.5",
@@ -342,7 +342,7 @@ def test_tiers_land_as_the_table_says():
             Cue(
                 id="chorus",
                 kind="lyric",
-                text="se hace difícil respirar",
+                text="más despacio, señor",
                 anchor={"step": "dehanches"},
             )
         ],
@@ -588,7 +588,7 @@ def test_cues_and_recipes_come_back_out():
     cue = Cue(
         id="chorus",
         kind="lyric",
-        text="se hace difícil respirar",
+        text="más despacio, señor",
         anchor={"step": "dehanches", "offset": {"value": "2", "unit": "eight"}},
         source="source",
         at_s="60.5",

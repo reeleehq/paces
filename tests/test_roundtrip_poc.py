@@ -1,9 +1,9 @@
 """The schema's acceptance test: the POC round-trips through the IR.
 
-Kickoff step 2: re-express the POC's own ``clips.json`` (+ the page's
-``ROUTINE``) in the ``StepDocument`` schema. If the dance case does not
+Kickoff step 2: express a two-layer routine (invented ``clips.json`` and
+``routine.json``) in the ``StepDocument`` schema. If this case does not
 round-trip — every value preserved, multi-span steps expressed, domain
-durations kept, grid math reproducing the POC's measured boundaries — the
+durations kept, grid math reproducing the boundaries worked out by hand — the
 schema is wrong.
 """
 
@@ -25,12 +25,12 @@ from paces.model import (
 )
 from poc_fixture import CLIPS_PATH, dec, poc_document
 
-#: Documented ground truth from the POC session (docs/01-what-was-built.md):
-#: block 4's four 8-count boundaries, independently re-derived in-session.
-BLOCK4_EIGHT_BOUNDARIES = (58.0, 62.0, 66.0, 70.0)
+#: Block 4's four 8-count boundaries, by hand: origin 7.4 s plus 10 eights of
+#: 480/117.3 = 4.092 s each, then one more eight at a time.
+BLOCK4_EIGHT_BOUNDARIES = (48.32, 52.41, 56.50, 60.60)
 GRID_TOLERANCE_S = 0.15
-#: yt_run deep links were hand-picked near block starts, not measured on them.
-DEEP_LINK_TOLERANCE_S = 3.5
+#: yt_run deep links sit about a second off the block starts.
+DEEP_LINK_TOLERANCE_S = 1.5
 
 
 @pytest.fixture(scope="module")
@@ -77,7 +77,7 @@ def test_wire_is_camel_case_and_readable(doc):
 
 def test_durations_are_domain_units(doc):
     total = sum(Fraction(step.duration.value) for step in doc.steps)
-    assert total == 44  # "44 × 8 temps" — the page's own count
+    assert total == 42
     assert all(step.duration.unit == "eight" for step in doc.steps)
 
 
@@ -93,7 +93,7 @@ def test_every_block_has_both_passes(doc):
 def test_alt_clips_kept_their_three_different_meanings(doc):
     by_id = {step.id: step for step in _walk(doc.steps)}
     # b5b: a sub-step
-    assert by_id["b5-2"].name == "Mirror side"
+    assert by_id["b5-2"].name == "Reach to the door"
     assert any(span.excerpt for span in by_id["b5-2"].spans)
     # b6b: an optional add-on variant
     assert by_id["b6-extra"].optional
@@ -138,23 +138,22 @@ def test_every_clip_value_survives(doc, clips):
 def test_routine_values_survive(doc):
     text = dumps_document(doc)
     for fragment in (
-        "Set up",
-        "Tap and turn — « step, hold, step, close »",
-        "Sway while drawing stars with the hands",
-        "here comes the chorus",
-        "sunrise, sunrise",
-        "Replace with the first sways?",
+        "Sit tall",
+        "Roll back, then down — « slow, round, soft, rest »",
+        "March while opening the hands",
+        "¡más despacio!",
+        "respirez à fond",
+        "Add a pause before the breathing?",
     ):
         assert fragment in text
 
 
 def test_grid_reproduces_the_pocs_measured_boundaries(doc):
-    """The resolved grid lands on the boundaries the POC measured and an
-    independent agent re-derived (block 4's four eights)."""
+    """The resolved grid lands on block 4's four eights."""
     resolved = resolve(doc)
     assert resolved["unit"] == "eight"
     spu = resolved["seconds_per_unit"]
-    assert spu == pytest.approx(4.0, abs=0.001)
+    assert spu == pytest.approx(4.092, abs=0.001)
 
     block4 = next(row for row in resolved["steps"] if row["id"] == "b4")
     for k, expected in enumerate(BLOCK4_EIGHT_BOUNDARIES):

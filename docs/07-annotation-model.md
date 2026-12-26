@@ -15,7 +15,7 @@ small *document* type and delegate everything below it.
 ## 1. Ground truth: what the POC's intermediate artifacts actually held
 
 All paths below were read under the session scratchpad
-`/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad/vid/`.
+`<working folder>`.
 I read every one of them.
 
 > **Editor's note (added after this file was written).** That scratchpad has since been

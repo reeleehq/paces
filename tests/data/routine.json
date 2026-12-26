@@ -1,29 +1,29 @@
 {
-  "_provenance": "An invented routine with the shape of a real one. Fields: n (ordinal), eights (domain duration), title, subs (sub-steps with their own eights), figs (renderer asset keys), cue (lyric landmark), hideSubs/shownSubs (presentation overrides). Block 9's subs are one pair repeated.",
-  "tempo_bpm": "120",
-  "origin_s": "10",
+  "_provenance": "An invented chair routine. Fields: n (ordinal), eights (domain duration), title, subs (sub-steps with their own eights), figs (renderer asset keys), cue (landmark), hideSubs/shownSubs (presentation overrides). Block 9's subs are one pair repeated.",
+  "tempo_bpm": "117.3",
+  "origin_s": "7.4",
   "blocks": [
     {
       "n": 1,
-      "eights": 2,
-      "title": "Set up",
+      "eights": 4,
+      "title": "Sit tall",
       "figs": [
         {
           "k": "fig-1"
         }
       ],
-      "hideSubs": true,
       "subs": [
         {
-          "eights": 2,
-          "label": "Find your place"
+          "eights": 4,
+          "label": "Settle on the chair"
         }
-      ]
+      ],
+      "hideSubs": true
     },
     {
       "n": 2,
-      "eights": 6,
-      "title": "Toe taps",
+      "eights": 4,
+      "title": "Shoulder rolls",
       "figs": [
         {
           "k": "fig-2"
@@ -31,19 +31,19 @@
       ],
       "subs": [
         {
-          "eights": 5,
-          "label": "Tap and turn — « step, hold, step, close »"
+          "eights": 3,
+          "label": "Roll back, then down — « slow, round, soft, rest »"
         },
         {
           "eights": 1,
-          "label": "Last eight to get in place"
+          "label": "Let the arms hang"
         }
       ]
     },
     {
       "n": 3,
-      "eights": 4,
-      "title": "Arm circles",
+      "eights": 2,
+      "title": "Ankle circles",
       "figs": [
         {
           "k": "fig-3"
@@ -51,40 +51,56 @@
       ],
       "subs": [
         {
-          "eights": 4,
-          "label": "Big circles with both arms — « very clean, fairly smooth »"
+          "eights": 2,
+          "label": "One foot, then the other"
         }
-      ]
+      ],
+      "cue": "¡más despacio!"
     },
     {
       "n": 4,
-      "eights": 8,
-      "title": "Hip sways",
+      "eights": 6,
+      "title": "Seated march",
       "figs": [
         {
-          "k": "fig-4",
-          "l": "label fig-4"
-        },
-        {
-          "k": "fig-5",
-          "l": "label fig-5"
+          "k": "fig-4"
         }
       ],
       "subs": [
         {
-          "eights": 4,
-          "label": "Sway while nodding the head"
+          "eights": 3,
+          "label": "March while looking around"
         },
         {
-          "eights": 4,
-          "label": "Sway while drawing stars with the hands"
+          "eights": 3,
+          "label": "March while opening the hands"
         }
       ]
     },
     {
       "n": 5,
-      "eights": 4,
-      "title": "Arm rolls",
+      "eights": 8,
+      "title": "Side reach",
+      "figs": [
+        {
+          "k": "fig-5"
+        }
+      ],
+      "subs": [
+        {
+          "eights": 4,
+          "label": "Reach to the window"
+        },
+        {
+          "eights": 4,
+          "label": "Reach to the door"
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "eights": 2,
+      "title": "Torso twist",
       "figs": [
         {
           "k": "fig-6"
@@ -93,35 +109,31 @@
       "subs": [
         {
           "eights": 2,
-          "label": "Roll the arms on one side"
-        },
-        {
-          "eights": 2,
-          "label": "Mirror side"
-        }
-      ]
-    },
-    {
-      "n": 6,
-      "eights": 4,
-      "title": "Knee dips",
-      "figs": [
-        {
-          "k": "fig-7"
-        }
-      ],
-      "cue": "here comes the chorus",
-      "subs": [
-        {
-          "eights": 4,
-          "label": "Hand on the knee, then brush the shoulder"
+          "label": "Turn from the ribs, hips still"
         }
       ]
     },
     {
       "n": 7,
-      "eights": 4,
-      "title": "Alternating arms",
+      "eights": 6,
+      "title": "Heel raises",
+      "figs": [
+        {
+          "k": "fig-7"
+        }
+      ],
+      "subs": [
+        {
+          "eights": 6,
+          "label": "Lift both heels and hold"
+        }
+      ],
+      "cue": "respirez à fond"
+    },
+    {
+      "n": 8,
+      "eights": 2,
+      "title": "Neck stretch",
       "figs": [
         {
           "k": "fig-8"
@@ -129,49 +141,39 @@
       ],
       "subs": [
         {
-          "eights": 4,
-          "label": "Raise one arm, then the other"
-        }
-      ]
-    },
-    {
-      "n": 8,
-      "eights": 4,
-      "title": "High fives",
-      "figs": [
-        {
-          "k": "fig-9"
-        },
-        {
-          "k": "fig-10"
-        }
-      ],
-      "subs": [
-        {
-          "eights": 4,
-          "label": "Clap a neighbour's hands"
+          "eights": 2,
+          "label": "Ear toward the shoulder"
         }
       ]
     },
     {
       "n": 9,
       "eights": 8,
-      "title": "Forward and back",
+      "title": "Slow breathing",
       "figs": [
         {
-          "k": "fig-11"
+          "k": "fig-9"
         }
       ],
       "repeat": 4,
       "cycle": [
         {
           "eights": 1,
-          "label": "Run forward"
+          "label": "Breathe in"
         },
         {
           "eights": 1,
-          "label": "Lift the arms, lower them and step back",
-          "cue": "sunrise, sunrise"
+          "label": "Breathe out"
+        }
+      ],
+      "shownSubs": [
+        {
+          "eights": 1,
+          "label": "Breathe in"
+        },
+        {
+          "eights": 1,
+          "label": "Breathe out"
         }
       ]
     }

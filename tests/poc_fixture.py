@@ -43,7 +43,7 @@ CLIPS_PATH = TESTS_DIR / "data" / "clips.json"
 ROUTINE_PATH = TESTS_DIR / "data" / "routine.json"
 
 SOURCE_ID = "teacher-video"
-NOTES_ID = "choregraphie-doc"
+NOTES_ID = "routine-notes"
 
 #: clip id → (block step id, target child id or None = the block step itself)
 CLIP_TARGET = {
@@ -66,8 +66,8 @@ CLIP_TARGET = {
 
 #: alt rows that are optional add-on variants → a NEW optional child
 ADDON_CHILDREN = {
-    "b6b": ("b6-extra", "Extra bounce", "4"),
-    "b7b": ("b7-shake", "« shake it »", "4"),
+    "b6b": ("b6-extra", "Extra bounce", "1"),
+    "b7b": ("b7-shake", "« shake it »", "1"),
 }
 
 #: alt rows that are another camera angle on the same move → role override
@@ -226,8 +226,8 @@ def poc_document() -> StepDocument:
                 duration_s="600",
                 attribution=attribution,
                 rights=(
-                    "Third-party footage of an identifiable person; derived "
-                    "clips were restyled before redistribution."
+                    "Invented rights note: derived clips must credit the "
+                    "author."
                 ),
             ),
             Source(
@@ -241,8 +241,8 @@ def poc_document() -> StepDocument:
         cues=cues,
         questions=[
             OpenQuestion(
-                id="q-b3-soleil",
-                text="Replace with the first sways?",
+                id="q-b9-pause",
+                text="Add a pause before the breathing?",
                 status="settled",
             )
         ],
