@@ -166,20 +166,20 @@ practice page with counts and deep links today, other guides later.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">paces</span><span class="w"> </span><span class="kn">import</span> <span class="n">segment</span><span class="p">,</span> <span class="n">to_document</span><span class="p">,</span> <span class="n">render_html</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="n">seg</span> <span class="o">=</span> <span class="n">segment</span><span class="p">(</span>
-</span><span data-line="4">    <span class="s2">"https://youtu.be/q_TUyxUhoEw"</span><span class="p">,</span>
+</span><span data-line="4">    <span class="s2">"https://youtu.be/VIDEO_ID"</span><span class="p">,</span>
 </span><span data-line="5">    <span class="n">steps</span><span class="o">=</span><span class="p">[</span>
-</span><span data-line="6">        <span class="p">(</span><span class="s2">"Mise en place"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
-</span><span data-line="7">        <span class="p">(</span><span class="s2">"Pas pieds pointe et ronde"</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
-</span><span data-line="8">        <span class="p">(</span><span class="s2">"Soleil avec les bras"</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
-</span><span data-line="9">        <span class="p">(</span><span class="s2">"Déhanchés"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
+</span><span data-line="6">        <span class="p">(</span><span class="s2">"Set up"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span>
+</span><span data-line="7">        <span class="p">(</span><span class="s2">"Toe taps"</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span>
+</span><span data-line="8">        <span class="p">(</span><span class="s2">"Arm circles"</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span>
+</span><span data-line="9">        <span class="p">(</span><span class="s2">"Hip sways"</span><span class="p">,</span> <span class="mi">8</span><span class="p">),</span>
 </span><span data-line="10">    <span class="p">],</span>
-</span><span data-line="11">    <span class="n">grid</span><span class="o">=</span><span class="p">{</span><span class="s2">"unit"</span><span class="p">:</span> <span class="s2">"eight"</span><span class="p">,</span> <span class="s2">"subdivisions"</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"tempoBpm"</span><span class="p">:</span> <span class="s2">"129.2"</span><span class="p">,</span> <span class="s2">"origin"</span><span class="p">:</span> <span class="s2">"51.2"</span><span class="p">},</span>
+</span><span data-line="11">    <span class="n">grid</span><span class="o">=</span><span class="p">{</span><span class="s2">"unit"</span><span class="p">:</span> <span class="s2">"eight"</span><span class="p">,</span> <span class="s2">"subdivisions"</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"tempoBpm"</span><span class="p">:</span> <span class="s2">"120"</span><span class="p">,</span> <span class="s2">"origin"</span><span class="p">:</span> <span class="s2">"10"</span><span class="p">},</span>
 </span><span data-line="12"><span class="p">)</span>
 </span><span data-line="13"><span class="n">doc</span> <span class="o">=</span> <span class="n">to_document</span><span class="p">(</span>
 </span><span data-line="14">    <span class="n">seg</span><span class="p">,</span>
-</span><span data-line="15">    <span class="n">doc_id</span><span class="o">=</span><span class="s2">"que-calor"</span><span class="p">,</span>
-</span><span data-line="16">    <span class="n">title</span><span class="o">=</span><span class="s2">"Chorégraphie Que Calor"</span><span class="p">,</span>
-</span><span data-line="17">    <span class="n">source</span><span class="o">=</span><span class="s2">"https://youtu.be/q_TUyxUhoEw"</span><span class="p">,</span>
+</span><span data-line="15">    <span class="n">doc_id</span><span class="o">=</span><span class="s2">"sunrise-shuffle"</span><span class="p">,</span>
+</span><span data-line="16">    <span class="n">title</span><span class="o">=</span><span class="s2">"Sunrise Shuffle"</span><span class="p">,</span>
+</span><span data-line="17">    <span class="n">source</span><span class="o">=</span><span class="s2">"https://youtu.be/VIDEO_ID"</span><span class="p">,</span>
 </span><span data-line="18"><span class="p">)</span>
 </span><span data-line="19"><span class="nb">open</span><span class="p">(</span><span class="s2">"page.html"</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">render_html</span><span class="p">(</span><span class="n">doc</span><span class="p">))</span>
 </span></pre></div>
@@ -264,13 +264,13 @@ not derivable from the document.</p>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">paces</span><span class="w"> </span><span class="kn">import</span> <span class="n">segment</span><span class="p">,</span> <span class="n">from_store</span><span class="p">,</span> <span class="n">to_store</span>
 </span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">paces.model</span><span class="w"> </span><span class="kn">import</span> <span class="n">dumps_document</span>
 </span><span data-line="4">
-</span><span data-line="5"><span class="n">grid</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"unit"</span><span class="p">:</span> <span class="s2">"eight"</span><span class="p">,</span> <span class="s2">"subdivisions"</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"tempoBpm"</span><span class="p">:</span> <span class="s2">"129.2"</span><span class="p">,</span> <span class="s2">"origin"</span><span class="p">:</span> <span class="s2">"51.2"</span><span class="p">}</span>
+</span><span data-line="5"><span class="n">grid</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"unit"</span><span class="p">:</span> <span class="s2">"eight"</span><span class="p">,</span> <span class="s2">"subdivisions"</span><span class="p">:</span> <span class="mi">8</span><span class="p">,</span> <span class="s2">"tempoBpm"</span><span class="p">:</span> <span class="s2">"120"</span><span class="p">,</span> <span class="s2">"origin"</span><span class="p">:</span> <span class="s2">"10"</span><span class="p">}</span>
 </span><span data-line="6"><span class="n">asset_sha256</span> <span class="o">=</span> <span class="s2">"a"</span> <span class="o">*</span> <span class="mi">64</span>                        <span class="c1"># lacing.hash_file(video) in real use</span>
-</span><span data-line="7"><span class="n">seg</span> <span class="o">=</span> <span class="n">segment</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="p">[(</span><span class="s2">"Mise en place"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Déhanchés"</span><span class="p">,</span> <span class="mi">8</span><span class="p">)],</span> <span class="n">grid</span><span class="o">=</span><span class="n">grid</span><span class="p">)</span>
+</span><span data-line="7"><span class="n">seg</span> <span class="o">=</span> <span class="n">segment</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">steps</span><span class="o">=</span><span class="p">[(</span><span class="s2">"Set up"</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Hip sways"</span><span class="p">,</span> <span class="mi">8</span><span class="p">)],</span> <span class="n">grid</span><span class="o">=</span><span class="n">grid</span><span class="p">)</span>
 </span><span data-line="8">
 </span><span data-line="9"><span class="n">store</span> <span class="o">=</span> <span class="n">MemoryStore</span><span class="p">()</span>                          <span class="c1"># or SqliteStore('project.annot')</span>
-</span><span data-line="10"><span class="n">guide</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">doc_id</span><span class="o">=</span><span class="s2">"que-calor"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Que Calor"</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="s2">"dance"</span><span class="p">,</span>
-</span><span data-line="11">             <span class="n">source</span><span class="o">=</span><span class="s2">"https://youtu.be/q_TUyxUhoEw"</span><span class="p">)</span>
+</span><span data-line="10"><span class="n">guide</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">doc_id</span><span class="o">=</span><span class="s2">"sunrise-shuffle"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Sunrise Shuffle"</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="s2">"dance"</span><span class="p">,</span>
+</span><span data-line="11">             <span class="n">source</span><span class="o">=</span><span class="s2">"https://youtu.be/VIDEO_ID"</span><span class="p">)</span>
 </span><span data-line="12">
 </span><span data-line="13"><span class="n">write</span> <span class="o">=</span> <span class="n">to_store</span><span class="p">(</span><span class="n">seg</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">,</span> <span class="n">asset_id</span><span class="o">=</span><span class="n">asset_sha256</span><span class="p">,</span> <span class="o">**</span><span class="n">guide</span><span class="p">)</span>
 </span><span data-line="14">
@@ -370,9 +370,7 @@ decisions, not measurements. Full table and rationale in
 <section id="status">
 <h2>Status<a class="headerlink" href="#status" title="Link to this heading">#</a></h2>
 <p>Young and moving. The document schema is validated by round-tripping a real
-proof of concept (<a class="reference external" href="https://thorwhalen.com/que_calor_dance/">an interactive dance-practice
-page</a>) through it — see
-<code class="docutils literal notranslate"><span class="pre">tests/test_roundtrip_poc.py</span></code>. Media derivation (auto-cropped looping clips)
+proof of concept through it — see <code class="docutils literal notranslate"><span class="pre">tests/test_roundtrip_poc.py</span></code>. Media derivation (auto-cropped looping clips)
 and the evidence layer have landed; intrinsic segmenters (scene/beat/speech
 detection) are designed (see <code class="docutils literal notranslate"><span class="pre">docs/</span></code>) and arrive next.</p>
 <p class="epythet-aggregates">This documentation as a single file: <a href="paces.md">paces.md</a> (Markdown, for agents).</p>
@@ -381,7 +379,7 @@ detection) are designed (see <code class="docutils literal notranslate"><span cl
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-24 02:24 UTC from <a href="https://github.com/reeleehq/paces/commit/074bf945f9ca5dd7cd68453fddd4042795ca9999">074bf94</a> (main) · paces 0.0.65 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-26 12:29 UTC from <a href="https://github.com/reeleehq/paces/commit/2621e31fbf8f9f917f96d85d86b5212a915ebe3e">2621e31</a> (main) · paces 0.0.66 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -416,7 +414,7 @@ detection) are designed (see <code class="docutils literal notranslate"><span cl
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=152b4b09"></script>
+      <script src="_static/documentation_options.js?v=22d3c163"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

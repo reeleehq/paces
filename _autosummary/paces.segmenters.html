@@ -166,7 +166,7 @@ explicit (coordinates handed over), external derived (computed from the
 surrounding annotations), or mixed — mixed being the normal case. v1 ships the
 two maximally different ones so the seam is shaped by both rather than by one:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">grid-placed</span></code> (external, derived — the que-calor shape): an ordered step
+<li><p><code class="docutils literal notranslate"><span class="pre">grid-placed</span></code> (external, derived — the grid-placed shape): an ordered step
 list with domain durations, placed on the timeline by a metric grid.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">explicit</span></code> (external, explicit — “ask the user”, first-class): boundaries
 or spans supplied directly, named when names were supplied, honestly unnamed
@@ -286,7 +286,7 @@ are normalised step rows (what <a class="reference internal" href="#paces.segmen
 <dt class="sig sig-object py" id="paces.segmenters.place_on_grid">
 <span class="sig-prename descclassname"><span class="pre">paces.segmenters.</span></span><span class="sig-name descname"><span class="pre">place_on_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">steps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/paces/segmenters.html#place_on_grid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#paces.segmenters.place_on_grid" title="Link to this definition">#</a></dt>
 <dd><p>Place an ordered step list on the timeline using a metric grid.</p>
-<p>The que-calor shape: cumulative domain durations from the grid’s origin,
+<p>The grid-placed shape: cumulative domain durations from the grid’s origin,
 <code class="docutils literal notranslate"><span class="pre">span</span> <span class="pre">=</span> <span class="pre">origin</span> <span class="pre">+</span> <span class="pre">cumulative_units</span> <span class="pre">*</span> <span class="pre">seconds_per_unit</span></code>. Children subdivide
 their parent’s span the same way. <code class="docutils literal notranslate"><span class="pre">steps</span></code> takes any form
 <a class="reference internal" href="#paces.segmenters.segment" title="paces.segmenters.segment"><code class="xref py py-func docutils literal notranslate"><span class="pre">segment()</span></code></a> takes (<code class="docutils literal notranslate"><span class="pre">(name,</span> <span class="pre">duration)</span></code> pairs, mappings with
@@ -428,7 +428,7 @@ disagrees, <code class="docutils literal notranslate"><span class="pre">step-cou
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=152b4b09"></script>
+      <script src="../_static/documentation_options.js?v=22d3c163"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

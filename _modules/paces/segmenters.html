@@ -149,7 +149,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="11"><span class="sd">surrounding annotations), or mixed — mixed being the normal case. v1 ships the</span>
 </span><span data-line="12"><span class="sd">two maximally different ones so the seam is shaped by both rather than by one:</span>
 </span><span data-line="13">
-</span><span data-line="14"><span class="sd">- ``grid-placed`` (external, derived — the que-calor shape): an ordered step</span>
+</span><span data-line="14"><span class="sd">- ``grid-placed`` (external, derived — the grid-placed shape): an ordered step</span>
 </span><span data-line="15"><span class="sd">  list with domain durations, placed on the timeline by a metric grid.</span>
 </span><span data-line="16"><span class="sd">- ``explicit`` (external, explicit — "ask the user", first-class): boundaries</span>
 </span><span data-line="17"><span class="sd">  or spans supplied directly, named when names were supplied, honestly unnamed</span>
@@ -783,7 +783,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="625"><span class="k">def</span><span class="w"> </span><span class="nf">place_on_grid</span><span class="p">(</span><span class="n">steps</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">,</span> <span class="n">grid</span><span class="p">:</span> <span class="n">MetricGrid</span> <span class="o">|</span> <span class="n">Mapping</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Segmentation</span><span class="p">:</span>
 </span><span data-line="626"><span class="w">    </span><span class="sd">"""Place an ordered step list on the timeline using a metric grid.</span>
 </span><span data-line="627">
-</span><span data-line="628"><span class="sd">    The que-calor shape: cumulative domain durations from the grid's origin,</span>
+</span><span data-line="628"><span class="sd">    The grid-placed shape: cumulative domain durations from the grid's origin,</span>
 </span><span data-line="629"><span class="sd">    ``span = origin + cumulative_units * seconds_per_unit``. Children subdivide</span>
 </span><span data-line="630"><span class="sd">    their parent's span the same way. ``steps`` takes any form</span>
 </span><span data-line="631"><span class="sd">    :func:`segment` takes (``(name, duration)`` pairs, mappings with</span>
@@ -995,7 +995,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="833">        <span class="n">gives</span><span class="o">=</span><span class="s2">"segmentation"</span><span class="p">,</span>
 </span><span data-line="834">        <span class="n">summary</span><span class="o">=</span><span class="p">(</span>
 </span><span data-line="835">            <span class="s2">"Place an ordered step list with domain durations on the timeline "</span>
-</span><span data-line="836">            <span class="s2">"using a metric grid (tempo + origin). The que-calor path."</span>
+</span><span data-line="836">            <span class="s2">"using a metric grid (tempo + origin)."</span>
 </span><span data-line="837">        <span class="p">),</span>
 </span><span data-line="838">        <span class="n">target</span><span class="o">=</span><span class="s2">"paces.segmenters:_segment_grid_placed"</span><span class="p">,</span>
 </span><span data-line="839">        <span class="n">needs</span><span class="o">=</span><span class="nb">frozenset</span><span class="p">({</span><span class="s2">"steps"</span><span class="p">,</span> <span class="s2">"steps.durations"</span><span class="p">,</span> <span class="s2">"grid"</span><span class="p">}),</span>
@@ -1066,7 +1066,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=152b4b09"></script>
+      <script src="../../_static/documentation_options.js?v=22d3c163"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

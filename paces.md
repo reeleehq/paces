@@ -1,4 +1,4 @@
-> built 2026-12-24 02:24 UTC from 074bf94 (main) · paces 0.0.65. Details: build_info.json
+> built 2026-12-26 12:29 UTC from 2621e31 (main) · paces 0.0.66. Details: build_info.json
 
 # index.html.md
 
@@ -33,20 +33,20 @@ An agent skill ships in the package (`paces/data/skills/paces/`), installable wi
 from paces import segment, to_document, render_html
 
 seg = segment(
-    "https://youtu.be/q_TUyxUhoEw",
+    "https://youtu.be/VIDEO_ID",
     steps=[
-        ("Mise en place", 2),
-        ("Pas pieds pointe et ronde", 6),
-        ("Soleil avec les bras", 4),
-        ("Déhanchés", 8),
+        ("Set up", 2),
+        ("Toe taps", 6),
+        ("Arm circles", 4),
+        ("Hip sways", 8),
     ],
-    grid={"unit": "eight", "subdivisions": 8, "tempoBpm": "129.2", "origin": "51.2"},
+    grid={"unit": "eight", "subdivisions": 8, "tempoBpm": "120", "origin": "10"},
 )
 doc = to_document(
     seg,
-    doc_id="que-calor",
-    title="Chorégraphie Que Calor",
-    source="https://youtu.be/q_TUyxUhoEw",
+    doc_id="sunrise-shuffle",
+    title="Sunrise Shuffle",
+    source="https://youtu.be/VIDEO_ID",
 )
 open("page.html", "w").write(render_html(doc))
 ```
@@ -142,13 +142,13 @@ from lacing import MemoryStore                 # pip install 'paces[lacing]'
 from paces import segment, from_store, to_store
 from paces.model import dumps_document
 
-grid = {"unit": "eight", "subdivisions": 8, "tempoBpm": "129.2", "origin": "51.2"}
+grid = {"unit": "eight", "subdivisions": 8, "tempoBpm": "120", "origin": "10"}
 asset_sha256 = "a" * 64                        # lacing.hash_file(video) in real use
-seg = segment(None, steps=[("Mise en place", 2), ("Déhanchés", 8)], grid=grid)
+seg = segment(None, steps=[("Set up", 2), ("Hip sways", 8)], grid=grid)
 
 store = MemoryStore()                          # or SqliteStore('project.annot')
-guide = dict(doc_id="que-calor", title="Que Calor", domain="dance",
-             source="https://youtu.be/q_TUyxUhoEw")
+guide = dict(doc_id="sunrise-shuffle", title="Sunrise Shuffle", domain="dance",
+             source="https://youtu.be/VIDEO_ID")
 
 write = to_store(seg, store=store, asset_id=asset_sha256, **guide)
 
@@ -210,9 +210,7 @@ decisions, not measurements. Full table and rationale in
 ## Status
 
 Young and moving. The document schema is validated by round-tripping a real
-proof of concept ([an interactive dance-practice
-page](https://thorwhalen.com/que_calor_dance/)) through it — see
-`tests/test_roundtrip_poc.py`. Media derivation (auto-cropped looping clips)
+proof of concept through it — see `tests/test_roundtrip_poc.py`. Media derivation (auto-cropped looping clips)
 and the evidence layer have landed; intrinsic segmenters (scene/beat/speech
 detection) are designed (see `docs/`) and arrive next.
 
@@ -3374,7 +3372,7 @@ explicit (coordinates handed over), external derived (computed from the
 surrounding annotations), or mixed — mixed being the normal case. v1 ships the
 two maximally different ones so the seam is shaped by both rather than by one:
 
-- `grid-placed` (external, derived — the que-calor shape): an ordered step
+- `grid-placed` (external, derived — the grid-placed shape): an ordered step
   list with domain durations, placed on the timeline by a metric grid.
 - `explicit` (external, explicit — “ask the user”, first-class): boundaries
   or spans supplied directly, named when names were supplied, honestly unnamed
@@ -3459,7 +3457,7 @@ are normalised step rows (what [`segment()`](_autosummary/paces.segmenters.html.
 
 Place an ordered step list on the timeline using a metric grid.
 
-The que-calor shape: cumulative domain durations from the grid’s origin,
+The grid-placed shape: cumulative domain durations from the grid’s origin,
 `span = origin + cumulative_units * seconds_per_unit`. Children subdivide
 their parent’s span the same way. `steps` takes any form
 [`segment()`](_autosummary/paces.segmenters.html.md#paces.segmenters.segment) takes (`(name, duration)` pairs, mappings with
@@ -3984,20 +3982,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-24 02:24 UTC** from commit 074bf94 on branch main, for **paces 0.0.65** (from pyproject.toml).
+This documentation was built on **2026-12-26 12:29 UTC** from commit 2621e31 on branch main, for **paces 0.0.66** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.65) is ahead of the latest release on PyPI (0.0.64): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 074bf945f9ca5dd7cd68453fddd4042795ca9999 |
+| Commit              | 2621e31fbf8f9f917f96d85d86b5212a915ebe3e |
 | Branch              | main                                     |
-| Tags at this commit | 0.0.65                                   |
+| Tags at this commit | 0.0.66                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/reeleehq/paces        |
 
@@ -4006,9 +4002,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/paces                                                                |
-| Run          | 51490503762                                                                   |
+| Run          | 51947490617                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 6e963b0dae561ab7edf756dbd378c0295779d029 (in the history of the built commit) |
+| Event commit | 87f405921e0f7048f0efb851acca3b3ce04248be (in the history of the built commit) |
 
 ## Tools
 
@@ -4033,13 +4029,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.64, older than the documented version (0.0.65).
+Latest release: 0.0.66, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/paces && cd paces
-git checkout 074bf945f9ca5dd7cd68453fddd4042795ca9999
+git checkout 2621e31fbf8f9f917f96d85d86b5212a915ebe3e
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
