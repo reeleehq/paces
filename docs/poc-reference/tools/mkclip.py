@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Cut a clip of the dancer from source.mp4, auto-cropped to her, as GIF / MP4 / WebP.
+"""Cut a clip of the subject from source.mp4, auto-cropped to them, as GIF / MP4 / WebP.
 
     mkclip.py --start 96.0 --dur 4.0 --out out/b4.gif [--fps 12] [--width 460]
               [--aspect 0.8] [--pad 0.18] [--fmt gif]

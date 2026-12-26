@@ -48,9 +48,9 @@ yt-dlp --no-update --remote-components ejs:github \
 `ERROR: This video is not available` after "Signature solving failed" — which looks like a
 permissions problem and is not. It needs a JS runtime on PATH (`deno` or `node`).
 
-`--write-info-json` is worth it: `availability` (`unlisted` here), `duration`, `fps`,
-`uploader`, `description` all matter downstream — the "unlisted + copyright" combination
-drove a real decision about how the output could be published.
+`--write-info-json` is worth it: `availability` (public or not), `duration`, `fps`,
+`uploader`, `description` all matter downstream: they bear on whether
+and how the output may be published.
 
 The 720p stream was ample. Do not fetch 1080p+: the analysis downsamples anyway and the
 crops come from a region a few hundred pixels wide.
@@ -143,14 +143,12 @@ lyrics) is a coin flip.
 near-empty segments and invented counting numbers. Gate ASR to the non-music spans found in
 §2 rather than trying to clean it up afterwards.
 
-The breakdown transcript is where step *names* and *cues* come from. Real examples that
-became captions verbatim:
+The breakdown transcript is where step *names* and *cues* come from. Invented examples, of the same kind as the lines
+that became captions:
 
 - `[40.0–45.0] "and now the knee goes in, one, two"` ← a step name
 - `[52.0–57.0] "an arm that rolls in towards you"` ← a step name
 - `[66.0–73.0] "when the song says it is hot"` ← a lyric cue
-
-(Invented lines, of the same kind as the real ones.)
 
 ## 6. Looking at video with an LLM: contact sheets
 

@@ -18,7 +18,7 @@ FR = [
     "une personne qui balaie l'espace avec les deux bras tendus en grand cercle, comme un soleil",
     "une personne qui bouge les hanches, jambes écartées, en tournant la tête",
     "une personne qui fait tourner son avant-bras comme un moulinet à partir du coude",
-    "une personne accroupie en grand plié, les coudes qui rentrent vers l'intérieur",
+    "une personne accroupie en grand plié, les genoux qui rentrent vers l'intérieur",
     "une personne sur place qui lève un bras près de la tête puis l'autre",
     "une personne qui tape dans les mains d'un voisin, bras tendu vers le haut",
     "une personne qui court en avant et lance les deux bras en l'air",

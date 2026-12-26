@@ -20,7 +20,7 @@ def first_frame(clip):
     return cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
 
 
-RT = {"b2": 68.2, "b3": 80.9, "b4a": 103.3, "b4b": 118.4, "b7": 161.6, "b9": 201.8}
+RT = {"clip-a": 60.0, "clip-b": 75.0}  # placeholders: clip id -> start second in the source
 out = {}
 for clip, src_start in RT.items():
     tpl0 = first_frame(clip)

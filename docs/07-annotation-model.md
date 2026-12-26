@@ -19,10 +19,9 @@ All paths below were read under the session scratchpad
 I read every one of them.
 
 > **Editor's note (added after this file was written).** That scratchpad has since been
-> cleaned up. Everything cited here that still matters was copied into **`poc-reference/`**
-> next to this file — see `poc-reference/README.md`. Map: `clips.json`, `crops.json`,
-> the transcript, source metadata, rendered page and
-> `page/_script.js`'s `ROUTINE` (inside it);
+> cleaned up. The span table and the scripts are in **`poc-reference/`**
+> next to this file — see `poc-reference/README.md`. The transcript, source metadata, crops and rendered
+> page are not in this repository. Map: `clips.json` → `poc-reference/artifacts/`;
 > `tools/*.py` → `poc-reference/tools/`. The large binaries (`source.mp4`, `audio16k.wav`,
 > `beats.npy`, `feat.npy`, `media/*`) were not copied; the video is re-downloadable and
 > `02-technical-recipes.md §1` has the exact command.
@@ -38,7 +37,7 @@ I read every one of them.
 | `media/{id}.{mp4,gif,jpg}` | 15 × 3 files | derived artifacts |
 | `tools/*.py` | 14 scripts | the (unrepeatable) pipeline |
 
-### 1.1 `ROUTINE` — the step structure (verified, quoted)
+### 1.1 `ROUTINE` — the step structure (an illustrative row, same shape as the real ones)
 
 ```js
 { n:6, eights:4, title:"Knee down",
@@ -87,10 +86,10 @@ Nine entries. `sum(eights) == 44`, `44*8 == 352` beats — matches the page copy
 ### 1.3 The pain the POC actually hit (design pressure, not speculation)
 
 1. **Two hand-maintained SSOTs.** `ROUTINE` (in JS) and `clips.json` (in JSON) both describe
-   the same nine steps, joined by an integer. `tools/build_page.py` reconciles them at build
+   the same nine steps, joined by an integer. `tools/build_page.py` (not in this repository) reconciles them at build
    time and *rewrites `ROUTINE` with string replacement*. This is the single strongest argument
    for one document.
-2. **Regeneration destroyed edits.** `build_page.py` literally does
+2. **Regeneration destroyed edits.** `build_page.py` (not in this repository) did the equivalent of
    `script.replace('note:"replace with the first sways?"', '')` — human/AI decisions
    ("what the video settles") were applied by patching generated text. There is no lock, no
    provenance, no way to re-run analysis without redoing this by hand.

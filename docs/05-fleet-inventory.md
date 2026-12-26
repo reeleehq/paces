@@ -82,10 +82,7 @@ full because it settles several questions you would otherwise re-litigate:
 > makes the `--delete` on frontends/ correct for it. It is page content, not runtime data —
 > so no `[data]` section and no cmd-push-data.
 >
-> The page carries `<meta name="robots" content="noindex">` and credits the choreographer:
-> the source video is unlisted, so this stays link-only. **The extracts are also stylized
-> (cartoon render + anonymised face, same pipeline as kodokan's) so their image is not
-> redistributed as-is.**"
+> The footage was a third party's; the extracts made from it were anonymised."
 
 Its description string names the routine and says it gives the counts and one video extract per move — nine blocks, 44 × 8 counts.
 

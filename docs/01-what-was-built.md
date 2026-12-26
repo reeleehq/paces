@@ -142,15 +142,15 @@ These are the expensive lessons. Each one is a requirement in disguise.
 ## 5. The shape of the intermediate representation, as it actually was
 
 `clips.json` — 15 entries. This is the POC's whole AST and it is worth reading
-(`poc-reference/artifacts/clips.json`):
+(`poc-reference/artifacts/clips.json`; the row below is invented):
 
 ```json
 {
  "id": "b4a", "block": 4, "kind": "main", "src": "RT",
- "start": 103.3, "dur": 5.2,
- "cap": "Jambes tendues bien écartées, le bassin pulse sur place, bras relâchés — et le regard change à chaque 8 (ici : de côté, face, puis vers le haut).",
- "yt_expl": 305, "yt_run": 96,
- "tab": "hanches + regard", "fig": "tete"
+ "start": 100.0, "dur": 5.0,
+ "cap": "One sentence saying what is visible in this extract.",
+ "yt_expl": 300, "yt_run": 90,
+ "tab": "short label", "fig": "figure-key"
 }
 ```
 

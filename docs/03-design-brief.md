@@ -177,7 +177,7 @@ starting list to argue with rather than a design:
 
 Note `stylizer=` defaults to **identity**: it is heavy, it needs non-commercially-licensed
 weights, and most subgenres will not want a cartoon filter. The POC needed it because the
-subject was an identifiable private person in an unlisted video.
+subject was an identifiable person in third-party footage.
 
 ## 7. Build order ⟨user⟩
 

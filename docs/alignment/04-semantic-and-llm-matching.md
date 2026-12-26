@@ -1,8 +1,8 @@
 # 04 — Semantic matching and LLM-in-the-loop
 
 *What this file is for: the family of methods that match an artifact to a span of media
-through **meaning** rather than through a shared signal — "the step called *coude dehors*"
-against a video of someone dropping a knee inward. It is the most capable family and the
+through **meaning** rather than through a shared signal — "the step called *hip roll*"
+against a video of someone rolling their hips. It is the most capable family and the
 most expensive, and — as measured below — the one most likely to return a confident wrong
 answer. Reader: the agent who will design the alignment package. Sibling of
 `00-existing-in-fleet.md`, whose `Method` Protocol and `Placement` dataclass this file
@@ -76,8 +76,8 @@ The failures below are about pose and action semantics, not about the render.
 
 **The scripts that produced every number in this file** are kept beside it in
 `$PP/pocs/stepped/docs/alignment/04-evidence/`. They are
-throwaway quality — absolute paths hard-coded, no argument parsing — but they run as-is
-under `p12` and they are the evidence:
+throwaway quality — absolute paths hard-coded, no argument parsing — but they run
+under `p12` once their inputs are supplied, and they are the evidence:
 
 | Script | Produces |
 |---|---|
@@ -671,7 +671,7 @@ Upgrade path, if the regex proves brittle: `spaCy` `fr_core_news_sm` (~16 MB) ex
 `Mood=Imp` in `token.morph` **[from docs]** — a real morphological imperative test rather
 than a suffix heuristic. `spaCy` is **not installed**; one new dependency, behind a
 `[text]` extra. Note the French subtlety it *also* solves: instructional French mostly uses
-the **present indicative 2pl** ("vous revenez face"), not the morphological imperative, so
+the **present indicative 2pl** ("vous avancez"), not the morphological imperative, so
 a naive `Mood=Imp` filter would find *less* than the regex above. Test before adopting.
 
 ### 7.2 The LLM one: structured extraction over the transcript

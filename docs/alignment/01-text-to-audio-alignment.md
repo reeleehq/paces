@@ -10,9 +10,10 @@ executed here. **[inferred]** = my judgement; argue with it.
 
 Everything marked [verified] was measured against a 7.2 s French utterance synthesized with
 macOS `say -v Thomas`, transcript
-*"Après vous tournez à droite. Et là c'est coude dehors. Donc là c'est l'hélice vers le haut.
-C'est le poignet qui tourne devant soi."* — shown here with invented sentences of the same shape (the numbers were
-measured on sentences from the prototype's recording). Scratch scripts:
+*"Puis on avance de deux pas. Les hanches tournent lentement. Un petit saut sur place. Les mains
+claquent au-dessus de nos têtes."*. **Every French example sentence in this file is invented.** The numbers
+were measured on other sentences, from the prototype's recording, so read them as the size of an effect, not as
+output for these words. Scratch scripts:
 `/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad/`.
 
 ---
@@ -28,8 +29,8 @@ tools, and the tool for one silently produces garbage on another.
 | **P2** | **Transcript alignment** | Nothing but audio | Text **+** word times | **ASR with word timestamps** | — |
 | **P3** | **Paraphrase alignment** | Text that *describes* what was said | Spans | **Embeddings + order prior** | Forced alignment returns a **confident-looking, meaningless** answer |
 
-**P3 is the common reelee case and the hard one.** A step is written *"main sur le coude"*;
-the teacher says *"et là c'est coude dehors"*. Those share one content word. §3 is the long
+**P3 is the common reelee case and the hard one.** A step is written *"faire rouler le bassin"*;
+the teacher says *"les hanches tournent lentement"*. Those share no content word. §3 is the long
 section because P3 is where the value is.
 
 **The decisive measurement [verified].** I forced-aligned five different texts against the
@@ -39,8 +40,8 @@ confidences reveal that the text is wrong:
 | Text supplied to the aligner | mean word conf | median | **frac(conf < 0.5)** |
 |---|---|---|---|
 | Exact ground truth | 0.823 | 0.873 | **0.07** |
-| Ground truth + 2 ASR-style errors (`coude`→`coudes`) | 0.815 | 0.873 | **0.07** |
-| **Paraphrase** (`"main sur le coude. l'hélice avec le poignet…"`) | 0.463 | 0.463 | **0.65** |
+| Ground truth + 2 ASR-style errors (`saut`→`seau`) | 0.815 | 0.873 | **0.07** |
+| **Paraphrase** (`"faire rouler le bassin. bondir sans avancer…"`) | 0.463 | 0.463 | **0.65** |
 | Entirely unrelated French sentence | 0.450 | 0.472 | **0.67** |
 | Wrong language (English) | 0.378 | 0.332 | **0.69** |
 
@@ -76,7 +77,7 @@ from attention*, not a measurement. That is why they drift, and why WhisperX exi
 
 ### 1.2 Measured agreement [verified]
 
-All three transcribed the French correctly (modulo `coude`→`coudes` on faster-whisper `small`).
+All three transcribed the French correctly (modulo one one-letter slip on faster-whisper `small`).
 I compared their word **start** times against the CTC forced alignment (§2), treating the
 latter as reference, over 18 shared words:
 
@@ -118,7 +119,7 @@ roughly 4× there.** Budget for it.
   numbers. **Gate ASR to speech spans (§4) rather than cleaning up afterwards.** This is the
   single most important operational rule in this file.
 - **Apostrophe subword splitting [verified].** Whisper tokenizes French elisions as separate
-  word units: `c'est` comes back as `' c'` + `"'est"`, `le poignet` as `' l'` + `"'après"` +
+  word units: `c'est` comes back as `' c'` + `"'est"`, `l'après-midi` as `' l'` + `"'après"` +
   `'-midi'`. Any code that assumes `word` is a whitespace token is wrong for French. Re-join
   on a leading apostrophe before matching.
 - **`condition_on_previous_text=True` (the default) propagates a hallucination forward.**
@@ -139,7 +140,7 @@ r = mlx_whisper.transcribe(
     word_timestamps=True,
     verbose=False,
 )
-# r["segments"][i]["words"] -> [{"word": " coude", "start": 2.24, "end": 2.54,
+# r["segments"][i]["words"] -> [{"word": " hanches", "start": 2.24, "end": 2.54,
 #                               "probability": 0.87}, ...]
 ```
 
@@ -225,7 +226,7 @@ official companion). An NFKD accent-strip is a workable stand-in for French spec
 [verified — I used one and got a correct alignment], but it is not a general romanizer.
 
 **A silent corruption in the `MMS_FA` path** [verified]: `-` is the *blank* token at index 0,
-and it is also an ordinary hyphen in text. `tokenizer(["le poignet"])` happily returns
+and it is also an ordinary hyphen in text. `tokenizer(["après-midi"])` happily returns
 `[12, 25, 1, 21, 1, 4, 7, **0**, 17, 9, 1, 8]` — a blank embedded mid-word. No error, wrong
 alignment. **Strip or split on hyphens before tokenizing.**
 
@@ -284,8 +285,8 @@ def align_words(wav_path, text):
     return out
 ```
 
-Real output on the test clip [verified]: `('coude', 2.30, 2.52, 0.78)`,
-`('intérieur', 4.42, 4.88, 0.99)`, `('mouline', 6.35, 6.65, 0.92)`. **20 ms resolution**,
+Output shape: `('hanches', 2.30, 2.52, 0.78)`,
+`('lentement', 4.42, 4.88, 0.99)`, `('saut', 6.35, 6.65, 0.92)`. **20 ms resolution**,
 0.33 s of compute for 7.2 s of audio.
 
 ### 2.4 Limits and the other options
@@ -337,10 +338,10 @@ surface overlap. Measured on four real artifact/transcript pairs [verified]:
 
 | Artifact → transcript line | `ratio` | `token_set` | `partial_token_set` |
 |---|---|---|---|
-| `main sur le coude` → `et là c'est coudes dehors` | 43 | 33 | 54 |
-| `l'hélice avec le poignet` → `c'est le poignet qui tourne` | 51 | 65 | **100** |
-| `les bras en l'air` → `les deux bras bien haut` | 65 | 65 | **100** |
-| `retour face public` → `ensuite vous revenez face` | 47 | 56 | **100** |
+| `faire rouler le bassin` → `les hanches tournent lentement` | 43 | 33 | 54 |
+| `des pas vers l'avant` → `puis on avance de deux pas` | 51 | 65 | **100** |
+| `frapper en hauteur` → `les mains claquent au-dessus` | 65 | 65 | **100** |
+| `bondir sans avancer` → `un petit saut sur place` | 47 | 56 | **100** |
 
 **The paraphrase rows score no higher than the noise rows.** And note `partial_token_set_ratio`
 saturating at 100 on three unrelated pairs — it is nearly useless as a discriminator here
@@ -348,8 +349,8 @@ because it rewards any shared token.
 
 **Where `rapidfuzz` genuinely earns its place** [inferred, but well-founded]:
 
-- **ASR-error tolerance on a near-quote.** `coude`/`coudes` is a 1-edit difference the
-  embedding also survives, but on proper nouns and jargon (`"kizomba"`, `"le poignet"`)
+- **ASR-error tolerance on a near-quote.** A singular against a plural is a 1-edit difference the
+  embedding also survives, but on proper nouns and jargon (`"kizomba"`, `"après-midi"`)
   edit distance beats embeddings, which have no vocabulary for them.
 - **As a cheap prefilter.** 1.4 µs/pair means a 10 000 × 500 matrix costs ~7 s. Use it to cut
   candidates before paying for embeddings only if you are at that scale — **at reelee scale
@@ -375,7 +376,7 @@ installed**.
   real trap — a naive `if sim > 0.7: accept` accepts everything.
 
 **The already-cached MiniLM (384d) is the tempting default and it is the wrong one.** It got
-4/5, missing `"retour face public"` → `"Ensuite vous revenez face."` by 0.56 vs 0.52 — a
+4/5, missing `"bondir sans avancer"` → `"Un petit saut sur place."` by 0.56 vs 0.52 — a
 40 ms-of-thought margin in the wrong direction. It is ~4× smaller and ~3× faster; **[inferred]**
 offer it as `model="fast"` but do not default to it.
 
@@ -428,7 +429,7 @@ def monotonic_assign(S, *, strict=True):
 
 **How much does it buy?** [verified] A synthetic sweep — N ordered artifacts among M=60
 candidates, true cell boosted by `margin`, plus two plausible decoys per artifact (the
-repeated-vocabulary hazard: the teacher says *"coude"* five times), Gaussian noise on every
+repeated-vocabulary hazard: the teacher says *"pas"* five times), Gaussian noise on every
 cell, 400 trials per row:
 
 | noise | argmax acc | **DP acc** | gain | argmax was monotonic |
