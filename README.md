@@ -29,7 +29,7 @@ An agent skill ships in the package (`paces/data/skills/paces/`), installable wi
 from paces import segment, to_document, render_html
 
 seg = segment(
-    "https://example.com/routine.mp4",
+    "https://youtu.be/VIDEO_ID",
     steps=[
         ("Set up", 2),
         ("Toe taps", 6),
@@ -42,7 +42,7 @@ doc = to_document(
     seg,
     doc_id="sunrise-shuffle",
     title="Sunrise Shuffle",
-    source="https://example.com/routine.mp4",
+    source="https://youtu.be/VIDEO_ID",
 )
 open("page.html", "w").write(render_html(doc))
 ```
@@ -144,7 +144,7 @@ seg = segment(None, steps=[("Set up", 2), ("Hip sways", 8)], grid=grid)
 
 store = MemoryStore()                          # or SqliteStore('project.annot')
 guide = dict(doc_id="sunrise-shuffle", title="Sunrise Shuffle", domain="dance",
-             source="https://example.com/routine.mp4")
+             source="https://youtu.be/VIDEO_ID")
 
 write = to_store(seg, store=store, asset_id=asset_sha256, **guide)
 
