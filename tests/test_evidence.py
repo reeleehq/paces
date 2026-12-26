@@ -95,9 +95,9 @@ def a_segmentation(steps=STEPS):
 
 
 def a_write(store=None, *, seg=None, **kwargs):
-    kwargs.setdefault("doc_id", "que-calor")
-    kwargs.setdefault("title", "Que Calor")
-    kwargs.setdefault("source", "https://youtu.be/q_TUyxUhoEw")
+    kwargs.setdefault("doc_id", "sunrise-shuffle")
+    kwargs.setdefault("title", "Sunrise Shuffle")
+    kwargs.setdefault("source", "https://youtu.be/VIDEO_ID")
     kwargs.setdefault("domain", "dance")
     return to_store(
         seg or a_segmentation(),
@@ -142,7 +142,7 @@ def test_roundtrip_with_every_tier_present():
         store,
         cues=[
             Cue(
-                id="calor",
+                id="chorus",
                 kind="lyric",
                 text="se hace difícil respirar",
                 label="Chorus",
@@ -167,9 +167,9 @@ def test_the_projection_only_gains_its_evidence_backreferences():
     write = a_write(seg=seg)
     plain = to_document(
         seg,
-        doc_id="que-calor",
-        title="Que Calor",
-        source="https://youtu.be/q_TUyxUhoEw",
+        doc_id="sunrise-shuffle",
+        title="Sunrise Shuffle",
+        source="https://youtu.be/VIDEO_ID",
         domain="dance",
     )
     assert [s.name for s in write.document.steps] == [s.name for s in plain.steps]
@@ -340,7 +340,7 @@ def test_tiers_land_as_the_table_says():
         store,
         cues=[
             Cue(
-                id="calor",
+                id="chorus",
                 kind="lyric",
                 text="se hace difícil respirar",
                 anchor={"step": "dehanches"},
@@ -586,7 +586,7 @@ def test_a_step_with_no_spans_is_one_row_not_zero():
 def test_cues_and_recipes_come_back_out():
     store = MemoryStore()
     cue = Cue(
-        id="calor",
+        id="chorus",
         kind="lyric",
         text="se hace difícil respirar",
         anchor={"step": "dehanches", "offset": {"value": "2", "unit": "eight"}},
@@ -661,10 +661,10 @@ def test_the_readme_example_actually_works():
 
     store = MemoryStore()
     guide = dict(
-        doc_id="que-calor",
-        title="Que Calor",
+        doc_id="sunrise-shuffle",
+        title="Sunrise Shuffle",
         domain="dance",
-        source="https://youtu.be/q_TUyxUhoEw",
+        source="https://youtu.be/VIDEO_ID",
     )
     write = to_store(seg, store=store, asset_id=asset_sha256, **guide)
 

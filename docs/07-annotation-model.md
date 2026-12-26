@@ -21,7 +21,7 @@ I read every one of them.
 > **Editor's note (added after this file was written).** That scratchpad has since been
 > cleaned up. The span table and the scripts are in **`poc-reference/`**
 > next to this file — see `poc-reference/README.md`. The transcript, source metadata, crops and rendered
-> page are not in this repository. Map: `clips.json` → `poc-reference/artifacts/`;
+> page are not in this repository. Map: `clips.json` → `tests/data/` (now invented data);
 > `tools/*.py` → `poc-reference/tools/`. The large binaries (`source.mp4`, `audio16k.wav`,
 > `beats.npy`, `feat.npy`, `media/*`) were not copied; they are not reproducible from this repository alone.
 

@@ -27,7 +27,7 @@ from poc_fixture import CLIPS_PATH, dec, poc_document
 
 #: Documented ground truth from the POC session (docs/01-what-was-built.md):
 #: block 4's four 8-count boundaries, independently re-derived in-session.
-BLOCK4_EIGHT_BOUNDARIES = (95.8, 99.5, 103.3, 107.0)
+BLOCK4_EIGHT_BOUNDARIES = (58.0, 62.0, 66.0, 70.0)
 GRID_TOLERANCE_S = 0.15
 #: yt_run deep links were hand-picked near block starts, not measured on them.
 DEEP_LINK_TOLERANCE_S = 3.5
@@ -71,7 +71,7 @@ def test_wire_is_camel_case_and_readable(doc):
     text = dumps_document(doc)
     assert '"schemaVersion"' in text
     assert '"tempoBpm"' in text
-    assert "Céline" in text  # ensure_ascii=False: accents readable in a diff
+    assert "Zoé" in text  # ensure_ascii=False: accents readable in a diff
     assert text.endswith("\n")
 
 
@@ -93,10 +93,10 @@ def test_every_block_has_both_passes(doc):
 def test_alt_clips_kept_their_three_different_meanings(doc):
     by_id = {step.id: step for step in _walk(doc.steps)}
     # b5b: a sub-step
-    assert by_id["b5-2"].name == "De l'autre côté"
+    assert by_id["b5-2"].name == "Mirror side"
     assert any(span.excerpt for span in by_id["b5-2"].spans)
     # b6b: an optional add-on variant
-    assert by_id["b6-chaleur"].optional
+    assert by_id["b6-extra"].optional
     # b9b: a close-up on the same move, not a new step
     assert "b9-closeup" not in by_id
     assert any(span.role == "closeup" for span in by_id["b9"].spans)
@@ -138,12 +138,12 @@ def test_every_clip_value_survives(doc, clips):
 def test_routine_values_survive(doc):
     text = dumps_document(doc)
     for fragment in (
-        "Mise en place",
-        "Pas pointe et ronde — « marche, pose, marche, ramène »",
-        "Déhanchés en bougeant les bras et les mains (étoiles)",
-        "se hace difícil respirar",
-        "qué calor",
-        "À remplacer par les 1ers déhanchés ?",
+        "Set up",
+        "Tap and turn — « step, hold, step, close »",
+        "Sway while drawing stars with the hands",
+        "here comes the chorus",
+        "sunrise, sunrise",
+        "Replace with the first sways?",
     ):
         assert fragment in text
 
@@ -154,7 +154,7 @@ def test_grid_reproduces_the_pocs_measured_boundaries(doc):
     resolved = resolve(doc)
     assert resolved["unit"] == "eight"
     spu = resolved["seconds_per_unit"]
-    assert spu == pytest.approx(3.715, abs=0.001)
+    assert spu == pytest.approx(4.0, abs=0.001)
 
     block4 = next(row for row in resolved["steps"] if row["id"] == "b4")
     for k, expected in enumerate(BLOCK4_EIGHT_BOUNDARIES):
@@ -178,5 +178,5 @@ def test_grid_agrees_with_the_deep_links(doc, clips):
 
 def test_rights_and_attribution_are_content(doc):
     source = doc.sources[0]
-    assert source.attribution and "Céline Pradeu" in source.attribution
+    assert source.attribution and "Zoé Exemple" in source.attribution
     assert source.rights  # the restyling obligation travels with the document

@@ -20,7 +20,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VIDEO_URL = "https://youtu.be/q_TUyxUhoEw"
+VIDEO_URL = "https://youtu.be/VIDEO_ID"
 STEPS = [
     ["Mise en place", 2],
     ["Pas pieds pointe et ronde", 6],
@@ -67,9 +67,9 @@ def test_the_one_command_path(tmp_path):
         "to-document",
         "seg.json",
         "--doc-id",
-        "que-calor",
+        "sunrise-shuffle",
         "--title",
-        "Chorégraphie Que Calor",
+        "Sunrise Shuffle",
         "--source",
         VIDEO_URL,
         "--domain",

@@ -120,7 +120,7 @@ one removes work you might otherwise plan for.
    `alignment/07-segmenter-strategies.md` **with its correction preamble**, then decide which
    two segmenters v1 ships.
 4. Write the AST schema and validate it by **re-expressing the POC's `clips.json` in it**
-   (`poc-reference/artifacts/clips.json`). If the dance case does not round-trip, the schema is
+   (`tests/data/clips.json`). If the dance case does not round-trip, the schema is
    wrong. That is a cheap, real test available on day one.
 5. Only then pick seams and build (`03-design-brief.md §6`, `06-surfaces-and-conventions.md`).
 

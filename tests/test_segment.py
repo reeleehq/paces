@@ -125,9 +125,9 @@ def test_to_document_carries_units_grid_and_decimal_strings():
     seg = segment("video.mp4", steps=ROUTINE_STEPS, grid=GRID)
     doc = to_document(
         seg,
-        doc_id="que-calor",
-        title="Que Calor",
-        source="https://youtu.be/q_TUyxUhoEw",
+        doc_id="sunrise-shuffle",
+        title="Sunrise Shuffle",
+        source="https://youtu.be/VIDEO_ID",
     )
     assert doc.metric is not None and doc.metric.tempo_bpm == "129.2"
     assert doc.steps[0].duration.model_dump() == {"value": "2", "unit": "eight"}
@@ -135,7 +135,7 @@ def test_to_document_carries_units_grid_and_decimal_strings():
     assert span.start == "51.2"
     if "." in span.end:
         assert len(span.end.split(".")[1]) <= 3  # clean decimals, no float drift
-    assert doc.sources[0].uri == "https://youtu.be/q_TUyxUhoEw"
+    assert doc.sources[0].uri == "https://youtu.be/VIDEO_ID"
     # provenance: which segmenter said so
     assert doc.steps[0].origin.generated_by == "segmenter:grid-placed"
 

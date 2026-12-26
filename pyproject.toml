@@ -214,8 +214,6 @@ include = [
     "tests",
     "README.md",
     "LICENSE",
-    # the POC span table the round-trip test validates the schema against
-    "docs/poc-reference/artifacts/clips.json",
 ]
 
 [tool.ruff]
