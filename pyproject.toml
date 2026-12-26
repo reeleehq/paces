@@ -125,7 +125,7 @@ pdf = [
 # voice cost nothing. Audio is made at render time, only when voice is asked
 # for; kept out of the core install and out of dev (the tests inject a writer).
 voice = [
-    "voxy>=0.0.83",
+    "voxy>=0.0.105",
 ]
 dev = [
     "pytest>=7.0",
