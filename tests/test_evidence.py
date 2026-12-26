@@ -55,16 +55,16 @@ from paces.projection import to_document  # noqa: E402
 ASSET = "a" * 64  # a bare 64-hex asset id, so lineage edges are representable
 GRID = {"unit": "eight", "subdivisions": 8, "tempoBpm": "129.2", "origin": "51.2"}
 STEPS = [
-    {"name": "Mise en place", "duration": 2},
+    {"name": "Révérence d'ouverture", "duration": 2},
     {
         "name": "Déhanchés",
         "duration": 8,
         "children": [
-            {"name": "sur place", "duration": 4},
-            {"name": "en avançant", "duration": 4},
+            {"name": "à gauche", "duration": 4},
+            {"name": "à droite", "duration": 4},
         ],
     },
-    {"name": "Soleil avec les bras", "duration": 4},
+    {"name": "Claquements de doigts", "duration": 4},
 ]
 
 # The speech/music split's own shape: measure_grid puts exactly these triples
@@ -219,7 +219,7 @@ def test_a_step_that_no_longer_exists_is_pruned_not_resurrected():
     store = MemoryStore()
     a_write(store)
     shorter = a_write(store, seg=a_segmentation(STEPS[:2]))
-    assert shorter.removed == 1  # "Soleil avec les bras" is gone
+    assert shorter.removed == 1  # "Claquements de doigts" is gone
     back = from_store(store, asset_id=ASSET)
     assert [step.id for step in back.steps] == [
         step.id for step in shorter.document.steps
@@ -657,7 +657,9 @@ def test_the_readme_example_actually_works():
     cannot drift apart silently.
     """
     asset_sha256 = ASSET
-    seg = segment(None, steps=[("Mise en place", 2), ("Déhanchés", 8)], grid=GRID)
+    seg = segment(
+        None, steps=[("Révérence d'ouverture", 2), ("Déhanchés", 8)], grid=GRID
+    )
 
     store = MemoryStore()
     guide = dict(

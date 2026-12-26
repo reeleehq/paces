@@ -17,17 +17,17 @@ from paces.segmenters import (
 )
 
 GRID = {"unit": "eight", "subdivisions": 8, "tempoBpm": "129.2", "origin": "51.2"}
-#: The POC routine as (name, eights) pairs — kickoff's "common real case".
+#: An invented routine as (name, eights) pairs — kickoff's "common real case".
 ROUTINE_STEPS = [
-    ("Mise en place", 2),
-    ("Pas pieds pointe et ronde", 6),
-    ("Soleil avec les bras", 4),
+    ("Révérence d'ouverture", 2),
+    ("Pas chassés en diagonale", 4),
+    ("Roulement d'épaules", 6),
     ("Déhanchés", 8),
-    ("Moulinets de bras", 4),
-    ("Genou vers le bas", 4),
-    ("Pas pieds pointe, bras alternés", 4),
-    ("Taper dans les mains du voisin", 4),
-    ("Avancer / reculer sur le refrain", 8),
+    ("Claquements de doigts", 2),
+    ("Demi-tour sautillé", 6),
+    ("Balancier à cloche-pied", 4),
+    ("Carré des talons", 8),
+    ("Pose finale en équilibre", 4),
 ]
 
 
@@ -37,7 +37,7 @@ def test_grid_placed_selected_and_placed():
     assert seg.unit == "eight"
     assert len(seg.steps) == 9
     assert seg.boundaries[0] == pytest.approx(51.2)
-    # block 4 starts 12 eights in: 51.2 + 12 * 3.715 ≈ 95.78 (POC: 95.8)
+    # block 4 starts 12 eights in: 51.2 + 12 * 3.715 ≈ 95.78
     block4 = seg.steps[3]
     assert block4.spans[0][0] == pytest.approx(95.78, abs=0.05)
     assert block4.name == "Déhanchés"
@@ -47,7 +47,11 @@ def test_grid_placed_selected_and_placed():
 
 def test_grid_placed_places_children_within_the_parent():
     steps = [
-        {"name": "Déhanchés", "duration": 8, "children": [("tête", 4), ("étoiles", 4)]},
+        {
+            "name": "Déhanchés",
+            "duration": 8,
+            "children": [("épaule gauche", 4), ("épaule droite", 4)],
+        },
     ]
     seg = segment("video.mp4", steps=steps, grid=GRID)
     parent = seg.steps[0]

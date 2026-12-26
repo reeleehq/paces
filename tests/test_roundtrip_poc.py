@@ -149,7 +149,7 @@ def test_routine_values_survive(doc):
         assert fragment in text
 
 
-def test_grid_reproduces_the_pocs_measured_boundaries(doc):
+def test_grid_reproduces_the_hand_computed_boundaries(doc):
     """The resolved grid lands on block 4's first four eights."""
     resolved = resolve(doc)
     assert resolved["unit"] == "eight"
@@ -164,8 +164,8 @@ def test_grid_reproduces_the_pocs_measured_boundaries(doc):
 
 
 def test_grid_agrees_with_the_deep_links(doc, clips):
-    """Every block's computed start lands near its hand-picked run-through
-    deep link — the grid and the human agree about where the blocks are."""
+    """Every block's computed start lands near its run-through deep
+    link — the grid and the links agree about where the blocks are."""
     resolved = resolve(doc)
     yt_run_of_block = {
         f"b{clip['block']}": clip["yt_run"] for clip in clips if clip["kind"] == "main"

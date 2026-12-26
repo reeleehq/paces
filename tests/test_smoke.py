@@ -22,15 +22,15 @@ from pathlib import Path
 
 VIDEO_URL = "https://youtu.be/VIDEO_ID"
 STEPS = [
-    ["Mise en place", 2],
-    ["Pas pieds pointe et ronde", 6],
-    ["Soleil avec les bras", 4],
+    ["Révérence d'ouverture", 2],
+    ["Pas chassés en diagonale", 4],
+    ["Roulement d'épaules", 6],
     ["Déhanchés", 8],
-    ["Moulinets de bras", 4],
-    ["Genou vers le bas", 4],
-    ["Pas pieds pointe, bras alternés", 4],
-    ["Taper dans les mains du voisin", 4],
-    ["Avancer / reculer sur le refrain", 8],
+    ["Claquements de doigts", 2],
+    ["Demi-tour sautillé", 6],
+    ["Balancier à cloche-pied", 4],
+    ["Carré des talons", 8],
+    ["Pose finale en équilibre", 4],
 ]
 GRID = {"unit": "eight", "subdivisions": 8, "tempoBpm": "129.2", "origin": "51.2"}
 
