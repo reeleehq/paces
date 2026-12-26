@@ -69,11 +69,11 @@
       "subs": [
         {
           "eights": 3,
-          "label": "March while looking around"
+          "label": "March lifting the knees"
         },
         {
           "eights": 3,
-          "label": "March while opening the hands"
+          "label": "March swinging both arms"
         }
       ]
     },
@@ -128,7 +128,7 @@
           "label": "Lift both heels and hold"
         }
       ],
-      "cue": "respirez à fond"
+      "cue": "plus haut, là-bas"
     },
     {
       "n": 8,
@@ -163,7 +163,8 @@
         },
         {
           "eights": 1,
-          "label": "Breathe out"
+          "label": "Breathe out",
+          "cue": "soufflez à côté"
         }
       ],
       "shownSubs": [
@@ -173,7 +174,8 @@
         },
         {
           "eights": 1,
-          "label": "Breathe out"
+          "label": "Breathe out",
+          "cue": "soufflez à côté"
         }
       ]
     }

@@ -14,7 +14,7 @@ macOS `say -v Thomas`, transcript
 claquent au-dessus de nos têtes."*. **Every French example sentence in this file is invented.** The numbers
 were measured on other sentences (the utterance was synthesized from lines of the prototype's recording), so read
 them as the size of an effect, not as output for these words. Scratch scripts:
-`/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad/`.
+`<working-folder>/`.
 
 ---
 

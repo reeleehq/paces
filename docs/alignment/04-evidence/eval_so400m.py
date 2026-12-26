@@ -2,7 +2,7 @@ import glob, time, numpy as np, torch, cv2
 from PIL import Image
 from transformers import AutoModel, AutoProcessor
 
-SP = "/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad"
+SP = "<working-folder>"
 MED = "$PP/tt/tw_platform/apps/<app>/frontend/media"
 exec(open(f"{SP}/eval_vlm.py").read().split("FRAMES = sorted")[0])
 mid = "google/siglip2-so400m-patch14-384"

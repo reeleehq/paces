@@ -168,7 +168,7 @@ kept out of the semantic model.
 | thing | path |
 |---|---|
 | Reference code | `poc-reference/tools/` (see its README) |
-| The AST as it was | `tests/data/clips.json` |
+| The shape of the AST (invented rows) | `tests/data/clips.json` |
 | ASR output, rendered page, image generators | not part of this repository |
 | The deployed app | a static app in the deploy repository |
 | The full session transcript | see `10-session-archaeology.md` |

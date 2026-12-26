@@ -25,7 +25,7 @@ from paces.model import (
 )
 from poc_fixture import CLIPS_PATH, dec, poc_document
 
-#: Block 4's four 8-count boundaries, by hand: origin 7.4 s plus 10 eights of
+#: Block 4's first four 8-count boundaries, by hand: origin 7.4 s plus 10 eights of
 #: 480/117.3 = 4.092 s each, then one more eight at a time.
 BLOCK4_EIGHT_BOUNDARIES = (48.32, 52.41, 56.50, 60.60)
 GRID_TOLERANCE_S = 0.15
@@ -140,16 +140,17 @@ def test_routine_values_survive(doc):
     for fragment in (
         "Sit tall",
         "Roll back, then down — « slow, round, soft, rest »",
-        "March while opening the hands",
+        "March swinging both arms",
         "¡más despacio!",
-        "respirez à fond",
+        "plus haut, là-bas",
+        "soufflez à côté",
         "Add a pause before the breathing?",
     ):
         assert fragment in text
 
 
 def test_grid_reproduces_the_pocs_measured_boundaries(doc):
-    """The resolved grid lands on block 4's four eights."""
+    """The resolved grid lands on block 4's first four eights."""
     resolved = resolve(doc)
     assert resolved["unit"] == "eight"
     spu = resolved["seconds_per_unit"]
@@ -178,4 +179,4 @@ def test_grid_agrees_with_the_deep_links(doc, clips):
 def test_rights_and_attribution_are_content(doc):
     source = doc.sources[0]
     assert source.attribution and "Zoé Exemple" in source.attribution
-    assert source.rights  # the restyling obligation travels with the document
+    assert source.rights  # the rights note travels with the document
