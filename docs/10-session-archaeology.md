@@ -105,11 +105,7 @@ either automate or elicit.
 | The judo stylization pipeline this borrowed from | `~/Dropbox/py/proj/t/kodokan/examples/generate_stylized_clips.py` |
 | Its face-privacy rationale (read this before changing anonymisation) | `~/Dropbox/py/proj/t/kodokan/misc/docs/adr-video-face-privacy.md` |
 | Its regeneration procedure | `~/Dropbox/py/proj/t/kodokan/misc/docs/regenerate-data.md` |
-| The deployed page | `~/Dropbox/py/proj/tt/tw_platform/apps/que_calor_dance/` |
-| The deploy PRs, with reasoning in the bodies | `thorwhalen/tw_platform` #128, #129, #130, #131 |
-
-Those four PR descriptions are a compact narrative of the POC's evolution and are worth
-reading in order (`gh pr view 128 --repo thorwhalen/tw_platform`).
+| The deployed page | a static app in the deploy repository |
 
 ## What is gone
 
@@ -118,6 +114,4 @@ The working directory was a session scratchpad and has been cleaned up. Lost: `s
 feature arrays. All regenerable; `02-technical-recipes.md §1` has the download command,
 including the flag without which yt-dlp fails on current YouTube.
 
-The source video is **unlisted** and **copyright Céline Pradeu**. It was used to build a
-personal aide-mémoire, and the published extracts are stylized and face-anonymised for that
-reason. If this library ships as a product, that constraint is a design input, not a footnote.
+The footage was a third party's. The extracts made from it were anonymised. If this library ships as a product, that constraint is a design input, not a footnote.

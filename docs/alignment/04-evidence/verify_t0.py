@@ -1,7 +1,7 @@
 import cv2, numpy as np, glob
 
 SP = "/private/tmp/claude-501/-Users-thorwhalen-Downloads/0f75703c-6761-4aa0-b796-aafe02c94155/scratchpad"
-MED = "$PP/tt/tw_platform/apps/que_calor_dance/frontend/media"
+MED = "$PP/tt/tw_platform/apps/<app>/frontend/media"
 frames = [
     cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2GRAY)
     for p in sorted(glob.glob(f"{SP}/frames/*.jpg"))
@@ -15,7 +15,7 @@ def ff(c):
     return cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
 
 
-RT = {"b2": 68.2, "b3": 80.9, "b4a": 103.3, "b4b": 118.4, "b7": 161.6, "b9": 201.8}
+RT = {"clip-a": 60.0, "clip-b": 75.0}  # placeholders: clip id -> start second in the source
 for T0 in (50.9, 51.2, 59.4, 59.8):
     tot = 0
     row = []

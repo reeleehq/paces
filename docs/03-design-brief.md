@@ -101,12 +101,12 @@ a convenience.
 
 The user's prompt carried two things no analysis would have produced:
 
-1. **The macro-structure.** *"first the person on the video talks, then she goes through the
-   whole phases, while music is playing, then she breaks them down and explains."* That one
+1. **The macro-structure.** *"first the person on the video talks, then they go through the
+   whole phases, while music is playing, then they break them down and explain."* That one
    sentence is what made the segmentation tractable — it told the analyser there were two
    passes over the same material and which was which.
 2. **A warning about the inputs' disagreement.** *"it may not be exactly as described in the
-   phases — I think she changed a few things: The artifact shows less/more-simple stuff, but
+   phases — I think they changed a few things: The artifact shows less/more-simple stuff, but
    should be more or less the same, same order."*
 
 Consequences for the design:
@@ -114,7 +114,7 @@ Consequences for the design:
 - The prompt must be **persisted with the project** and replayable, not consumed once at the
   CLI. It is part of the source, like a compiler flag file.
 - It is where **subgenre-specific hints** naturally live before there is UI for them
-  ("count in 8s", "she demonstrates each move twice", "ignore the first 40 seconds").
+  ("count in 8s", "they demonstrate each move twice", "ignore the first 40 seconds").
 - A design that treats the prompt as optional flavouring will produce a library that only
   works on content whose structure the analyser already happens to guess.
 
@@ -125,7 +125,7 @@ segmented a video cold. Two things followed:
 
 - The doc was **wrong in measurable ways** — its tempo was 100 bpm against an actual 129 — and
   the analysis corrected it.
-- The doc carried **explicit open questions** ("soleil des bras, ou les premiers déhanchés ?")
+- The doc carried **explicit open questions** ("circles first, or the sways?")
   and the analysis *answered three of them*.
 
 So the design should treat notes as **a prior over the step list, with confidence**, and the
@@ -177,7 +177,7 @@ starting list to argue with rather than a design:
 
 Note `stylizer=` defaults to **identity**: it is heavy, it needs non-commercially-licensed
 weights, and most subgenres will not want a cartoon filter. The POC needed it because the
-subject was an identifiable private person in an unlisted video.
+subject was an identifiable person in third-party footage.
 
 ## 7. Build order ⟨user⟩
 

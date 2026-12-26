@@ -5,7 +5,7 @@
 | # | Seam | v1 default | Replacement you can point at |
 |---|---|---|---|
 | 1 | `segmenter=` on `segment()` | auto-select from present facts (`grid-placed` / `explicit`) | the strategies catalogued in `docs/alignment/07` (novelty-k, align-to-steps); `kodokan.segment`; `mixing.audio.find_segments` |
-| 2 | `renderer=` on `tools.render()` | `"html"` practice page (stdlib) | the POC page (metronome+clips) at `docs/poc-reference/render/`; PDF/deck per `docs/03 §2.3` |
+| 2 | `renderer=` on `tools.render()` | `"html"` practice page (stdlib) | a practice page with a metronome and clips; PDF/deck per `docs/03 §2.3` |
 | 3 | `grid=` values on `segment()` | caller-supplied tempo/origin; measured from local media when absent (`grid-measured`: mixing speech/music split + beat_grid, origin estimated + flagged) | better origin fitting (issue #2 follow-ons; `kodokan.estimate_period`) |
 | 4 | `store=` on `evidence.to_store()` / `from_store()` | none — injected, always: `lacing.MemoryStore` in tests, `SqliteStore` for a project sidecar | any `dol` MutableMapping conforming to `lacing.IntervalAnnotationStore` |
 | 5 | `"corrections"` in a `Capability.reads` (issue #10) | `corrections.replay` applied by `segment()` over the result (honest flags for what replay cannot enforce, e.g. `forbid`) | solver priors in the alignment engine (issue #9, `docs/alignment/07 §7.5`): a capability that reads the log treats it as anchors |

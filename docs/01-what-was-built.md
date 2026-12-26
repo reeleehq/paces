@@ -3,8 +3,7 @@
 *What this file is for: a factual account of the working proof-of-concept this library
 generalises. Read it before designing anything, because several of the design constraints
 in `03-design-brief.md` are not arbitrary — they were forced by things that went wrong
-here. Everything below was verified in one session; the live result is
-<https://thorwhalen.com/que_calor_dance/>.*
+here. Everything below was verified in one session.*
 
 ---
 
@@ -12,20 +11,18 @@ here. Everything below was verified in one session; the live result is
 
 The user had:
 
-- **A YouTube video** — `https://youtu.be/q_TUyxUhoEw`, 10:51, 1280×720, 30 fps, *unlisted*,
-  "Chorégraphie Que Calor", by **Céline Pradeu**, made for a wedding. One person, static
-  camera, an attic room.
+- **A video** of a dance routine, about eleven minutes: one person, a static camera.
 - **A hand-written HTML document** — `choregraphie.html`, a self-contained "aide-mémoire"
   someone (an earlier Claude session) had already written *from* that video: nine numbered
   blocks of the routine, each with a count in 8s, sub-steps, animated SVG stick figures, and
   a metronome/transport that walks the whole routine.
 - **A prompt** carrying the things a document cannot say:
-  > *"first the person on the video talks, then she goes through the whole phases, while music
-  > is playing, then she breaks them down and explains… Also, know that it may not be exactly
-  > as described in the phases — I think she changed a few things."*
+  > *"first the person on the video talks, then they go through the whole phases, while music
+  > is playing, then they break them down and explain… Also, know that it may not be exactly
+  > as described in the phases — I think they changed a few things."*
 
 The ask: extract a few frames per phase, make a GIF each, put them in the artifact, publish
-it at `thorwhalen.com/que_calor_dance`.
+it as a web page.
 
 **That prompt is the single most important input to preserve in the generalisation.** It
 contained the video's macro-structure (talk / run-through / breakdown) and an explicit
@@ -56,7 +53,7 @@ infographic generated from the live DOM.
                     ┌──────────────────────────────────────────────┐
    video ──────────►│ ANALYSIS                                     │
    doc  ──────────► │  audio features → macro-structure            │
-   prompt ────────► │  ASR → what she says, when                   │──► clips.json
+   prompt ────────► │  ASR → what they say, when                   │──► clips.json
                     │  beat tracking → the count grid              │    crops.json
                     │  frame inspection → which window shows what  │    (the "AST")
                     └──────────────────────────────────────────────┘
@@ -80,7 +77,7 @@ over the whole 651 s separated the video instantly:
 
 | span | what it is | how it showed up |
 |---|---|---|
-| 0–43 s | she talks to camera | speech RMS, bass ratio ~0.02 |
+| 0–43 s | they talk to camera | speech RMS, bass ratio ~0.02 |
 | 44–48 s | silence | RMS ~0.001 |
 | **49–219 s** | **the run-through, with music** | steady RMS ~0.05, bass ratio 0.15–0.30 |
 | 220–650 s | the spoken breakdown | speech again |
@@ -102,8 +99,7 @@ block 4's four eights) from scratch, which is the only reason to trust it.
 
 **ASR.** `mlx_whisper` with `mlx-community/whisper-large-v3-turbo`, `language='fr'`,
 45 s for the whole 651 s on an M-series Mac. The transcript of the *breakdown* is what named
-the moves — she says "et là c'est genou dedans", "c'est la roue vers l'intérieur, c'est
-l'avant-bras qui mouline", "on reprend le marquage sur place du pied". Those phrases became
+the moves — the teacher names each move in their own words while demonstrating it. Those phrases became
 the captions. During the *music* section Whisper produces garbage (it hallucinates counting
 numbers over the beat) — worth knowing, and harmless if you only use the breakdown half.
 
@@ -141,20 +137,20 @@ These are the expensive lessons. Each one is a requirement in disguise.
 | The page shipped with **two** `<meta name="description">` tags. | Generated HTML needs a uniqueness check on singleton head tags. |
 | GIFs at 300 px / 10 fps came to 24.6 MB for 15 clips. After stylization (flat backgrounds) the same 15 came to 9.7 MB. | **GIF cost is dominated by background entropy.** mp4 was 20× smaller than gif throughout; the page ships mp4 and offers gif as a download. |
 | The document's default tempo was 100 bpm; the routine is 129. At 100 the routine would take 3:31 against an actual 2:46. | **The doc is a hypothesis, not ground truth.** Measure and correct it; record the disagreement. |
-| Three of the document's own open questions ("soleil des bras, ou les premiers déhanchés ?") were answered outright by the video. | The analysis should be able to **resolve** input-document uncertainty, not just illustrate it. |
+| Three of the document's own open questions (such as which of two moves a block was) were answered outright by the video. | The analysis should be able to **resolve** input-document uncertainty, not just illustrate it. |
 
 ## 5. The shape of the intermediate representation, as it actually was
 
 `clips.json` — 15 entries. This is the POC's whole AST and it is worth reading
-(`poc-reference/artifacts/clips.json`):
+(`poc-reference/artifacts/clips.json`; the row below is invented):
 
 ```json
 {
  "id": "b4a", "block": 4, "kind": "main", "src": "RT",
- "start": 103.3, "dur": 5.2,
- "cap": "Jambes tendues bien écartées, le bassin pulse sur place, bras relâchés — et le regard change à chaque 8 (ici : de côté, face, puis vers le haut).",
- "yt_expl": 305, "yt_run": 96,
- "tab": "hanches + regard", "fig": "tete"
+ "start": 100.0, "dur": 5.0,
+ "cap": "One sentence saying what is visible in this extract.",
+ "yt_expl": 300, "yt_run": 90,
+ "tab": "short label", "fig": "figure-key"
 }
 ```
 
@@ -172,16 +168,13 @@ kept out of the semantic model.
 | thing | path |
 |---|---|
 | Reference code | `poc-reference/tools/` (see its README) |
-| The AST as it was | `poc-reference/artifacts/clips.json`, `crops.json` |
-| ASR output | `poc-reference/artifacts/transcript.json` |
-| Rendered page | `poc-reference/render/rendered-page.html` |
-| Image generators | `poc-reference/render/{og,icon,howto}.html` |
-| The deployed app | `~/Dropbox/py/proj/tt/tw_platform/apps/que_calor_dance/` |
+| The AST as it was | `poc-reference/artifacts/clips.json` |
+| ASR output, rendered page, image generators | not part of this repository |
+| The deployed app | a static app in the deploy repository |
 | The full session transcript | see `10-session-archaeology.md` |
 
 The source video and the ~200 MB of intermediates were in a session scratchpad and are
-**gone**. The video is re-downloadable (`10-session-archaeology.md` has the exact yt-dlp
-invocation, including the flag without which it fails).
+**gone**. 
 
 ---
 

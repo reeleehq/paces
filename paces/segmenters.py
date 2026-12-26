@@ -11,7 +11,7 @@ explicit (coordinates handed over), external derived (computed from the
 surrounding annotations), or mixed — mixed being the normal case. v1 ships the
 two maximally different ones so the seam is shaped by both rather than by one:
 
-- ``grid-placed`` (external, derived — the que-calor shape): an ordered step
+- ``grid-placed`` (external, derived — the grid-placed shape): an ordered step
   list with domain durations, placed on the timeline by a metric grid.
 - ``explicit`` (external, explicit — "ask the user", first-class): boundaries
   or spans supplied directly, named when names were supplied, honestly unnamed
@@ -625,7 +625,7 @@ UNIT_PLACES = 9
 def place_on_grid(steps: Sequence, grid: MetricGrid | Mapping) -> Segmentation:
     """Place an ordered step list on the timeline using a metric grid.
 
-    The que-calor shape: cumulative domain durations from the grid's origin,
+    The grid-placed shape: cumulative domain durations from the grid's origin,
     ``span = origin + cumulative_units * seconds_per_unit``. Children subdivide
     their parent's span the same way. ``steps`` takes any form
     :func:`segment` takes (``(name, duration)`` pairs, mappings with
@@ -833,7 +833,7 @@ GRID_PLACED = register(
         gives="segmentation",
         summary=(
             "Place an ordered step list with domain durations on the timeline "
-            "using a metric grid (tempo + origin). The que-calor path."
+            "using a metric grid (tempo + origin)."
         ),
         target="paces.segmenters:_segment_grid_placed",
         needs=frozenset({"steps", "steps.durations", "grid"}),

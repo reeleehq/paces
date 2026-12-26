@@ -10,7 +10,7 @@ prose says "stepped", read `paces`.
 
 A working proof-of-concept exists. In one session, a YouTube video of a choreographer teaching
 a dance, plus a hand-written HTML aide-mémoire, plus a paragraph of steering prompt, became a
-deployed interactive practice page: <https://thorwhalen.com/que_calor_dance/>.
+deployed interactive practice page.
 
 The user now wants that generalised into a library, integrated with the **reelee** /
 `av` (formerly `video_gen`) fleet. Your job is to research, design and build it. **This folder exists so you

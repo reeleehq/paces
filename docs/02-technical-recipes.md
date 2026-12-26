@@ -48,9 +48,9 @@ yt-dlp --no-update --remote-components ejs:github \
 `ERROR: This video is not available` after "Signature solving failed" — which looks like a
 permissions problem and is not. It needs a JS runtime on PATH (`deno` or `node`).
 
-`--write-info-json` is worth it: `availability` (`unlisted` here), `duration`, `fps`,
-`uploader`, `description` all matter downstream — the "unlisted + copyright" combination
-drove a real decision about how the output could be published.
+`--write-info-json` is worth it: `availability` (public or not), `duration`, `fps`,
+`uploader`, `description` all matter downstream: they bear on whether
+and how the output may be published.
 
 The 720p stream was ample. Do not fetch 1080p+: the analysis downsamples anyway and the
 crops come from a region a few hundred pixels wide.
@@ -143,12 +143,11 @@ lyrics) is a coin flip.
 near-empty segments and invented counting numbers. Gate ASR to the non-music spans found in
 §2 rather than trying to clean it up afterwards.
 
-The breakdown transcript is where step *names* and *cues* come from. Real examples that
-became captions verbatim:
+The breakdown transcript is where step *names* and *cues* come from. Invented examples (from a kitchen, not a dance) of the kind of line that became a caption:
 
-- `[402.1–407.7] "Ensuite vous revenez face / Et là c'est genou dedans / Un, tac, tac, tac"`
-- `[369.7–377.7] "Donc là, c'est la roue, en fait, vers l'intérieur. C'est l'avant-bras qui mouline, voilà, vers soi."`
-- `[415.0–422.7] "Et quand il commence à dire / C'est difficile de respirer / Vous pouvez avoir comme ça / Des mouvements qui marquent la chaleur"` ← a lyric cue
+- `[12.0–17.0] "now fold the flour in, slowly"` ← a step name
+- `[20.0–24.0] "this is the part where you knead"` ← a step name
+- `[31.0–36.0] "when it smells of toast, take it out"` ← a landmark cue
 
 ## 6. Looking at video with an LLM: contact sheets
 
@@ -299,7 +298,7 @@ Playwright + headless Chromium did three jobs, all worth keeping:
 3. **Generating the annotated infographic.** Screenshot one card element, read the real
    bounding boxes of every annotated child out of the DOM, then lay callout connectors onto
    those measured anchors. The arrows cannot drift out of sync with the UI.
-   `poc-reference/render/howto.html` + `poc-reference/tools/shot.py`.
+   `poc-reference/tools/shot.py` takes the screenshots.
 
 ## 11. Link previews and page metadata
 
