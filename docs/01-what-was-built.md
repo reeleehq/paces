@@ -174,7 +174,7 @@ kept out of the semantic model.
 | The full session transcript | see `10-session-archaeology.md` |
 
 The source video and the ~200 MB of intermediates were in a session scratchpad and are
-**gone**. The link to the source video is not in this repository.
+**gone**. 
 
 ---
 

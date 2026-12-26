@@ -23,8 +23,7 @@ I read every one of them.
 > next to this file — see `poc-reference/README.md`. The transcript, source metadata, crops and rendered
 > page are not in this repository. Map: `clips.json` → `poc-reference/artifacts/`;
 > `tools/*.py` → `poc-reference/tools/`. The large binaries (`source.mp4`, `audio16k.wav`,
-> `beats.npy`, `feat.npy`, `media/*`) were not copied; the link to the source video is
-> not in this repository.
+> `beats.npy`, `feat.npy`, `media/*`) were not copied; they are not reproducible from this repository alone.
 
 | file | shape | what it really is |
 |---|---|---|
@@ -53,6 +52,8 @@ Nine entries. `sum(eights) == 44`, `44*8 == 352` beats — matches the page copy
 `hideSubs` / `shownSubs` (presentation overrides).
 
 ### 1.2 `clips.json` — one row per (step, source-span)
+
+The row below is invented; the figures listed after it describe the real table.
 
 ```json
 {"id":"b4a","block":4,"kind":"main","src":"RT","start":100.0,"dur":5.0,
@@ -425,7 +426,7 @@ class SourceSpan(_Base):
         None  # loopable sub-window, chosen for looks
     )
     marks: list[Decimal] | None = None  # start of each repetition inside `excerpt`, source seconds
-    label: str | None = None  # POC `tab`: "short label"
+    label: str | None = None  # POC `tab`, e.g. "short label"
     caption: str | None = None  # POC `cap`: prose about THIS span
     confidence: float | None = None
     attrs: dict[str, Any] = {}
