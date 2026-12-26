@@ -15,7 +15,10 @@ def ff(c):
     return cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY)
 
 
-RT = {"clip-a": 60.0, "clip-b": 75.0}  # placeholders: clip id -> start second in the source
+RT = {
+    "clip-a": 60.0,
+    "clip-b": 75.0,
+}  # placeholders: clip id -> start second in the source
 for T0 in (50.9, 51.2, 59.4, 59.8):
     tot = 0
     row = []
