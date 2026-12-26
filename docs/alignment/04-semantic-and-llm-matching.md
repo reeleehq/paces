@@ -1,7 +1,7 @@
 # 04 — Semantic matching and LLM-in-the-loop
 
 *What this file is for: the family of methods that match an artifact to a span of media
-through **meaning** rather than through a shared signal — "the step called *genou dedans*"
+through **meaning** rather than through a shared signal — "the step called *coude dehors*"
 against a video of someone dropping a knee inward. It is the most capable family and the
 most expensive, and — as measured below — the one most likely to return a confident wrong
 answer. Reader: the agent who will design the alignment package. Sibling of
@@ -48,18 +48,18 @@ the POC's own shipped artefacts. **[verified]** Reproduce it like this:
 | The nine block spans in `filage` time | `cumsum(eights) × 3.715`. Every one of the six independently-located clips falls inside its own block. That is six independent confirmations of one arithmetic model. |
 
 ```
-block  1  0.0– 7.4   Mise en place
-block  2  7.4–29.7   Pas pieds pointe et ronde        (clip b2  located @ 17.3 s)
-block  3 29.7–44.6   Soleil avec les bras             (clip b3  located @ 30.0 s)
-block  4 44.6–74.3   Déhanchés                        (b4a @ 52.4 s, b4b @ 67.5 s)
-block  5 74.3–89.2   Moulinets de bras
-block  6 89.2–104.0  Genou vers le bas
-block  7 104.0–118.9 Pas pieds pointe, bras alternés  (clip b7  located @ 110.7 s)
-block  8 118.9–133.7 Taper dans les mains du voisin
-block  9 133.7–163.5 Avancer / reculer sur le refrain (clip b9  located @ 150.9 s)
+block  1  0.0– 7.4
+block  2  7.4–29.7  (clip b2  located @ 17.3 s)
+block  3 29.7–44.6  (clip b3  located @ 30.0 s)
+block  4 44.6–74.3  (b4a @ 52.4 s, b4b @ 67.5 s)
+block  5 74.3–89.2
+block  6 89.2–104.0
+block  7 104.0–118.9 (clip b7  located @ 110.7 s)
+block  8 118.9–133.7
+block  9 133.7–163.5 (clip b9  located @ 150.9 s)
 ```
 
-Sources: `$PP/tt/tw_platform/apps/que_calor_dance/frontend/index.html`
+Sources: `$PP/tt/tw_platform/apps/<app>/frontend/index.html`
 (the `MEDIA` and `ROUTINE` objects) and `.../frontend/media/*.mp4`.
 
 **Chance baseline.** With nine queries and an argmax over the timeline, the expected number
@@ -92,7 +92,7 @@ under `p12` and they are the evidence:
 `eval2.py`, `eval_crop.py`, `eval_calib.py` and `eval_so400m.py` `exec()` the preamble of
 `eval_vlm.py` to share the ground truth and the query sets; run `eval_vlm.py` first, it
 writes the score matrices the others reuse. `sheet.py` / `sheets2.py` need `ffmpeg` on PATH
-and the media under `tw_platform/apps/que_calor_dance/frontend/media/`.
+and the media under `tw_platform/apps/<app>/frontend/media/`.
 
 ---
 

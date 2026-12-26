@@ -18,7 +18,7 @@ those steps, and render that into learning material: an interactive practice pag
 guides later. First subgenre is dance; the general case is any step-by-step instruction that
 can be segmented out of a video.
 
-The proof-of-concept is live at https://thorwhalen.com/que_calor_dance/ — look at it, it's the
+The proof-of-concept is a deployed practice page — it is the
 clearest statement of what we're generalising.
 
 READ IN THIS ORDER
@@ -104,5 +104,5 @@ as such. I'd rather you argue than comply.
 - `docs/09-subgenre-candidates.md` is deliberately *not* in the reading list. It's roadmap
   material, not v1 material, and pointing a fresh agent at it invites premature generality.
 - If the agent proposes building the video-only segmenter first, push back: `adr/0003` argues
-  for the que-calor segmenter and the ask-the-user segmenter first, precisely because they are
+  for the grid-placed segmenter and the ask-the-user segmenter first, precisely because they are
   maximally different and so the seam that fits both is less likely to be shaped around one.

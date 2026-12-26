@@ -29,20 +29,20 @@ An agent skill ships in the package (`paces/data/skills/paces/`), installable wi
 from paces import segment, to_document, render_html
 
 seg = segment(
-    "https://youtu.be/q_TUyxUhoEw",
+    "https://example.com/routine.mp4",
     steps=[
-        ("Mise en place", 2),
-        ("Pas pieds pointe et ronde", 6),
-        ("Soleil avec les bras", 4),
-        ("Déhanchés", 8),
+        ("Set up", 2),
+        ("Toe taps", 6),
+        ("Arm circles", 4),
+        ("Hip sways", 8),
     ],
-    grid={"unit": "eight", "subdivisions": 8, "tempoBpm": "129.2", "origin": "51.2"},
+    grid={"unit": "eight", "subdivisions": 8, "tempoBpm": "120", "origin": "10"},
 )
 doc = to_document(
     seg,
-    doc_id="que-calor",
-    title="Chorégraphie Que Calor",
-    source="https://youtu.be/q_TUyxUhoEw",
+    doc_id="sunrise-shuffle",
+    title="Sunrise Shuffle",
+    source="https://example.com/routine.mp4",
 )
 open("page.html", "w").write(render_html(doc))
 ```
@@ -138,13 +138,13 @@ from lacing import MemoryStore                 # pip install 'paces[lacing]'
 from paces import segment, from_store, to_store
 from paces.model import dumps_document
 
-grid = {"unit": "eight", "subdivisions": 8, "tempoBpm": "129.2", "origin": "51.2"}
+grid = {"unit": "eight", "subdivisions": 8, "tempoBpm": "120", "origin": "10"}
 asset_sha256 = "a" * 64                        # lacing.hash_file(video) in real use
-seg = segment(None, steps=[("Mise en place", 2), ("Déhanchés", 8)], grid=grid)
+seg = segment(None, steps=[("Set up", 2), ("Hip sways", 8)], grid=grid)
 
 store = MemoryStore()                          # or SqliteStore('project.annot')
-guide = dict(doc_id="que-calor", title="Que Calor", domain="dance",
-             source="https://youtu.be/q_TUyxUhoEw")
+guide = dict(doc_id="sunrise-shuffle", title="Sunrise Shuffle", domain="dance",
+             source="https://example.com/routine.mp4")
 
 write = to_store(seg, store=store, asset_id=asset_sha256, **guide)
 
@@ -206,8 +206,6 @@ decisions, not measurements. Full table and rationale in
 ## Status
 
 Young and moving. The document schema is validated by round-tripping a real
-proof of concept ([an interactive dance-practice
-page](https://thorwhalen.com/que_calor_dance/)) through it — see
-`tests/test_roundtrip_poc.py`. Media derivation (auto-cropped looping clips)
+proof of concept through it — see `tests/test_roundtrip_poc.py`. Media derivation (auto-cropped looping clips)
 and the evidence layer have landed; intrinsic segmenters (scene/beat/speech
 detection) are designed (see `docs/`) and arrive next.

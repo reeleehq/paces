@@ -146,9 +146,11 @@ near-empty segments and invented counting numbers. Gate ASR to the non-music spa
 The breakdown transcript is where step *names* and *cues* come from. Real examples that
 became captions verbatim:
 
-- `[402.1–407.7] "Ensuite vous revenez face / Et là c'est genou dedans / Un, tac, tac, tac"`
-- `[369.7–377.7] "Donc là, c'est la roue, en fait, vers l'intérieur. C'est l'avant-bras qui mouline, voilà, vers soi."`
-- `[415.0–422.7] "Et quand il commence à dire / C'est difficile de respirer / Vous pouvez avoir comme ça / Des mouvements qui marquent la chaleur"` ← a lyric cue
+- `[40.0–45.0] "and now the knee goes in, one, two"` ← a step name
+- `[52.0–57.0] "an arm that rolls in towards you"` ← a step name
+- `[66.0–73.0] "when the song says it is hot"` ← a lyric cue
+
+(Invented lines, of the same kind as the real ones.)
 
 ## 6. Looking at video with an LLM: contact sheets
 
@@ -299,7 +301,7 @@ Playwright + headless Chromium did three jobs, all worth keeping:
 3. **Generating the annotated infographic.** Screenshot one card element, read the real
    bounding boxes of every annotated child out of the DOM, then lay callout connectors onto
    those measured anchors. The arrows cannot drift out of sync with the UI.
-   `poc-reference/render/howto.html` + `poc-reference/tools/shot.py`.
+   `poc-reference/tools/shot.py` takes the screenshots.
 
 ## 11. Link previews and page metadata
 

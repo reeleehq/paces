@@ -21,8 +21,8 @@ I read every one of them.
 > **Editor's note (added after this file was written).** That scratchpad has since been
 > cleaned up. Everything cited here that still matters was copied into **`poc-reference/`**
 > next to this file — see `poc-reference/README.md`. Map: `clips.json`, `crops.json`,
-> `transcript.json`, `source.info.json` → `poc-reference/artifacts/`; the rendered page and
-> `page/_script.js`'s `ROUTINE` (inside it) → `poc-reference/render/rendered-page.html`;
+> the transcript, source metadata, rendered page and
+> `page/_script.js`'s `ROUTINE` (inside it);
 > `tools/*.py` → `poc-reference/tools/`. The large binaries (`source.mp4`, `audio16k.wav`,
 > `beats.npy`, `feat.npy`, `media/*`) were not copied; the video is re-downloadable and
 > `02-technical-recipes.md §1` has the exact command.
@@ -34,17 +34,17 @@ I read every one of them.
 | `page/_script.js` `const ROUTINE = [...]` | 9 objects | the **step structure** — the actual document |
 | `transcript.json` | whisper `{text, segments[408], language}` — `segments[i]` = `{id, seek, start, end, text, tokens, avg_logprob, no_speech_prob, words?}` | machine evidence |
 | `beats.npy`, `feat.npy`, `audio16k.wav` | numpy | machine evidence (tempo → 129 bpm) |
-| `source.info.json` | yt-dlp dump: `id=q_TUyxUhoEw`, `duration=651`, `fps=30`, `1280x720`, `chapters=None` | source descriptor |
+| `source.info.json` | yt-dlp dump: `id=<video id>`, `duration=…`, `fps=30`, `1280x720`, `chapters=None` | source descriptor |
 | `media/{id}.{mp4,gif,jpg}` | 15 × 3 files | derived artifacts |
 | `tools/*.py` | 14 scripts | the (unrepeatable) pipeline |
 
 ### 1.1 `ROUTINE` — the step structure (verified, quoted)
 
 ```js
-{ n:6, eights:4, title:"Genou vers le bas",
-  figs:[{k:"genou"}],
-  subs:[{eights:4, label:"Main sur le genou, puis la main s'essuie le front"}],
-  cue:"se hace difícil respirar" },
+{ n:6, eights:4, title:"Knee down",
+  figs:[{k:"coude"}],
+  subs:[{eights:4, label:"Hand on the knee, then wipe the forehead"}],
+  cue:"here comes the chorus" },
 ```
 
 Nine entries. `sum(eights) == 44`, `44*8 == 352` beats — matches the page copy "44 × 8 temps,
@@ -57,15 +57,14 @@ Nine entries. `sum(eights) == 44`, `44*8 == 352` beats — matches the page copy
 
 ```json
 {"id":"b4a","block":4,"kind":"main","src":"RT","start":103.3,"dur":5.2,
- "cap":"Jambes tendues bien écartées, le bassin pulse sur place…",
+ "cap":"Legs wide, hips pulsing on the spot…",
  "yt_expl":305,"yt_run":96,"tab":"hanches + regard","fig":"tete"}
 ```
 
 **This is the file that proves the multi-span requirement.** Verified numerically:
 
 - `src` ∈ {`RT`, `BD`}. `RT` rows have `start` ∈ [68.2, 201.8] (n=6); `BD` rows have
-  `start` ∈ [231.3, 511.0] (n=9). The transcript's first line is *"je vais essayer de vous
-  faire un filage d'abord"* — so **one source video contains two passes over the same
+  `start` ∈ [231.3, 511.0] (n=9). The speaker opens by announcing a run-through first — so **one source video contains two passes over the same
   routine**: a run-through with music (~45–215 s) then a spoken move-by-move breakdown
   (~220–520 s). `src` names which pass the extract was cut from.
 - **Every row carries `yt_run` (∈ [51,193]) *and* `yt_expl` (∈ [228,515])** — a deep-link
@@ -75,9 +74,9 @@ Nine entries. `sum(eights) == 44`, `44*8 == 352` beats — matches the page copy
   extract is a *chosen excerpt* inside (or near) the step's span, picked for how it looks in a
   loop. Two different things, both needed.
 - `block` is the join key back to `ROUTINE.n`. 9 steps → 15 rows: 6 steps have a second row
-  (`kind:"alt"`) which is sometimes a sub-step (b5/b5b = the two `subs` "d'un côté"/"de
-  l'autre côté"), sometimes an *optional variant* (b6b, "Facultatif — si tu le sens"), and
-  sometimes a second camera angle on the same move (b9b, "le lancer de bras en gros plan").
+  (`kind:"alt"`) which is sometimes a sub-step (b5/b5b = the two `subs` "one side"/"the
+  other side"), sometimes an *optional variant* (b6b, "Optional, if you feel like it"), and
+  sometimes a second camera angle on the same move (b9b, "the arm throw, close up").
   Do not assume alt ↔ sub-step.
 - `cap` (per-span prose) differs from `ROUTINE.subs[].label` (per-sub-step prose) which differs
   from `title`. **Descriptions attach at three levels, and one of them is the span, not the
@@ -92,7 +91,7 @@ Nine entries. `sum(eights) == 44`, `44*8 == 352` beats — matches the page copy
    time and *rewrites `ROUTINE` with string replacement*. This is the single strongest argument
    for one document.
 2. **Regeneration destroyed edits.** `build_page.py` literally does
-   `script.replace('note:"À remplacer par les 1ers déhanchés ?"', '')` — human/AI decisions
+   `script.replace('note:"replace with the first sways?"', '')` — human/AI decisions
    ("what the video settles") were applied by patching generated text. There is no lock, no
    provenance, no way to re-run analysis without redoing this by hand.
 3. **`shownSubs` — presentation leaking into structure.** Block 9's `subs` is literally
@@ -402,13 +401,13 @@ class MetricGrid(_Base):
 
 # ── sources & spans ─────────────────────────────────────────────────────────────
 class Source(_Base):
-    id: Slug  # "celine-yt"
+    id: Slug  # "teacher-video"
     kind: Literal["video", "audio", "image", "document", "url"]
-    uri: str  # https://youtu.be/q_TUyxUhoEw
+    uri: str  # https://example.com/routine.mp4
     asset_id: str | None = None  # lacing.Artifact.asset_id of the local copy, if any
     duration_s: Decimal | None = None
     title: str | None = None
-    attribution: str | None = None  # "Chorégraphie, danse et vidéo : Céline Pradeu"
+    attribution: str | None = None  # "Choreography and video: <teacher>"
     rights: str | None = (
         None  # this domain NEEDS this; lacing.Artifact.rights is only proposed
     )
@@ -454,7 +453,7 @@ class ArtifactRef(_Base):
 class Cue(_Base):
     id: Slug
     kind: Slug  # lyric | count | audio-landmark | caption | warning
-    text: str  # "se hace difícil respirar"
+    text: str  # "here comes the chorus"
     anchor: "Anchor"  # step_id + offset in the domain unit
     duration: Measure | None = None
     source: Slug | None = None
@@ -493,14 +492,14 @@ class Origin(_Base):
 # ── the step ────────────────────────────────────────────────────────────────────
 class Step(_Base):
     id: Slug  # "b4", "b4a" — stable across re-runs, human-meaningful
-    name: str  # "Déhanchés"
+    name: str  # "Hip sways"
     duration: Measure  # {"value":"8","unit":"eight"}
     description: str = ""
     spans: list[SourceSpan] = []  # >= 0; SEVERAL ROLES IS THE NORM, NOT THE EXCEPTION
     artifacts: list[ArtifactRef] = []
     steps: list["Step"] = []  # sub-steps: a step is a step
     repeat: int = 1  # block 9 = repeat 4 of a 2-substep cycle
-    optional: bool = False  # b6b: "Facultatif — si tu le sens"
+    optional: bool = False  # b6b: "Optional, if you feel like it"
     variant_of: Slug | None = None  # b9b is another angle on b9, not a new step
     tags: list[Slug] = []
     questions: list["OpenQuestion"] = []

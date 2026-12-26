@@ -333,7 +333,7 @@ the audio module is a one-afternoon job that removes a whole class of duplicatio
 
 **Verdict [inferred]:** in v1, do not run flow as a boundary source. Frame-diff energy at 0.1 s/min
 gives you the same *quiescence* information; flow's extra content — direction — is only worth 7.5
-s/min if a subgenre specifically needs it (a "which way did she turn" cue). `kodokan.segment
+s/min if a subgenre specifically needs it (a "which way did they turn" cue). `kodokan.segment
 .optical_flow_energy` exists if you want it, and `segment_demonstrations(use_optical_flow=True)`
 already min-max normalises and fuses it with pose energy **[verified: read the source]**.
 
@@ -651,7 +651,7 @@ is `Segmenter = identity ∘ align`.
 
 ## 4. TIER C — video + a full structured document
 
-The que-calor case: a document with **step names, sub-steps, counts, cues, and a tempo** — and,
+The grid-placed case: a document with **step names, sub-steps, counts, cues, and a tempo** — and,
 crucially, one that is **wrong in places**.
 
 Everything from tier B applies, plus four things the structure buys you. Each of these is a
@@ -662,7 +662,7 @@ Everything from tier B applies, plus four things the structure buys you. Each of
 | **a count per step** ("4 × 8") | the **duration sanity check** — the highest-value five lines in the POC | `05 §9.5`, `00 §2` |
 | **a tempo** ("100 bpm") | a `(offset, period)` grid to fit, so boundaries snap to musical time | `05 §9`, `02 §4` |
 | **sub-steps** | a *hierarchy* to place, not a flat list — and the DP can be run per level | `07-annotation-model.md §6.1` |
-| **cues** ("genoux souples") | text that CLIP/SigLIP can actually score, unlike "Block 4" | `03 §8.4` |
+| **cues** ("épaules souples") | text that CLIP/SigLIP can actually score, unlike "Block 4" | `03 §8.4` |
 
 **The POC's own headline result belongs here and it is a design requirement, not an anecdote:**
 the document said **100 bpm**; the audio said **129.2 bpm**; 44 × 8-counts at 100 bpm is 211 s
@@ -695,10 +695,10 @@ is worth more than it looks.
 The actual POC prompt carried two things no analysis would have produced
 (`03-design-brief.md §3`):
 
-> *"first the person on the video talks, then she goes through the whole phases, while music is
-> playing, then she breaks them down and explains."*
+> *"first the person on the video talks, then they go through the whole phases, while music is
+> playing, then they break them down and explain."*
 >
-> *"it may not be exactly as described in the phases — I think she changed a few things … but
+> *"it may not be exactly as described in the phases — I think they changed a few things … but
 > should be more or less the same, same order."*
 
 The first sentence **is a macro-segmentation**. It says: three regions, in this order, with these
@@ -836,7 +836,7 @@ introduction. So:
   re-watched five seconds of the video, you probably cut a demonstration in half. Flag it.
 
 **Cost: zero** — it arrives in the same `info.json` as the chapters. **Availability: only for
-YouTube, only for videos with enough views** — the POC's unlisted wedding video will have none.
+YouTube, only for videos with enough views** — the POC's private video will have none.
 Which is exactly why it is a *boost*, never a `needs`.
 
 ### 6.5 Tier E verdict
@@ -1151,7 +1151,7 @@ segment("routine.mp4")
 segment(
     "routine.mp4",
     notes="choregraphie.html",
-    steering="9 blocks, in order, 8-counts, roughly 130 bpm; she does a run-through then breaks it down",
+    steering="9 blocks, in order, 8-counts, roughly 130 bpm; they do a run-through then breaks it down",
 )
 
 # 3. Complex things possible.

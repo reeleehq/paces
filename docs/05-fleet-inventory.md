@@ -51,10 +51,10 @@ behaviour, and whether the module graph has real depth.
 
 ## 1. Start here: the POC's own source, and its predecessor
 
-### 1.1 The Que Calor page is committed at `$PP/tt/tw_platform/apps/que_calor_dance/`
+### 1.1 The prototype page was committed as a static app in the deploy repository
 
 ```
-apps/que_calor_dance/
+apps/<app>/
 ├── app.toml                    # enlace app manifest (see below)
 └── frontend/
     ├── index.html              # 54,803 bytes — the WHOLE page, hand-authored, no build
@@ -75,7 +75,7 @@ full because it settles several questions you would otherwise re-litigate:
 
 > "Static, frontend-only: an index.html plus ~3 MB of short looping mp4 extracts and one
 > 4.7 MB full run-through. No backend, no npm build — auto-discovered through platform.toml
-> `apps_dirs`, mounted at /que_calor_dance/.
+> `apps_dirs`, mounted at /<app>/.
 >
 > The media is COMMITTED on purpose: git is its source of truth, which is the case
 > ADR-0001's guard explicitly sanctions (deploy.py `_check_no_conflated_data`) and what
@@ -84,14 +84,13 @@ full because it settles several questions you would otherwise re-litigate:
 >
 > The page carries `<meta name="robots" content="noindex">` and credits the choreographer:
 > the source video is unlisted, so this stays link-only. **The extracts are also stylized
-> (cartoon render + anonymised face, same pipeline as kodokan's) so her image is not
+> (cartoon render + anonymised face, same pipeline as kodokan's) so their image is not
 > redistributed as-is.**"
 
-Description string: *"Chorégraphie Que Calor, bloc par bloc : le compte des 8 au tempo et
-un extrait vidéo par mouvement."* — nine blocks, 44 × 8 counts.
+Its description string names the routine and says it gives the counts and one video extract per move — nine blocks, 44 × 8 counts.
 
 **There is no generator.** The page is hand-authored HTML with no template, no JSON index,
-no build script anywhere in `tw_platform`. `grep -rl 'que_calor'` over the whole repo hits
+no build script anywhere in `tw_platform`. A search for the app's name over the whole repo hits
 only `app.toml`. Producing that generator *is* `stepped`'s job.
 
 ### 1.2 The predecessor: the kodokan web app — same shape, with a JSON index
@@ -131,7 +130,7 @@ lifecycle split, stated in `generate_webapp_clips.py`'s docstring and worth inte
 > **catalog.json** → the app's `data/` directory, which *is* in git. It is code-shaped:
 > small, structured, reviewed in diffs, deployed with the code."
 
-(Que Calor deliberately breaks that rule and commits its media — because 17 MB of page
+(The prototype deliberately breaks that rule and commits its media — because 17 MB of page
 content is not runtime data. `app.toml` says so explicitly.)
 
 ### 1.3 The stylize / anonymise pipeline exists — as two example scripts in `kodokan`
@@ -713,9 +712,9 @@ module docstrings, which are unusually good.
    `docs/` — no git repo, no `pyproject.toml`, no package dir. Whether it becomes a `$PP/t/`
    fleet member (and joins the manifest via `priv pkg add-package`) or stays under `pocs/`
    is undecided.
-5. **Does the Que Calor block index exist anywhere as data?** The nine blocks, their
+5. **Does the prototype's block index exist anywhere as data?** The nine blocks, their
    timestamps, names and 8-count structure live only as markup inside
-   `apps/que_calor_dance/frontend/index.html`. Extracting them into a JSON/annotation
+   the app's `frontend/index.html`. Extracting them into a JSON/annotation
    fixture is probably your first concrete task — it gives you a ground-truth target for
    Phase 1 and an input fixture for Phase 2. I did not do it.
 6. **Should `kodokan`'s example scripts be promoted into a package?** `process_clip` (the

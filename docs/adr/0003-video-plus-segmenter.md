@@ -24,7 +24,7 @@ The user dissolved the fork rather than picking a side:
 > other inputs/annotations/artifacts are present, the default segmenter could be one thing or
 > another. The important thing here is to leave it **open closed**. Some segmenters might be
 > video only (but still, there's many ways to do that). The segmenter could be of the type
-> you've seen in this 'que calor' project we just did. It could also be **'ask the user'**."*
+> you've seen in this [dance page] project we just did. It could also be **'ask the user'**."*
 
 and then, correcting the first draft of this ADR:
 
@@ -69,7 +69,7 @@ new segmenter can be placed.
 | **Intrinsic** | computed from the media itself | scene cuts, frame-content change, speech/no-speech, beat grid, motion energy, pose change |
 | **External, explicit** | boundaries handed over directly | the user types interval coordinates; an SRT/chapter file; a previous run's saved segmentation |
 | **External, derived** | computed *from the other annotations around*, not from the media | infer boundaries from a step list plus known durations; from a numbered document; from sibling annotations already on the timeline |
-| **Mixed** | both, in any combination | the que-calor case: a document's step list *placed* using an intrinsic beat grid |
+| **Mixed** | both, in any combination | the grid-placed case: a document's step list *placed* using an intrinsic beat grid |
 
 **Mixed is the normal case, not the exotic one.** The POC is mixed. `../alignment/07`'s tier
 table is one slice through this space (it varies the external axis while holding "video present"
@@ -186,7 +186,7 @@ uncertainty**, not about always separating the two concerns.
 
 - **Speculative generalisation.** A registry plus a combinator kit before there are three real
   implementations is exactly what the house style warns against. Mitigation: build two
-  maximally-different segmenters *first* — the que-calor one (mixed) and the ask-the-user one
+  maximally-different segmenters *first* — the grid-placed one (mixed) and the ask-the-user one
   (external, explicit) — so the seam is shaped by both rather than by one; extract the §3
   combinators only when a third, intrinsic segmenter actually needs them.
 - If a default is chosen automatically, it must be **reported with its confidence and
