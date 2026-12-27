@@ -98,9 +98,6 @@ as such. I'd rather you argue than comply.
 
 ## Notes for whoever pastes this
 
-- The session that produced the handoff is queryable if the docs fall short —
-  `docs/10-session-archaeology.md` has the path and how to interrogate it without blowing up
-  a context window.
 - `docs/09-subgenre-candidates.md` is deliberately *not* in the reading list. It's roadmap
   material, not v1 material, and pointing a fresh agent at it invites premature generality.
 - If the agent proposes building the video-only segmenter first, push back: `adr/0003` argues
