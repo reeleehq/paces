@@ -33,7 +33,6 @@ Nothing here is a design you must follow. It is evidence and framing. Argue with
 | 7 | **`06-surfaces-and-conventions.md`** | House style: architecture-first seams, qh, py2mcp, storage, frontend, deploy. |
 | 8 | **`08-naming-candidates.md`** | PyPI-verified name options, and a better word for the "subject" axis. |
 | 9 | **`09-subgenre-candidates.md`** | What to build after dance, and what each choice would force the core to get right. |
-| 10 | **`10-session-archaeology.md`** | The 27 MB session transcript, and how to query it when these docs fall short. |
 | — | **`adr/`** | The decisions. **`0003` `video + segmenter`** — read it before designing the analysis phase. `0002` the name. `0001` the alignment engine (intent) — note that much of what you'd otherwise build already exists in `muvid`, `mixing` and `kodokan`. |
 | — | **`alignment/`** | The research behind that ADR: one file per method family, prepared so you don't start from a literature search. |
 | — | **`KICKOFF.md`** | A paste-ready prompt to start a fresh session on this. |
@@ -137,7 +136,5 @@ Collected from across these docs; raise them early rather than guessing.
 
 ## Provenance
 
-Built from session `0f75703c-6761-4aa0-b796-aafe02c94155` (2026-08-27/28). The full transcript
-is on disk and queryable — `10-session-archaeology.md`. Docs `01`, `02`, `03`, `10` and
-`poc-reference/README.md` were written from direct session context; `04`–`09` were researched
+Docs `01`, `02`, `03` and `poc-reference/README.md` were written from the session that built the proof of concept; `04`–`09` were researched
 by subagents and each carries its own "verified vs inferred" notes.

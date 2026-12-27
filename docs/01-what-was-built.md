@@ -171,7 +171,6 @@ kept out of the semantic model.
 | The shape of the AST (invented rows) | `tests/data/clips.json` |
 | ASR output, rendered page, image generators | not part of this repository |
 | The deployed app | a static app in the deploy repository |
-| The full session transcript | see `10-session-archaeology.md` |
 
 The source video and the ~200 MB of intermediates were in a session scratchpad and are
 **gone**. 
